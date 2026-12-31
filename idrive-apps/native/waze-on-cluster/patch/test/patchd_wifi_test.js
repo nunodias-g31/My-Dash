@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Robert Nisipeanu
+/* patchd's CarPlay Wi-Fi band, with fake /proc files and a fake busctl
+ * standing in for wpa_supplicant: null in the status with no CarPlay and no
+ * busctl run; with CarPlay over Wi-Fi on 2.4 GHz a status carrying
+ * {band, iface, freq}, the log line with the interface, frequency and byte
+ * rate, and wifi-band.json next to the socket; null again, and a status,
+ * when CarPlay ends. */
+'use strict';
+var cp = require('child_process');
+var fs = require('fs');
+var request = require('./patchd_request.js');
+var path = require('path');
+var tmp = require('./tmp.js');
+
+var PATCHD = path.join(__dirname, '..', 'patchd.js');
+var dir = tmp.dir();
+var SOCK = path.join(dir, 'sock', 'patch.sock');
+var DEV = path.join(dir, 'net-dev');
+var TCP6 = path.join(dir, 'tcp6');
+var BUSCTL = path.join(dir, 'busctl');
+var CALLS = path.join(dir, 'busctl-calls');
+
+var TCP6_HDR = '  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n';
+var SESSION = TCP6_HDR + '   0: 000080FE000000001122334455667788:178E 000080FE00000000A1B2C3D4E5F60718:C001 01 ' +
+    '00000000:00000000 00:00000000 00000000 13002        0 1234 1 0000000000000000 20 4 30 10 -1\n';
+fs.writeFileSync(TCP6, TCP6_HDR);
+/* p2p-wlan0-0 on 5785 MHz, p2p-wlan0-1 on 2462 MHz, as on the owner's car */
+fs.writeFileSync(BUSCTL, '#!/bin/sh\necho "$*" >> ' + CALLS + '\n' +
+    'R=/fi/w1/wpa_supplicant1\n' +
+    'case "$6 $8" in\n' +
+    '"$R Interfaces") echo "ao 3 \\"$R/Interfaces/0\\" \\"$R/Interfaces/1\\" \\"$R/Interfaces/2\\"" ;;\n' +
+    '"$R/Interfaces/0 Ifname") echo \'s "wlan0"\' ;;\n' +
+    '"$R/Interfaces/1 Ifname") echo \'s "p2p-wlan0-0"\' ;;\n' +
+    '"$R/Interfaces/2 Ifname") echo \'s "p2p-wlan0-1"\' ;;\n' +
+    '"$R/Interfaces/1 Group") echo "o \\"$R/Interfaces/1/Groups/aa\\"" ;;\n' +
+    '"$R/Interfaces/2 Group") echo "o \\"$R/Interfaces/2/Groups/bb\\"" ;;\n' +
+    '"$R/Interfaces/1/Groups/aa Frequency") echo "q 5785" ;;\n' +
+    '"$R/Interfaces/2/Groups/bb Frequency") echo "q 2462" ;;\n' +
+    '*) echo "Unknown object" >&2; exit 1 ;;\n' +
+    'esac\n', { mode: 0o755 });
+
+/* A fake /proc file replaced whole, by a rename: patchd reads it every
+ * 100 ms, and a read between writeFileSync's truncate and its write finds
+ * no interfaces, so the band is not known until the next resample. */
+function put(file, text) {
+    fs.writeFileSync(file + '.new', text);
+    fs.renameSync(file + '.new', file);
+}
+
+var bytes = 0, timer = null;
+function writeDev() {
+    put(DEV, 'Inter-| Receive | Transmit\n face |bytes packets|bytes packets\n' +
+        '  p2p-wlan0-0: 100 1 0 0 0 0 0 0 ' + (300 * bytes / 1e6 | 0) + ' 1 0 0 0 0 0 0\n' +
+        '  p2p-wlan0-1: ' + bytes + ' 1 0 0 0 0 0 0 ' + (bytes / 20 | 0) + ' 1 0 0 0 0 0 0\n');
+}
+writeDev();
+
+var ENV = require('./patchd_env.js')(dir, {
+    WOC_PATCH_SOCK: SOCK,
+    WOC_PATCH_GROUP: '',
+    WOC_LOCAL_CONF: path.join(dir, 'local.conf'),
+    WOC_STATE_DIR: dir,
+    WOC_PROC_NET_DEV: DEV,
+    WOC_PROC_NET_TCP: TCP6,
+    WOC_BUSCTL: BUSCTL,
+    WOC_WIFI_POLL_MS: '100',
+    WOC_WIFI_WINDOW_MS: '500',
+    WOC_WIFI_RESAMPLE_MS: '600000'
+});
+var out = '';
+var p = cp.spawn(process.execPath, [PATCHD], { env: ENV, stdio: ['ignore', 'pipe', 'pipe'] });
+p.stdout.on('data', function (d) { out += d; });
+p.stderr.on('data', function (d) { out += d; });
+
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+var passed = 0, total = 0;
+function ok(name, cond) {
+    total++;
+    if (cond) passed++;
+    process.stdout.write((cond ? 'ok   ' : 'FAIL ') + name + '\n');
+}
+
+(async function () {
+    /* patchd's line once its socket takes connections (the file is there a moment before) */
+    for (var t = 0; t < 5000 && out.indexOf('patchd listening on') < 0; t += 50) await sleep(50);
+    var c = request.client(SOCK, { interval: 50, latest: true });
+    var st = await c.wait('status', function (m) { return m.ev === 'status'; });
+    ok('no CarPlay: wifi null in the status', st.wifi === null);
+    await sleep(300);
+    ok('no CarPlay: no busctl run', !fs.existsSync(CALLS));
+    var file = JSON.parse(fs.readFileSync(path.join(dir, 'sock', 'wifi-band.json'), 'utf8'));
+    ok('no CarPlay: wifi-band.json says so', file.band === null && file.reason === 'no CarPlay session' && file.carplay === false);
+    ok('wifi-band.json readable by all', (fs.statSync(path.join(dir, 'sock', 'wifi-band.json')).mode & 0o777) === 0o644);
+
+    put(TCP6, SESSION);
+    timer = setInterval(function () { bytes += 200000; writeDev(); }, 100);
+    st = await c.wait('a status with the band', function (m) { return m.ev === 'status' && m.wifi; });
+    ok('CarPlay over Wi-Fi on 2.4 GHz: wifi in the status', JSON.stringify(st.wifi) === JSON.stringify({ band: '2.4', iface: 'p2p-wlan0-1', freq: 2462 }));
+    var line = await c.wait('the log line', function (m) { return m.ev === 'log' && /CarPlay Wi-Fi: 2\.4 GHz/.test(m.line); });
+    ok('logged with the interface, the frequency and the byte rate: ' + line.line,
+        /CarPlay Wi-Fi: 2\.4 GHz \(p2p-wlan0-1, 2462 MHz, \d+ KB\/s\)$/.test(line.line));
+    file = JSON.parse(fs.readFileSync(path.join(dir, 'sock', 'wifi-band.json'), 'utf8'));
+    ok('wifi-band.json: the band, the interface, its frequency and each p2p interface\'s rates',
+        file.band === '2.4' && file.iface === 'p2p-wlan0-1' && file.freq === 2462 && file.carplay === true &&
+        file.rates['p2p-wlan0-1'].rx > 0 && 'p2p-wlan0-0' in file.rates);
+    ok('busctl run without starting wpa_supplicant', /^--system --auto-start=no --timeout=2 get-property fi\.w1\.wpa_supplicant1 /.test(fs.readFileSync(CALLS, 'utf8')));
+    var c2 = request.client(SOCK, { interval: 50 });
+    st = await c2.wait('status', function (m) { return m.ev === 'status'; });
+    ok('a client connecting later gets the band in its first status', st.wifi && st.wifi.band === '2.4');
+    c2.s.end();
+
+    put(TCP6, TCP6_HDR);
+    clearInterval(timer);
+    var n = c.msgs.length;
+    await c.wait('a status without the band', function (m) { return m.ev === 'status' && m.wifi === null; }, n);
+    file = JSON.parse(fs.readFileSync(path.join(dir, 'sock', 'wifi-band.json'), 'utf8'));
+    ok('CarPlay ended: wifi-band.json reports no session', file.carplay === false && file.band === null && file.reason === 'no CarPlay session');
+    ok('logged: unknown', out.indexOf('CarPlay Wi-Fi: unknown (no CarPlay session)') >= 0);
+    c.s.end();
+})().catch(function (e) {
+    ok('no error: ' + e.message, false);
+}).then(function () {
+    clearInterval(timer);   /* a failed wait leaves it running into the removed folder */
+    p.kill();
+    process.stdout.write(passed + '/' + total + ' passed\n');
+    if (passed !== total) { process.stdout.write(out); process.exitCode = 1; }
+});
