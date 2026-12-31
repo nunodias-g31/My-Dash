@@ -1,0 +1,885 @@
+{
+  "id": "my_dash",
+  "title": "My Dash",
+  "description": "Dez painéis de ecrã inteiro e HUD independente, por modo de condução, com mapa e direções. Feita para híbridos plug-in",
+  "version": "0.3.0",
+  "vendor": "custom",
+  "loggingId": "OAM7",
+  "iconGlyph": "gauge",
+  "autostart": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "cluster-render": "0.11.8"
+  },
+  "config": {
+    "target": "panel"
+  },
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "carro a ligar ou desligar: nada de novo no painel",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "o horizonte do Cockpit",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "combustível, autonomias, horas, avisos",
+      "statusRangeTankStatus": "rs",
+      "displayRangeElectricVehicle": "rs",
+      "statusShowTimeDate": "rs",
+      "statusMenuCCMessage": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "_optional": "um aviso novo",
+      "newCCMessage": "s"
+    },
+    "de.bmw.dass.TrafficSignRecognition": {
+      "_optional": "o limite de velocidade",
+      "presentClassLimitSpeed": "rs",
+      "_broadcasts": [
+        "TrafficSignRecognition"
+      ]
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "a temperatura exterior",
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "o modo de condução",
+      "statusFESVehicleDynamicSwitchHMI": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "potência elétrica, recuperação e bateria",
+      "statusPowerRelativHybrid": "rs",
+      "statusChargeOfBatteryHybrid": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "as direções do telemóvel no HUD",
+      "_instances": "Main_Instance",
+      "guidanceState": "rs",
+      "guidingProvider": "rs",
+      "conclusiveDart": "rs",
+      "currentLaneGuiding": "rs",
+      "nextIntersection": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
+      "_optional": "as direções do telemóvel no HUD",
+      "_instances": "Main_Instance",
+      "_methods": [
+        "queryContent"
+      ]
+    },
+    "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
+      "_optional": "as direções do telemóvel no HUD",
+      "_instances": "Main_Instance",
+      "currentLaneGuiding": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "as direções do telemóvel no HUD",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "as direções do telemóvel no HUD",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "settings",
+      "title": "My Dash"
+    }
+  ],
+  "settings": [
+    {
+      "key": "panelOn",
+      "label": "Painel: ligar",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "panelEv",
+      "label": "Painel em Electric",
+      "type": "choice",
+      "default": "stealth",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ]
+      ]
+    },
+    {
+      "key": "panelHy",
+      "label": "Painel em Hybrid",
+      "type": "choice",
+      "default": "hibrido",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ]
+      ]
+    },
+    {
+      "key": "panelSp",
+      "label": "Painel em Sport",
+      "type": "choice",
+      "default": "apex",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ]
+      ]
+    },
+    {
+      "key": "panelBc",
+      "label": "Painel em Battery Control",
+      "type": "choice",
+      "default": "rota",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ]
+      ]
+    },
+    {
+      "key": "mapOn",
+      "label": "Painel: mapa do telemóvel",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "sign",
+      "label": "Painel: limite de velocidade",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "assist",
+      "label": "Painel: abrir janelas dos assistentes da BMW",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "pBright",
+      "label": "Painel: brilho",
+      "type": "number",
+      "unit": "%",
+      "default": 100,
+      "steps": [
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "key": "hudOn",
+      "label": "HUD: ligar",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "hudEv",
+      "label": "HUD em Electric",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valor e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ]
+      ]
+    },
+    {
+      "key": "hudHy",
+      "label": "HUD em Hybrid",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valor e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ]
+      ]
+    },
+    {
+      "key": "hudSp",
+      "label": "HUD em Sport",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valor e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ]
+      ]
+    },
+    {
+      "key": "hudBc",
+      "label": "HUD em Battery Control",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valor e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ]
+      ]
+    },
+    {
+      "key": "navMode",
+      "label": "HUD: direções",
+      "type": "choice",
+      "default": "route",
+      "options": [
+        [
+          "off",
+          "Desligadas"
+        ],
+        [
+          "route",
+          "Durante toda a rota"
+        ],
+        [
+          "near",
+          "Só perto da manobra"
+        ]
+      ]
+    },
+    {
+      "key": "navColor",
+      "label": "HUD: cor das direções",
+      "type": "choice",
+      "default": "colour",
+      "options": [
+        [
+          "colour",
+          "Branco"
+        ],
+        [
+          "agua",
+          "Verde-água"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "azul",
+          "Azul"
+        ]
+      ]
+    },
+    {
+      "key": "navSize",
+      "label": "HUD: tamanho das direções",
+      "type": "number",
+      "unit": "%",
+      "default": 115,
+      "steps": [
+        80,
+        100,
+        115,
+        130,
+        150
+      ]
+    },
+    {
+      "key": "navX",
+      "label": "HUD: direções na horizontal",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -100,
+        -80,
+        -60,
+        -40,
+        -20,
+        0
+      ]
+    },
+    {
+      "key": "navY",
+      "label": "HUD: direções na vertical",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -60,
+        -40,
+        -20,
+        0,
+        20,
+        40
+      ]
+    },
+    {
+      "key": "hValue",
+      "label": "HUD: valor",
+      "type": "choice",
+      "default": "power",
+      "options": [
+        [
+          "off",
+          "Nenhum"
+        ],
+        [
+          "power",
+          "Potência ou rotações"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "speed",
+          "Velocidade"
+        ]
+      ]
+    },
+    {
+      "key": "hColor",
+      "label": "HUD: cor",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Conforme o modo"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "agua",
+          "Verde-água"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ]
+    },
+    {
+      "key": "hBright",
+      "label": "HUD: brilho",
+      "type": "number",
+      "unit": "%",
+      "default": 100,
+      "steps": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ]
+    },
+    {
+      "key": "hSize",
+      "label": "HUD: tamanho",
+      "type": "number",
+      "unit": "%",
+      "default": 100,
+      "steps": [
+        70,
+        80,
+        90,
+        100,
+        110
+      ]
+    },
+    {
+      "key": "hX",
+      "label": "HUD: posição horizontal",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        -60,
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        60
+      ]
+    },
+    {
+      "key": "hY",
+      "label": "HUD: posição vertical",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60
+      ]
+    },
+    {
+      "key": "motion",
+      "label": "Movimento",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "calm",
+          "Calmo"
+        ],
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "lively",
+          "Vivo"
+        ]
+      ]
+    },
+    {
+      "key": "redline",
+      "label": "Zona vermelha a partir de",
+      "type": "number",
+      "unit": "rpm",
+      "default": 6000,
+      "steps": [
+        5000,
+        5500,
+        6000,
+        6500,
+        7000
+      ]
+    },
+    {
+      "key": "tank",
+      "label": "Depósito",
+      "type": "number",
+      "unit": "l",
+      "default": 46,
+      "steps": [
+        40,
+        46,
+        52,
+        60,
+        66,
+        68
+      ]
+    },
+    {
+      "key": "demoDrive",
+      "label": "Demonstração (só parado)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "demoMode",
+      "label": "Demonstração: modo",
+      "type": "choice",
+      "default": "hy",
+      "options": [
+        [
+          "ev",
+          "Electric"
+        ],
+        [
+          "hy",
+          "Hybrid"
+        ],
+        [
+          "sp",
+          "Sport"
+        ],
+        [
+          "bc",
+          "Battery Control"
+        ]
+      ]
+    }
+  ]
+}

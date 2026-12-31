@@ -4,7 +4,7 @@ Painéis e HUD próprios para o BMW G31 530e (iDrive 7, MGU), mais as apps abert
 
 | Pasta | O que é | Origem | Licença |
 |---|---|---|---|
-| `apps/my_dash` | A nossa app: 10 painéis distintos e HUD independente (em desenvolvimento) | deste repositório | MIT, com partes de terceiros indicadas na pasta |
+| `apps/my_dash` | A nossa app: 10 painéis de ecrã inteiro e HUD independente (só testada em simulador) | deste repositório | MIT, com partes de terceiros indicadas na pasta |
 | `apps/*` (as outras), `kit`, `deploy`, `third_party` | 16 apps e o kit para as construir | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | MIT (`LICENSE-idrive7-apps`); o que tem licença própria traz-na na pasta |
 | `idrive-apps` | Maps on cluster, `cluster-render` e `waze-on-cluster` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | ver `idrive-apps/LICENSE` e `idrive-apps/LICENSES` |
 
