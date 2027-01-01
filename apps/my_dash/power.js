@@ -132,4 +132,4 @@ class PowerTrack extends Layers {
     }
     tint(k, c, al) { const id = k + '0'; if (this.refs[id]) { this.u(id, 'u_col', c.concat([al])); this.u(id, 'u_lab', c); } }
 }
-module.exports = { Electric, PowerTrack, TRACK, stepFor };
+module.exports = { SEG, Electric, PowerTrack, TRACK, stepFor };

@@ -63,7 +63,6 @@ choice('badge', 'Emblema', 'none', [('none', 'Nenhum'), ('530e', '530e'), ('G31 
 choice('holiday', 'Edições festivas', 'auto', [('auto', 'Pela data'), ('off', 'Nunca'), ('natal', 'Natal'), ('anonovo', 'Ano Novo'), ('pascoa', 'Páscoa'), ('santos', 'Santos Populares'), ('halloween', 'Halloween')])
 choice('motion', 'Movimento', 'normal', [('calm', 'Calmo'), ('normal', 'Normal'), ('lively', 'Vivo')])
 flag('keepStrip', 'Deixar livre a faixa de baixo da BMW', False)
-flag('assist', 'Abrir janelas dos assistentes da BMW', False)
 flag('calib', 'Grelha de calibração', False)
 GROUP = 'Painel: temas M, Neon e Pocket'
 num('tTop', 'Velocidade máxima na escala', 260, [260, 300, 330], 'km/h')
@@ -83,6 +82,11 @@ flag('evNumber', 'Valor em kW junto da faixa', True)
 choice('evScale', 'Escala do conta-rotações em kW', 'engine', [('engine', 'Com o motor a gasolina parado'), ('mode', 'Só no modo ELECTRIC'), ('off', 'Nunca')])
 num('evMax', 'Potência elétrica máxima', 80, [60, 80, 100, 120, 160, 200], 'kW')
 num('evRegen', 'Regeneração máxima', 60, [20, 30, 40, 50, 60, 80, 100, 120], 'kW')
+GROUP = 'Assistentes'
+flag('asPanel', 'Ícones no painel', True)
+flag('asHud', 'Ícones no HUD', True)
+choice('asWin', 'Imagem da BMW ao centro (faixas, carro à frente, pedidos)', 'auto', [('auto', 'Com a condução assistida ativa'), ('alert', 'Só em avisos')])
+add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
 GROUP = 'Painel: avisos'
 flag('smartTemps', 'Cor nas temperaturas frias e a aquecer', True)
 num('warnOil', 'Aviso do óleo', 130, [0, 110, 115, 120, 125, 130, 135, 140, 145, 150], '°C', {'0': 'Desligado'})
@@ -158,7 +162,8 @@ sig = {k: dict(v) for k, v in RL['signals'].items()}
 def more(i, **f): sig.setdefault(i, {}).update({k: v for k, v in f.items()})
 more(V + 'KombiIF', displayRangeElectricVehicle='rs', statusShowTimeDate='rs', statusMenuCCMessage='rs', _optional='combustível, autonomias, horas, avisos')
 more(V + 'KombiInterface_2', newCCMessage='s', _optional='um aviso novo')
-more('de.bmw.dass.TrafficSignRecognition', presentClassLimitSpeed='rs', _broadcasts=['TrafficSignRecognition'], _optional='o limite de velocidade')
+more(V + 'displaydata.DisplayDataServer2', functionalLibraryData='rs', _optional='ACC, limitador e velocidade programada')
+more('de.bmw.dass.TrafficSignRecognition', presentClassLimitSpeed='rs', recognitionNoPassing='rs', _broadcasts=['TrafficSignRecognition'], _optional='o limite de velocidade')
 more(V + 'hmi.hmimediastate.HmiMediaState', _instances='HMI_CID', playerMetadata='rs', trackProgress='rs', _optional='a música a tocar, no painel Vector')
 # os do BCS CLUSTER e do Cluster Themes que faltavam
 BC = json.load(open(os.path.join(D, 'tools', 'bcs_signals.json'), encoding='utf8'))
@@ -166,7 +171,7 @@ for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
 app = dict(id='my_dash', title='My Dash', description='21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.8.1', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+           version='0.9.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]

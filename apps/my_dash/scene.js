@@ -90,7 +90,7 @@ class Layers {
 class PanelScene extends Layers {
     constructor(cr, name) {
         super(cr, 'panel');
-        this.def = PANELS[name]; this.mapA = 0; this.live = false; this.hosted = false; this.cuts = {}; this.hist = []; for (let i = 0; i < 33; i++) this.hist.push([0, 0]); this.histT = 0;
+        this.def = PANELS[name]; this.mapA = 0; this.live = false; this.hosted = false; this.hist = []; for (let i = 0; i < 33; i++) this.hist.push([0, 0]); this.histT = 0;
         this.sheet(fontOf(this.def.font));
         const art = this.effect('art', { x: 0, y: 0, w: 1920, h: 720 }, 0, this.def.fs, true);
         cr.uniform(art, 'u_map', this.def.map || [-900, -900, 10, 10]);
@@ -109,14 +109,6 @@ class PanelScene extends Layers {
         const m = this.def.map, k = Math.max(m[2] / MAP_SIZE[0], m[3] / MAP_SIZE[1]), sw = Math.round(m[2] / k), sh = Math.round(m[3] / k);
         this.cr.host('panel', { target: 'map', x: m[0], y: m[1], w: m[2], h: m[3], src_x: Math.round((MAP_SIZE[0] - sw) / 2), src_y: Math.round((MAP_SIZE[1] - sh) / 2), src_w: sw, src_h: sh });
     }
-    /** Uma janela por todas as camadas, para o que a BMW mostra por baixo: r = [x, y, largura, altura] ou null. */
-    cut(id, r) {
-        const j = r ? r.join(',') : '';
-        if ((this.cuts[id] || '') === j) return;
-        this.cuts[id] = j;
-        this.cr._send(r ? { op: 'cutout', target: 'panel', id, x: r[0], y: r[1], w: r[2], h: r[3] } : { op: 'cutout', target: 'panel', id });
-    }
-    reconnected() { this.cuts = {}; }
 
     /** v: modelo; d: dados do carro; o: definições; x: o resto (mudança, turbo, pneus, cronómetro...: main.js). */
     draw(v, d, o, dt, x, ev) {
@@ -193,13 +185,11 @@ class PanelScene extends Layers {
         if (o.badge && F.g[o.badge]) t.put('emb', [1180, 690, 150, 30], [t.l(o.badge, 1320, 714, 1)]);
         if (def.music) this.song(x.music, v.show * bright);
         this.party(o.festa, v.show * bright);
-        const a = o.sign && d.limit !== null ? v.show : 0, over = d.limit !== null && v.speedRaw > d.limit + 0.5;
+        const a = o.sign && !o.assist && d.limit !== null ? v.show : 0, over = d.limit !== null && v.speedRaw > d.limit + 0.5;
         this.u('sign', 'u_p', [a, over ? 1 : 0]);
         this.text('signNo', d.limit === null ? [] : row(F, chars('S', d.limit), 46, 46 + 0.36 * 34, 0.5, 0, 25 / Math.abs(F.g.S0[5])), [0.07, 0.07, 0.07], a);
-        const wa = d.warnings && !(o.strip && !def.warn) ? v.show : 0;
+        const wa = d.warnings && !o.assist && !(o.strip && !def.warn) ? v.show : 0;
         this.u('warn', 'u_p', [wa]); this.text('warnNo', d.warnings ? row(F, chars('S', d.warnings), 8, 36) : [], [1, 0.74, 0.16], wa);
-        this.cut(1, d.ccOpen ? [740, 570, 580, 78] : null);
-        this.cut(2, o.assist ? [380, 438, 206, 72] : null); this.cut(3, o.assist ? [436, 572, 62, 92] : null);
     }
     /** A música a tocar: uma imagem pequena, enviada só quando muda. */
     song(m, alpha) {
@@ -218,7 +208,7 @@ class PanelScene extends Layers {
         if (!this.refs.festa) { this.effect('festa', { x: 0, y: 0, w: 1920, h: 720 }, 6, FESTA, true); delete this.sent['festau_f']; }
         this.u('festa', 'u_f', [FEST[name], alpha]);
     }
-    drop() { this.cut(1, null); this.cut(2, null); this.cut(3, null); this.map(false); super.drop(); }
+    drop() { this.map(false); super.drop(); }
 }
 
 /**
@@ -227,14 +217,14 @@ class PanelScene extends Layers {
  */
 const GAUGE_AT = { band: [-70, -36, 540, 96], dial: [DIAL_C[0] - 66, DIAL_C[1] - 66, 132, 132] };
 class HudGauge extends Layers {
-    constructor() { super(null, 'hud'); this.style = ''; this.f = null; this.playing = false; }
+    constructor() { super(null, 'hud'); this.live = false; this.style = ''; this.f = null; this.playing = false; }
     show(cr, f, r, playing) {
         const style = f ? f.opts.style : '', kind = OURS[style], at = GAUGE_AT[kind];
         if (style !== this.style || cr !== this.cr) {
             this.drop(); this.cr = cr; this.style = style;
             if (at) { const ref = this.effect('gauge', { x: 0, y: 0, w: at[2], h: at[3] }, -1, SKINS[style].fs, true); cr.uniform(ref, 'u_size', [at[2], at[3]]); }
         }
-        this.f = f; this.playing = playing;
+        this.f = f; this.playing = playing; this.live = true;
         if (!at) return;
         // escala a partir do centro da camada, como o cluster-render faz
         const k = r.w / 400, x = r.x + at[0] * k, y = r.y + at[1] * k;
@@ -251,6 +241,6 @@ class HudGauge extends Layers {
         this.u('gauge', 'u_sh', [!p && v.electric > 0.5 ? 0 : flash, f.shift / MAXR, !p && v.electric > 0.5 ? 0 : (f.peak || 0) > f.d.rpm + 150 ? Math.min(1, f.peak / MAXR) : 0, 0]);
         pal.c.forEach((c, i) => this.u('gauge', 'u_c' + i, c));
     }
-    drop() { if (this.cr && this.refs.gauge) this.cr.drop(this.refs.gauge); this.refs = {}; this.sent = {}; this.style = ''; this.f = null; }
+    drop() { this.live = false; if (this.cr && this.refs.gauge) this.cr.drop(this.refs.gauge); this.refs = {}; this.sent = {}; this.style = ''; this.f = null; }
 }
 module.exports = { Layers, PanelScene, HudGauge, row, flat };

@@ -129,7 +129,7 @@ PN.forEach((name) => {
     sc.map(true); const h = cr.ops[cr.ops.length - 1]; if (PANELS[name].map) assert.ok(h.src_x >= 0 && h.src_y >= 0 && h.src_x + h.src_w <= 1088 && h.src_y + h.src_h <= 480 && Math.abs(h.src_w / h.src_h - h.w / h.h) < 0.02, name + ': recorte do mapa');
     for (const r in cr.r) { const o = cr.r[r]; if (o.w) assert.ok(o.x >= 0 && o.y >= 0 && o.x + o.w <= 1920 && o.y + o.h <= 720, name + ': camada fora do ecrã ' + [o.x, o.y, o.w, o.h]); }
     const layers = Object.keys(sc.refs).length; assert.ok(layers <= 44, name + ': ' + layers + ' camadas');
-    sc.drop(); assert.ok(cr.ops.some((o) => o.op === 'cutout' && o.x === undefined), 'as janelas fecham ao sair');
+    sc.drop();
 });
 // datas festivas, música, cronómetro e curva
 const day = (m, d) => E.festa('auto', new Date(2026, m - 1, d)); assert.deepStrictEqual([day(12, 25), day(1, 1), day(6, 13), day(10, 31), day(4, 5), day(8, 1)], ['natal', 'anonovo', 'santos', 'halloween', 'pascoa', null]); assert.strictEqual(E.festa('off', new Date(2026, 11, 25)), null);
@@ -146,6 +146,32 @@ const cu = new E.Curve(); cu.feed(4000, 350); assert.ok(Math.abs(cu.maxP - 146.6
     assert.strictEqual(e.feed(Object.assign({}, i, { electric: false }), 0.1).on, false); ['mode', 'off'].forEach((when) => { const q = new Electric(); for (let n = 0; n < 20; n++) r = q.feed(Object.assign({}, i, { when }), 0.1); assert.strictEqual(r.on, false); });
     for (let n = 0; n < 60; n++) r = e.feed(Object.assign({}, i, { measured: 25 }), 0.1); assert.ok(Math.abs(r.kw - 25) < 0.5); assert.deepStrictEqual([stepFor(7, 80), stepFor(8, 80), stepFor(7, 200)], [15, 10, 30]);
     Object.keys(LIST).concat(PN).forEach((k) => { const t = TRACK[k]; assert.ok(t && (t.n || t.seg), 'sem faixa de potência: ' + k); t.t.forEach((q) => assert.ok(q.a || (q.p.length >= 2 && q.p.length <= 17), k)); }); }
+// os assistentes: um só módulo; só conta o que o carro diz sem dúvida
+{ const { Assist, Guard: Bmw, openFor, level } = require(path.join(APP, 'assist')), As = require(path.join(APP, 'assist_draw')), word = () => '', D2 = 'de.bmw.infotainment.displaydata.DisplayDataServer2.functionalLibraryData', T = 1e6;
+    const a = new Assist({}), off = a.view(T, {}); assert.deepStrictEqual([off.limit, off.drive, off.dist, off.steer, off.lane, off.crash, off.hands, off.alarm, off.check.n], [null, null, null, null, null, null, null, false, 0]); assert.strictEqual(As.itemsOf(off, 'apex', null, false, {}).length, 0);
+    const say = (icon, state, set, bars) => a.display(D2, { speed: { unitFirstSpeed: 1 }, ldmIconId: icon, ldmIconState: state, ldmAccBars: bars, ldmSetSpeed: { ldmSetSpeedValue: set, ldmSetSpeedColour: 1 } }, word, T);
+    say(6, 2, 120, 3); let v = a.view(T, { kmh: 110 }); assert.deepStrictEqual([v.drive.kind, v.drive.state, v.drive.set, v.dist.bars, v.dist.car], ['acc', 'on', 120, 3, true]);
+    say(6, 1, 120, 3); assert.strictEqual(a.view(T).drive.state, 'wait'); say(3, 2, 90, 0); v = a.view(T); assert.deepStrictEqual([v.drive.kind, v.dist], ['cc', null]); say(1, 7, 50, 0); v = a.view(T); assert.deepStrictEqual([v.drive.kind, v.drive.state], ['lim', 'warn']);
+    say(6, 6, 120, 3); v = a.view(T); assert.deepStrictEqual([v.hands, v.alarm], ['alarm', true]); say(0, 0, 0, 0); assert.strictEqual(a.view(T).drive, null);
+    a.limit({ presentClassLimitSpeed: 10, recognitionNoPassing: 1 }, T); v = a.view(T, { kmh: 60 }); assert.deepStrictEqual([v.limit, v.over, v.pass], [50, true, true]); [0, 254, 255, 40].forEach((n) => { a.limit({ presentClassLimitSpeed: n }, T); assert.strictEqual(a.view(T).limit, null); });
+    // nomes sem sinal conhecido: só por uma palavra clara, nunca por um número
+    a.display(D2, { driver: { handsOffWarning: 3, laneDepartureStatus: 'ACTIVE', frontalCollisionState: 'NO_WARNING' } }, word, T); v = a.view(T); assert.deepStrictEqual([v.hands, v.lane, v.crash], [null, 'on', null]); a.display(D2, { frontalCollisionState: 'ACUTE_WARNING' }, word, T); assert.ok(a.view(T).alarm);
+    assert.deepStrictEqual(['ACTIVE', 'STANDBY', 'OFF', 'NO_WARNING', 'ACUTE_WARNING', 'INVALID', 7].map(level), ['on', 'wait', null, null, 'alarm', undefined, undefined]);
+    a.menu({ numberCheckControlMessage1: 275, numberCheckControlMessage2: 65534 }, T); v = a.view(T); assert.deepStrictEqual([v.check.n, v.check.fresh, a.view(T + 13000).check.fresh], [1, true, false]);
+    // a BMW tem sempre prioridade: um aviso ou uma janela nova tira tudo da frente, com qualquer definição
+    const g = new Bmw(), ours = 'slot 0x203 status 2: 0x10004f8 class 0 map 1', calm = ours + '\nslot 0x105 status 2: 0x1000222 class 0 map 1'; g.feed('bench', T); assert.strictEqual(g.fresh(T), false); g.feed(calm, T); assert.strictEqual(g.fresh(T), false);
+    g.feed(calm + '\nslot 0x111 status 2: 0x1000360 class 0 map 1', T + 400); assert.deepStrictEqual([g.view(T + 400), g.fresh(T + 400)], [true, false]); const q = a.view(T + 20000); q.check = { n: 0, fresh: false }; q.alarm = false;
+    assert.deepStrictEqual([openFor(q, g, T + 400, 'auto'), openFor(q, g, T + 400, 'alert')], ['view', '']); g.feed(calm, T + 800); assert.strictEqual(g.view(T + 2500), false);
+    g.feed(calm + '\nslot 0x110 status 2: 0x1000777 class 0 map 1', T + 3000); ['auto', 'alert'].forEach((w) => assert.strictEqual(openFor(q, g, T + 3000, w), 'all')); g.feed(calm, T + 3400); assert.strictEqual(openFor(q, g, T + 6000, 'auto'), '');
+    { const w = new Bmw(); w.feed(calm, T); w.feed(calm + '\nslot 0x110 status 2: 0x1000777 class 0 map 1', T + 400); assert.ok(w.fresh(T + 6000), 'não pisca se o estado demorar'); assert.ok(!w.fresh(T + 12000), 'nem fica preso se deixar de chegar'); }
+    g.feed(calm + '\nslot 0x110 status 2: 0x1000777 class 0 map 1', T + 7000); assert.ok(g.fresh(T + 7000), 'um aviso que volta conta outra vez'); q.alarm = true; assert.strictEqual(openFor(q, g, T + 20000, 'alert'), 'all');
+    // cada skin com os seus ícones, todos dentro do ecrã e fora dos lugares da BMW
+    const HS = HUDS.map((h) => (h === 'turbina' ? 'turbina_h' : h)), styles = ALL.concat(HS); assert.strictEqual(uniq(styles.map((s) => JSON.stringify(As.STYLE[s]))), 40); const any = Object.assign({}, As.sample, { crash: 'warn' });
+    const KINDS = ['acc', 'cc', 'lim']; styles.forEach((s) => As.IDS.forEach((id) => KINDS.forEach((kind) => { const n = As.glyph(id, As.STYLE[s], { kind, bars: 3, car: true }).length; assert.ok(n > 0 && n <= 18, s + ' ' + id + ' ' + n); })));
+    [[ALL, false], [HUDS, true]].forEach(([l, hud]) => l.forEach((s) => { const it = As.itemsOf(any, s, null, hud, {}); assert.strictEqual(it.length, 11, s); it.forEach((i) => assert.ok(As.safe(hud, i.x, i.y, i.z), s + ': ' + i.id + ' ' + [i.x, i.y, i.z])); }));
+    // uma escolha que taparia um lugar da BMW não se aplica; as outras sim
+    const pick = (o) => As.itemsOf(any, 'apex', { drive: o }, false, {}).find((i) => i.id === 'drive'), base = pick({}); assert.deepStrictEqual([pick({ x: 20, y: 30, z: 150, c: 'azul' })].map((i) => [i.x - base.x, i.y - base.y, i.z > base.z, i.c === As.COLOURS.azul])[0], [20, 30, true, true]); assert.strictEqual(pick({ x: 1372 - base.x, y: 675 - base.y }).x, base.x); assert.strictEqual(pick({ off: 1 }), undefined);
+    assert.strictEqual(As.itemsOf(any, 'apex', { crash: { c: 'azul' } }, false, {}).find((i) => i.id === 'crash').c, As.COLOURS.ambar, 'os avisos ficam nas suas cores'); assert.deepStrictEqual([def.asPanel, def.asHud, def.asWin], [true, true, 'auto']); }
 // as definições do Redline que o HUD lê existem todas
 const hudJs = fs.readFileSync(path.join(APP, 'hud.js'), 'utf8'), keys = spec.settings.map((q) => q.key), known = ['hud', 'hudStyle', 'hudComfortMode', 'hudComfortSetup', 'hudHybridMode', 'hudHybridSetup', 'hudMEnabled', 'hudGearFont', 'hudComfort'];
 (hudJs.match(/get\('(\w+)'\)/g) || []).map((q) => q.slice(5, -2)).forEach((k) => assert.ok(keys.indexOf(k) >= 0 || known.indexOf(k) >= 0, 'definição em falta: ' + k));

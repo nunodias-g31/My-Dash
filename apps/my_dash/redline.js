@@ -198,7 +198,7 @@ function start(ctx0, src) {
     const blink = () => Math.floor(Date.now() / 100) % 2 === 0;
     return {
         car, hud, data, redline, maxRpm, shiftPoint, feed, boost: boostNow, extras, log,
-        gearboxTemp: () => gearbox.value(), lastShift: () => (lastShift && graded(lastShift) ? lastShift : null), resetPeak: () => { peakRpm = 0; },
+        blind: () => { const d = demo(), i = d ? d.indicators || indicators.value() : indicators.value(); return { left: (i && i.blindL) || null, right: (i && i.blindR) || null }; }, gearboxTemp: () => gearbox.value(), lastShift: () => (lastShift && graded(lastShift) ? lastShift : null), resetPeak: () => { peakRpm = 0; },
         /** Para as luzes: { count 0..1, flash (aceso agora), on (a piscar) }. */
         lights: () => { const d = data(); if (!cue || !G.isNum(d.rpm)) return { count: 0, flash: false, on: false }; const f = cue.shift || cue.limiter; return { count: f ? 1 : G.clamp((d.rpm - cue.from) / Math.max(1, cue.at - cue.from), 0, 1), flash: f && blink(), on: f }; },
     };

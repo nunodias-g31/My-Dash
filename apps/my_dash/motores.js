@@ -61,16 +61,17 @@ class Bcs {
     }
     tick(q) {
         this.listen(); this.demo = q.demo;
-        const g = (k) => this.get(k), M = require('./bcs_themes'), red = Math.round(this.o.redline() / 50) * 50, th = LIST[q.id].of, pages = PAGES.filter((p) => g('tp_' + p) !== false).concat(g('assist') ? ['acc'] : []), page = g('tPage');
-        const key = [th, red, g('sign'), g('tTop'), g('tSky'), g('tMotion'), g('assist'), pages].join('|');
+        const g = (k) => this.get(k), M = require('./bcs_themes'), red = Math.round(this.o.redline() / 50) * 50, th = LIST[q.id].of, pages = PAGES.filter((p) => g('tp_' + p) !== false), page = g('tPage');
+        const key = [th, red, g('sign'), g('tTop'), g('tSky'), g('tMotion'), pages].join('|');
         if (this.scene && key !== this.key) { if (this.scene.state !== 'ready' && this.scene.state !== 'off') { this.scene.show(false, q.moving || this.cut); if (this.scene.state === 'closing') return; } this.close(); }
         if (!this.scene) {
             const { ClusterScene } = require('./bcs_scene'); this.key = key; this.page = undefined;
-            this.scene = new ClusterScene({ theme: th, dataDir: this.ctx.dataDir, end: true, bottom: M.BOTTOM.def, sign: !!g('sign'), line: true, redline: red, shift: this.o.shift(), pages: pages.length ? pages : ['empty'], acc: !!g('assist'), speed_top: String(g('tTop') || 260), sky: g('tSky') || 'auto', lang: 'en', motion: g('tMotion') !== false, page, socket: process.env.HUD_CLUSTER_SOCKET || '/dev/shm/cluster-render/render.sock', log: this.log });
+            this.scene = new ClusterScene({ theme: th, dataDir: this.ctx.dataDir, end: true, bottom: M.BOTTOM.def, sign: !!g('sign'), line: true, redline: red, shift: this.o.shift(), pages: pages.length ? pages : ['empty'], acc: false, speed_top: String(g('tTop') || 260), sky: g('tSky') || 'auto', lang: 'en', motion: g('tMotion') !== false, page, socket: process.env.HUD_CLUSTER_SOCKET || '/dev/shm/cluster-render/render.sock', log: this.log });
             this.scene.on('state', (s) => this.log.info('tema ' + th + ': ' + s)); this.scene.on('page', (p) => { if (g('tPage') !== p) this.ctx.settings.set('tPage', p); });
         }
         const d = q.demo ? this.demoNow(q) : this.car.now(this.units());
         if (!q.demo) { const m = { ev: 'ELECTRIC', hy: 'HYBRID', bc: 'BATTERY' }[q.mode]; if (m) d.modeName = m; d.nm = q.electric ? 0 : d.nm; }
+        if (q.assist) d.cc = null;      // (os ícones dos assistentes são os do My Dash: assist_draw.js)
         this.ev = q.ev; this.kwScale(d);
         const turbo = q.demo ? q.demo.boost : this.o.boost(); if (typeof turbo === 'number') d.boost = turbo;      // (o ID7 M deles não conhecia o sinal)
         // a bateria: a que o My Dash leu, se o tema não a reconheceu sozinho; o texto é o escolhido em "Híbrido"

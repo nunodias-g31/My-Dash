@@ -20,7 +20,7 @@ My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTE
 5. Fontes de font_*.js: Barlow Condensed, Chakra Petch, Exo 2, Kanit, Manrope, Rajdhani,
    Red Hat Display, Saira, Saira Semi Condensed, Sora e Titillium Web, SIL Open Font License 1.1 (textos em tools/fonts). Letras do ecrã central: Ubuntu Sans,
    Ubuntu Font Licence (kit/localization/fonts/pt).
-6. Os onze painéis de panels.js, as aberturas (boots.js), os símbolos do filme (marks.js), a faixa do híbrido (hybrid_badge.js) e as nove skins
+6. Os onze painéis de panels.js, as aberturas (boots.js), os símbolos do filme (marks.js), a faixa do híbrido (hybrid_badge.js), os ícones dos assistentes (assist_draw.js; não são os da BMW) e as nove skins
    de HUD (hud_skins.js) são desenhos nossos.
 7. Marcas: BMW, o emblema M e as três riscas da BMW M são marcas da BMW AG. Nenhuma das licenças deste ficheiro as cobre, e o emblema e as riscas da
    BMW M não fazem parte desta app. Quem os acrescentar precisa de autorização da BMW antes de publicar essa versão. M Sport e M Road usam azul-claro,

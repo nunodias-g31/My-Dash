@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -188,8 +188,13 @@
       "newCCMessage": "s",
       "_optional": "um aviso novo"
     },
+    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+      "functionalLibraryData": "rs",
+      "_optional": "ACC, limitador e velocidade programada"
+    },
     "de.bmw.dass.TrafficSignRecognition": {
       "presentClassLimitSpeed": "rs",
+      "recognitionNoPassing": "rs",
       "_broadcasts": [
         "TrafficSignRecognition"
       ],
@@ -216,10 +221,6 @@
     "de.bmw.body.DoorsWindowsRoofMirrors": {
       "_optional": "temas: leitura opcional",
       "CentralLockingSystemAndPanelStatus": "s"
-    },
-    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
-      "_optional": "temas: leitura opcional",
-      "functionalLibraryData": "rs"
     },
     "de.bmw.infotainment.fasus.FASuS": {
       "_optional": "temas: leitura opcional",
@@ -1290,18 +1291,6 @@
     {
       "key": "keepStrip",
       "label": "Deixar livre a faixa de baixo da BMW",
-      "type": "bool",
-      "default": false,
-      "group": "Painel: aspeto",
-      "when": {
-        "panelOn": [
-          true
-        ]
-      }
-    },
-    {
-      "key": "assist",
-      "label": "Abrir janelas dos assistentes da BMW",
       "type": "bool",
       "default": false,
       "group": "Painel: aspeto",
@@ -2637,6 +2626,78 @@
         120
       ],
       "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asPanel",
+      "label": "Ícones no painel",
+      "type": "bool",
+      "default": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asHud",
+      "label": "Ícones no HUD",
+      "type": "bool",
+      "default": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asWin",
+      "label": "Imagem da BMW ao centro (faixas, carro à frente, pedidos)",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Com a condução assistida ativa"
+        ],
+        [
+          "alert",
+          "Só em avisos"
+        ]
+      ],
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asP",
+      "label": "asP",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asH",
+      "label": "asH",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
       "when": {
         "panelOn": [
           true

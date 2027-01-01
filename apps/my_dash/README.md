@@ -34,14 +34,20 @@ Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a auto
 - Do BCS CLUSTER: o emblema M e as suas animações (marca da BMW), BLACK UNIT 01 e PINK RACER ANYA (direitos das imagens por confirmar), os HUD deles e a licença de seis meses da app deles.
 - Do Redline: o M Mode (só existe nos carros M), as páginas do ecrã central e um conjunto completo de opções por modo (aqui muda a skin; o resto é comum).
 
-## O que continua a ser da BMW
-As luzes de aviso, a letra P/R/N/D e o sinal de limite nos temas do BCS CLUSTER. Os assistentes **ficam tapados**; "Abrir janelas dos assistentes da BMW" abre, nesses temas, a página ACC.
+## Assistentes da BMW
+- **Um só módulo** (`assist.js`) lê limite de velocidade, proibição de ultrapassar, ACC, cruise control, limitador, velocidade programada, distância e carro à frente, ângulo morto e Check Control, para todas as skins do painel e do HUD.
+- **A BMW tem sempre prioridade.** Um pedido para assumir o volante, um aviso agudo ou qualquer conteúdo novo que a BMW ponha no quadrante abre um recorte no ecrã todo: painel, mapa, filme e HUD nossos saem da frente. Não há definição para desligar isto. Uma mensagem Check Control nova abre a janela onde a BMW a escreve.
+- **Assisted Driving, faixa, colisão e mãos no volante**: não se conhece sinal que as apps possam ler. Com a condução assistida ativa, abre-se ao centro uma janela para a imagem original da BMW, e a velocidade passa para o lado nas skins que a tinham aí. Os nossos ícones para estas quatro só acendem se o carro disser o estado por uma palavra clara; os primeiros valores ficam no registo.
+- **Ícones próprios de cada skin** (`assist_draw.js`): 21 estilos no painel e 19 no HUD. No separador *Assistentes* escolhe-se, um a um, se aparece, o tamanho, o lugar e a cor. Os avisos ficam nas cores de aviso, e nenhum ícone entra nos lugares da BMW, da câmara do condutor ou das luzes.
+- Nos temas do BCS CLUSTER o sinal de limite é o original da BMW, a não ser que se desligue o sinal em *Painel: aspeto*.
+
+**Nada disto foi visto num carro.** Antes de confiar, confirmar com o carro parado e depois num percurso conhecido que os avisos da BMW aparecem. As luzes de aviso e a letra P/R/N/D continuam a ser da BMW.
 
 ## Instalar
 Precisa de `cluster-render` 0.11.8, `idrive7-renderd` 2.1.15 e, para o mapa, *Maps on cluster*. O BCS NAV, o BCS CLUSTER, o Cluster Themes e o HUD do Redline têm de estar desligados. Primeira vez com o carro parado: *Demonstração*, depois *Ligar painel* e *Ligar HUD*.
 
 ## Desenvolver
-- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `power.js`, `kw.js`: potência junto do conta-rotações e escala em kW; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
+- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `assist.js`, `assist_draw.js`: assistentes; `power.js`, `kw.js`: potência junto do conta-rotações e escala em kW; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
 - Os ficheiros `bcs_*` e `ct_*` não se editam à mão: saem de `tools/import_bcs.js` e `tools/import_ct.js`, com as nossas alterações lá escritas.
 - `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`, `tools/bake_marks.py`; testes: `node kit/tools/test_my_dash.js`.
 
