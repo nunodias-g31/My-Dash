@@ -31,7 +31,7 @@ class Layers {
     constructor(cr, target) { this.cr = cr; this.target = target; this.refs = {}; this.sent = {}; }
     effect(k, r, z, fs, time, klass) {
         this[k + 'Fs'] = fs;
-        const ref = this.refs[k] = this.cr.effect(Object.assign({ target: this.target, klass: klass || 'content', z, fs }, r, time ? { time: true } : {}));
+        const ref = this.refs[k] = this.cr.effect(Object.assign({ target: this.target, klass: klass || this.klass || 'content', z, fs }, r, time ? { time: true } : {}));
         this[k + 'At'] = r;
         return ref;
     }

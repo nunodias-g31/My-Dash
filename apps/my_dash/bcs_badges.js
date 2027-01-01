@@ -73,7 +73,7 @@ function build(s, text) {
 /* cc: { on: true, or false: ready, what: 'cc' 'acc' 'lim', set: in the shown unit or null }; hv: { soc, far: in the shown unit or null, gain } or null */
 function words(theme, d) {
     const a = AT[theme] || {}, c = d.cc, h = d.hv;
-    return { cc: c ? (c.what === 'lim' ? a.lim || 'LIM ' : '') + (c.set === null ? (c.what === 'lim' ? '' : c.on ? 'ON' : 'SET') : c.set) : '', hv: h ? (a.how === 'block' ? String(h.soc) : h.soc + '%' + (h.far === null ? '' : '  ' + h.far + ' ' + (d.farUnit || 'km'))) : '' };
+    return { cc: c ? (c.what === 'lim' ? a.lim || 'LIM ' : '') + (c.set === null ? (c.what === 'lim' ? '' : c.on ? 'ON' : 'SET') : c.set) : '', hv: h ? h.text !== undefined ? h.text : (a.how === 'block' ? String(h.soc) : h.soc + '%' + (h.far === null ? '' : '  ' + h.far + ' ' + (d.farUnit || 'km'))) : '' };
 }
 function draw(s, d) {
     const a = AT[s.o.theme]; if (!a) return;

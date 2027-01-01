@@ -1,8 +1,8 @@
 {
   "id": "my_dash",
   "title": "My Dash",
-  "description": "19 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e um nosso) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.6.0",
+  "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
+  "version": "0.7.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -285,10 +285,6 @@
           "Costa Sul"
         ],
         [
-          "c_gt3",
-          "GT3"
-        ],
-        [
           "c_m",
           "M"
         ],
@@ -305,36 +301,48 @@
           "Sport"
         ],
         [
-          "c_minimal",
-          "Minimal"
-        ],
-        [
-          "c_track",
-          "Track"
-        ],
-        [
-          "c_drag",
-          "Drag"
-        ],
-        [
-          "c_rally",
-          "Rally"
-        ],
-        [
           "c_retro",
           "Retro 80s"
         ],
         [
-          "c_cruise",
-          "Cruise"
+          "apex",
+          "Apex"
         ],
         [
-          "c_dyno",
-          "Dyno"
+          "gt",
+          "GT"
         ],
         [
-          "c_ribbon",
-          "Ribbon"
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
         ]
       ],
       "hidden": true,
@@ -379,10 +387,6 @@
           "Costa Sul"
         ],
         [
-          "c_gt3",
-          "GT3"
-        ],
-        [
           "c_m",
           "M"
         ],
@@ -399,36 +403,48 @@
           "Sport"
         ],
         [
-          "c_minimal",
-          "Minimal"
-        ],
-        [
-          "c_track",
-          "Track"
-        ],
-        [
-          "c_drag",
-          "Drag"
-        ],
-        [
-          "c_rally",
-          "Rally"
-        ],
-        [
           "c_retro",
           "Retro 80s"
         ],
         [
-          "c_cruise",
-          "Cruise"
+          "apex",
+          "Apex"
         ],
         [
-          "c_dyno",
-          "Dyno"
+          "gt",
+          "GT"
         ],
         [
-          "c_ribbon",
-          "Ribbon"
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
         ]
       ],
       "hidden": true,
@@ -473,10 +489,6 @@
           "Costa Sul"
         ],
         [
-          "c_gt3",
-          "GT3"
-        ],
-        [
           "c_m",
           "M"
         ],
@@ -493,36 +505,48 @@
           "Sport"
         ],
         [
-          "c_minimal",
-          "Minimal"
-        ],
-        [
-          "c_track",
-          "Track"
-        ],
-        [
-          "c_drag",
-          "Drag"
-        ],
-        [
-          "c_rally",
-          "Rally"
-        ],
-        [
           "c_retro",
           "Retro 80s"
         ],
         [
-          "c_cruise",
-          "Cruise"
+          "apex",
+          "Apex"
         ],
         [
-          "c_dyno",
-          "Dyno"
+          "gt",
+          "GT"
         ],
         [
-          "c_ribbon",
-          "Ribbon"
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
         ]
       ],
       "hidden": true,
@@ -536,7 +560,7 @@
       "key": "panelBc",
       "label": "Painel em Battery Control",
       "type": "choice",
-      "default": "c_cruise",
+      "default": "rota",
       "options": [
         [
           "off",
@@ -567,10 +591,6 @@
           "Costa Sul"
         ],
         [
-          "c_gt3",
-          "GT3"
-        ],
-        [
           "c_m",
           "M"
         ],
@@ -587,36 +607,48 @@
           "Sport"
         ],
         [
-          "c_minimal",
-          "Minimal"
-        ],
-        [
-          "c_track",
-          "Track"
-        ],
-        [
-          "c_drag",
-          "Drag"
-        ],
-        [
-          "c_rally",
-          "Rally"
-        ],
-        [
           "c_retro",
           "Retro 80s"
         ],
         [
-          "c_cruise",
-          "Cruise"
+          "apex",
+          "Apex"
         ],
         [
-          "c_dyno",
-          "Dyno"
+          "gt",
+          "GT"
         ],
         [
-          "c_ribbon",
-          "Ribbon"
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
         ]
       ],
       "hidden": true,
@@ -1052,6 +1084,27 @@
       "label": "Animação de arranque",
       "type": "bool",
       "default": true,
+      "group": "Arranque"
+    },
+    {
+      "key": "introLen",
+      "label": "Filme de arranque",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Completo (8 s)"
+        ],
+        [
+          "short",
+          "Curto (4 s)"
+        ],
+        [
+          "open",
+          "Só a abertura do painel"
+        ]
+      ],
       "group": "Arranque"
     },
     {
@@ -2448,6 +2501,48 @@
       "type": "bool",
       "default": false,
       "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hvShow",
+      "label": "Bateria (temas BCS e Cluster Themes)",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "both",
+          "Carga e autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Só a carga"
+        ],
+        [
+          "range",
+          "Só a autonomia elétrica"
+        ],
+        [
+          "off",
+          "Não mostrar"
+        ]
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hvPowerShow",
+      "label": "Potência elétrica (M, M view, Vector, Sport, Retro)",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: híbrido",
       "when": {
         "panelOn": [
           true
@@ -3929,6 +4024,18 @@
     {
       "key": "hudShowHvSoc",
       "label": "Bateria",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvRange",
+      "label": "Autonomia elétrica",
       "type": "bool",
       "default": true,
       "group": "HUD: valores (até 4)",

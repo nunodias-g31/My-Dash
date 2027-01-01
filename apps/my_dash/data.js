@@ -24,6 +24,16 @@ class Data {
     fuel(v) { this.fuelL = within(v && v.fluidLevelFuelTank, 0, 200); this.range = within(v && v.range, 0, 2500); }
     eRange(v) { this.erange = within(typeof v === 'number' ? v : v && v.displayRangeElectricVehicle, 0, 999); }
     charge(v) { const n = within(find(v, 'displayChargingConditionHighVoltageStorage'), 0, 100); this.first('bateria', n); if (n !== null) this.soc = n; }
+    /** A bateria pela energia que tem (Vehicle2): serve enquanto o carro não disser a carga que o painel mostra. Campos lidos como no Cockpit+ e no eDrive: só factos. */
+    energy(v) {
+        const now = find(v, 'energyDischargeHighVoltageStoragePresentDynamic'), top = find(v, 'energyDischargeHighVoltageStorageMaximalDynamic'), far = within(find(v, 'electricRange') !== undefined ? find(v, 'electricRange') : find(v, 'rangeElectric'), 0, 400);
+        this.first('energia', [now, top, far]);
+        if (isNum(now) && isNum(top) && top > 50 && top < 65530 && now >= 0 && now <= top) this.socE = Math.round(now / top * 100);
+        if (far !== null) this.farE = far;
+    }
+    /** A carga e a autonomia elétrica, a do painel da BMW primeiro. */
+    get battery() { return this.soc !== null && !(this.soc === 0 && this.socE > 1) ? this.soc : this.socE === undefined ? this.soc : this.socE; }
+    get electric() { return this.erange !== null ? this.erange : this.farE === undefined ? null : this.farE; }
     temp(v) { const r = v && v.temperatureExterior; this.outside = isNum(r) && r > 0 && r < 253 ? r * 0.5 - 40 : null; }
     time(v) {
         if (!v || v.statusDisplayClockTimeDate === 15) return;
@@ -49,13 +59,14 @@ class Data {
         return { h: Math.floor(t / 60), m: t % 60 };
     }
     view(now, tank) {
-        return { fuel: this.fuelL === null ? null : Math.min(1, this.fuelL / tank), range: this.range, soc: this.soc, erange: this.erange, outside: this.outside, clock: this.clockNow(now),
+        return { fuel: this.fuelL === null ? null : Math.min(1, this.fuelL / tank), range: this.range, soc: this.battery, erange: this.electric, outside: this.outside, clock: this.clockNow(now),
             limit: this.limit !== null && now - this.limitAt < LIMIT_HOLD_MS ? this.limit : null, ccOpen: now - this.ccAt < CC_SHOW_MS, warnings: this.cc.length };
     }
     /** Para Car(ctx, grupos, extra). */
     watches() {
         return {
             'de.bmw.infotainment.KombiIF': { statusRangeTankStatus: (v) => this.fuel(v), displayRangeElectricVehicle: (v) => this.eRange(v), statusShowTimeDate: (v) => this.time(v), statusMenuCCMessage: (v) => this.checks(v) },
+            'de.bmw.infotainment.vehicle.Vehicle2': { highVoltageStorageInfoToExternal: (v) => this.energy(v) },
             'de.bmw.infrastructure.EnvironmentalInformation': { ExteriorTemperature: (v) => this.temp(v) },
             'de.bmw.dass.TrafficSignRecognition': { presentClassLimitSpeed: (v) => this.sign(v) },
             'de.bmw.infotainment.KombiInterface_2': { newCCMessage: () => this.fresh() },

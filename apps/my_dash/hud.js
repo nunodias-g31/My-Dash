@@ -186,10 +186,17 @@ function readoutsPlaceOf(settings, style) {
     return { x: clamp(x, 0, SCENE.w - w), y: clamp(y, 0, SCENE.h - h), w: w, h: h };
 }
 
+/** Os esquemas do Redline sem valores mostram mesmo assim a bateria e a autonomia elétrica, num sítio próprio. */
+const ONLY_HV = ['minimal', 'wings'];
+function roApartOn(settings, style) {
+    if (ONLY_HV.indexOf(style) >= 0) return settings.get('hudHybridSeen') === true && (settings.get('hudShowHvSoc') === true || settings.get('hudShowHvRange') === true);
+    return settings.get('hudRoApart') === true && Draw.RO_STYLES.indexOf(style) >= 0;
+}
+
 /** The readouts' own place when they have one (setting and layout), else null: kept clear like the tach. */
 function readoutsApartOf(settings) {
     const style = settings.get('hudStyle');
-    return settings.get('hudRoApart') === true && Draw.RO_STYLES.indexOf(style) >= 0 ? readoutsPlaceOf(settings, style) : null;
+    return roApartOn(settings, style) ? readoutsPlaceOf(settings, style) : null;
 }
 
 /*
@@ -321,7 +328,7 @@ const STYLES = ['standard'].concat(Object.keys(Draw.OURS), ['minimal', 'wings', 
 const PROFILE_KEYS = ['hudStyle', 'hudPalette', 'hudGearFont', 'hudLabels', 'hudRpmFormat', 'hudUnlit', 'hudLightStyle',
     'hudShowBar', 'hudShowGear', 'hudShowMode', 'hudShowSpeed', 'hudShowRpm', 'hudBoost', 'hudShowTorque', 'hudShowPower', 'hudShowG', 'hudShowKnock',
     'hudShowOil', 'hudShowWater', 'hudShowGearbox', 'hudShowIat', 'hudShowOutside', 'hudShowLimit', 'hudTempsMode',
-    'hudShowTyres', 'hudShowFuel', 'hudShowBattSoc', 'hudShowBattVolt', 'hudShowHvSoc', 'hudShowHvPower', 'hudShowHvBar', 'hudShowHvTemp', 'hudShowHvVolt',
+    'hudShowTyres', 'hudShowFuel', 'hudShowBattSoc', 'hudShowBattVolt', 'hudShowHvSoc', 'hudShowHvRange', 'hudShowHvPower', 'hudShowHvBar', 'hudShowHvTemp', 'hudShowHvVolt',
     'hudChip', 'hudKnockWarn', 'hudLaunch', 'hudPeak', 'hudShake',
     // size and place: a setup of its own can sit elsewhere (2026-11-10: a small one in a corner for Comfort)
     'hudSize', 'hudX', 'hudY',
@@ -449,7 +456,7 @@ function optsFrom(settings, drive) {
         // electrical, off unless switched on: the 12 V on every car; the hybrid ones only once the car has shown a
         // high-voltage battery (hudHybridSeen, electrical.js), so a petrol or diesel car never has them
         soc12: settings.get('hudShowBattSoc') === true, volt12: settings.get('hudShowBattVolt') === true,
-        hvSoc: hybridOn(settings, 'hudShowHvSoc'), hvPower: hybridOn(settings, 'hudShowHvPower'), hvTemp: hybridOn(settings, 'hudShowHvTemp'),
+        hvSoc: hybridOn(settings, 'hudShowHvSoc'), hvRange: hybridOn(settings, 'hudShowHvRange'), hvPower: hybridOn(settings, 'hudShowHvPower'), hvTemp: hybridOn(settings, 'hudShowHvTemp'),
         hvVolt: hybridOn(settings, 'hudShowHvVolt'), pct: settings.get('hudShowPct') === true,
         // the recovery / power bar (BMW's hybrid power meter): hybrids only, like the readouts above
         hvBar: hybridOn(settings, 'hudShowHvBar'),
@@ -470,7 +477,7 @@ function optsFrom(settings, drive) {
         lightStyle: settings.get('lights'), warmOil: numOf(settings, 'warmOil', 80),
         mode: on('hudShowMode'),
         // the readouts in their own place (#325): left out of the tach's picture, drawn by their own layer
-        roApart: settings.get('hudRoApart') === true && Draw.RO_STYLES.indexOf(style) >= 0,
+        roApart: roApartOn(settings, style),
         // knock (the engine unit's ignition retard): the warning on by default, the readout off
         knock: settings.get('hudShowKnock') === true, knockWarn: settings.get('hudKnockWarn') !== false,
         // the launch time (0-100 km/h or 0-60 mph) and its difference to the best, after a standing start
@@ -605,6 +612,7 @@ function readoutsFor(d, gb, boost, sp, o, x) { return readoutsRaw(d, gb, boost, 
 function readoutsRaw(d, gb, boost, sp, o, x) {
     const items = [];
     x = x || {};
+    if (ONLY_HV.indexOf(o.style) >= 0) return electricalItems(o, x).filter((it) => it.hv);
     // a plug-in hybrid with the engine off (x.engineOff, issue #321): nothing of the engine's (its rpm, boost, torque,
     // power, cold limit, knock, fuel, oil and water), and the electrical readouts first, as in Hybrid / Electric's setup
     const eng = !x.engineOff, elecFirst = !!x.engineOff || o.profile === 'hybrid';
@@ -658,8 +666,9 @@ function readoutsRaw(d, gb, boost, sp, o, x) {
     // (on a cold start with boost, limit, oil, water and gearbox on, the gearbox goes)
     // (the layouts that draw the power bar along their own gauge, not in the row: it takes no place there)
     const free = METER_STYLES.indexOf(o.style) >= 0 ? items.filter((it) => it.bar).length : 0;
-    const keep = (it) => free && it.bar;
-    while (items.length - free > MAX_READOUTS) {
+    // (a bateria e a autonomia elétrica ficam sempre; a cápsula só tem lugar para três)
+    const keep = (it) => it.hv || (free && it.bar);
+    while (items.length - free > (o.style === 'pill' ? 3 : MAX_READOUTS)) {
         let i = items.length - 1, last = -1;
         for (let j = items.length - 1; j >= 0 && last < 0; j--) if (!keep(items[j])) last = j;
         while (i >= 0 && (items[i].tone !== 'text' || keep(items[i]))) i--;
@@ -675,10 +684,11 @@ function readoutsRaw(d, gb, boost, sp, o, x) {
  */
 function electricalItems(o, x) {
     const out = [];
+    if (o.hvSoc && isNum(x.hvSoc)) out.push({ label: 'HV CHARGE', value: Math.round(clamp(x.hvSoc, 0, 100)) + '%', tone: x.hvSoc < 10 ? 'warm' : 'text', hv: true });
+    if (o.hvRange && isNum(x.hvRange)) out.push({ label: o.mph ? 'MI ELÉT.' : 'KM ELÉT.', value: String(Math.round(x.hvRange * (o.mph ? 0.621371 : 1))), tone: 'text', hv: true });
     if (o.pct && isNum(x.pct) && x.engineOff) out.push({ label: 'POTÊNCIA', value: Math.round(x.pct * 100) + '%', tone: 'text' });
     if (o.soc12 && isNum(x.soc12)) out.push({ label: '12V CHARGE', value: Math.round(x.soc12) + '%', tone: x.soc12 < 40 ? 'hot' : x.soc12 < 60 ? 'warm' : 'text' });
     if (o.volt12 && isNum(x.v12)) out.push({ label: '12V', value: x.v12.toFixed(1), tone: x.v12 < 11.5 || x.v12 > 15 ? 'hot' : x.v12 < 12 ? 'warm' : 'text' });
-    if (o.hvSoc && isNum(x.hvSoc)) out.push({ label: 'HV CHARGE', value: Math.round(clamp(x.hvSoc, 0, 100)) + '%', tone: 'text' });
     if (o.hvPower && isNum(x.hvKw)) { const k = Math.round(x.hvKw); out.push({ label: 'HV KW', value: (k > 0 ? '+' : '') + k, tone: 'text' }); }
     // the recovery / power bar (hud-draw.js): regen left of zero, drive right, two columns wide when there's room
     if (o.hvBar && isNum(x.hvKw)) { const k = Math.round(x.hvKw); out.push({ label: 'POWER', value: (k > 0 ? '+' : '') + k, tone: 'text', bar: { v: x.hvKw, lo: -HV_BAR_KW[0], hi: HV_BAR_KW[1] }, wide: true }); }
@@ -726,7 +736,7 @@ function demoAt(tMs) {
     r.knockAt = r.knock ? DEMO_KNOCK[0] * 1000 : null;
     r.launch = loop % 2 === 1 && t >= DEMO_LAUNCH ? { secs: 4.82, delta: -0.12, best: true, at: DEMO_LAUNCH * 1000 } : null;
     r.fuelLph = pull ? 12 + 38 * pull * clamp(r.boost / 1.3, 0, 1) : 1.2;
-    r.soc12 = 86; r.v12 = 14.2; r.hvSoc = 64; r.hvKw = r.down ? -28 : Math.round(pull * 42); r.hvTemp = 27; r.hvVolt = 352;
+    r.soc12 = 86; r.v12 = 14.2; r.hvSoc = 64; r.hvRange = 31; r.hvKw = r.down ? -28 : Math.round(pull * 42); r.hvTemp = 27; r.hvVolt = 352;
     return r;
 }
 // (s into each loop) the knock warning on the first loop, the launch time on the second, clear of the shift grade

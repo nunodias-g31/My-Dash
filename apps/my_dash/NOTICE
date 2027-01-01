@@ -8,14 +8,19 @@ My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTE
    Copyright (C) 2026 BCS Automotive Solutions: bcs_*.js (menos bcs_start.js) e art_neon.pack. Alterado em 2027-01-01 por tools/import_bcs.js:
    - fora: o emblema M e as suas animações e cores (marca da BMW AG, que a licença deles não cobre), o logótipo no rodapé do Neon Coast, os
      temas BLACK UNIT 01 e PINK RACER ANYA e as suas imagens, e o que trata do ecrã central e da licença da app deles, que não foi copiado;
-   - textos em português, letras com acentos, pressão do turbo no ID7 M, sem exclusividade do painel, e o arranque do My Dash por cima.
+   - textos em português, letras com acentos, pressão do turbo no ID7 M, sem exclusividade do painel, e o arranque do My Dash por cima;
+   - a bateria e a autonomia elétrica também chegam dos dados do My Dash e podem ser escolhidas (bcs_badges.js).
+   film.js (o filme de arranque) segue a sequência do start.js deles, com outras cores, outros desenhos e sem o emblema M: GPL-3.0-or-later.
    O aviso deles está no fim deste ficheiro.
 3. Cluster Themes, de bimmer-lab (github.com/bimmer-lab/apps), licença MIT, Copyright (c) 2026 bimmer-lab: ct_*.js, ct_hud.pack e sun.js.
-   Alterado por tools/import_ct.js: os nomes dos ficheiros e, em M e M view, as três riscas com as cores da BMW M. O aviso deles está no fim.
+   Alterado por tools/import_ct.js: os nomes dos ficheiros e, em M e M view, as três riscas com as cores da BMW M; os dados do
+   híbrido vêm do My Dash. Só usamos cinco dos temas: M, M view, Vector, Sport e Retro 80s. O aviso deles está no fim.
 4. cluster_render_client.js, de Robert Nisipeanu (github.com/robertnisipeanu/idrive-apps): Mozilla Public License 2.0.
-5. Fontes de font_*.js: Barlow Condensed e Sora, SIL Open Font License 1.1 (textos em tools/fonts). Letras do ecrã central: Ubuntu Sans,
+5. Fontes de font_*.js: Barlow Condensed, Chakra Petch, Exo 2, Kanit, Manrope, Rajdhani,
+   Red Hat Display, Saira, Saira Semi Condensed, Sora e Titillium Web, SIL Open Font License 1.1 (textos em tools/fonts). Letras do ecrã central: Ubuntu Sans,
    Ubuntu Font Licence (kit/localization/fonts/pt).
-6. Costa Sul (panels.js), os arranques (boots.js) e as nove skins de HUD (hud_skins.js) são desenhos nossos.
+6. Os onze painéis de panels.js, as aberturas (boots.js), os símbolos do filme (marks.js), a faixa do híbrido (hybrid_badge.js) e as nove skins
+   de HUD (hud_skins.js) são desenhos nossos.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
 "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,

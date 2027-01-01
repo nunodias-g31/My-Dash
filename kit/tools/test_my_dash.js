@@ -26,15 +26,18 @@ Module._load = function (req) {
 };
 const { chosen, LAYOUTS } = require(path.join(APP, 'main'));
 const MO = require(path.join(APP, 'motores')); LIST = MO.LIST;
-// 19 painéis, e as nove skins de HUD nossas mais as dez do Redline, todas para escolher em cada modo
-const ALL = Object.keys(LIST).concat(PN), HUDS = NAMES.concat(LAYOUTS); assert.strictEqual(ALL.length, 19); assert.strictEqual(NAMES.length, 9); assert.strictEqual(LAYOUTS.length, 10);
+// 21 painéis, e as nove skins de HUD nossas mais as dez do Redline, todas para escolher em cada modo
+const ALL = Object.keys(LIST).concat(PN), HUDS = NAMES.concat(LAYOUTS); assert.strictEqual(ALL.length, 21); assert.strictEqual(NAMES.length, 9); assert.strictEqual(LAYOUTS.length, 10);
 ['Ev', 'Hy', 'Sp', 'Bc'].forEach((m) => ['panel', 'hud'].forEach((t) => {
     const o = spec.settings.find((q) => q.key === t + m).options.map((x) => x[0]); (t === 'panel' ? ALL : HUDS).forEach((n) => assert.ok(o.indexOf(n) >= 0, t + m + ' ' + n));
 }));
 ALL.forEach((n) => assert.ok(HUDS.indexOf((LIST[n] || PANELS[n]).hud) >= 0, n + ': o HUD a condizer'));
-// cada painel tem o seu arranque, todos diferentes; Neon Coast e Pocket Racer trazem o deles
-const { BOOT } = require(path.join(APP, 'boots')), boots = ALL.map((n) => (LIST[n] ? LIST[n].boot : n)).filter(Boolean);
-assert.strictEqual(boots.length, 17); assert.strictEqual(new Set(boots.map((n) => BOOT[n])).size, 17); boots.forEach((n) => assert.ok(BOOT[n] && curtain(n).indexOf(BOOT[n]) > 0, n));
+// todos têm o filme de arranque, cada um com a sua marca, cores e desenho, e a sua maneira de abrir (os do BCS CLUSTER trazem-na)
+const Film = require(path.join(APP, 'film')), { BOOT } = require(path.join(APP, 'boots')), uniq = (l) => new Set(l).size;
+assert.deepStrictEqual(Object.keys(Film.LOOK).sort(), ALL.slice().sort()); assert.deepStrictEqual(Film.marks.NAMES.slice().sort(), ALL.slice().sort());
+assert.strictEqual(uniq(ALL.map(Film.film)), 21); assert.strictEqual(uniq(ALL.map((n) => Film.marks.pixels(n).toString('base64'))), 21); assert.strictEqual(uniq(ALL.map((n) => JSON.stringify(Film.LOOK[n].deep))), 21);
+ALL.forEach((n) => { assert.strictEqual(Film.marks.pixels(n).length, Film.marks.W * Film.marks.H); const o = Film.LOOK[n]; assert.ok(Film.WAY[o.way] && (!o.ground || Film.GROUND[o.ground]), n); });
+const boots = ALL.filter((n) => n.slice(0, 2) !== 'b_').map((n) => (LIST[n] ? LIST[n].boot : n)); assert.strictEqual(boots.length, 16); assert.strictEqual(uniq(boots.map((n) => BOOT[n])), 16); boots.forEach((n) => assert.ok(BOOT[n] && curtain(n).indexOf(BOOT[n]) > 0, n));
 // nada das marcas nem das licenças que ficaram de fora
 ['mark_msport', 'mark_start', 'license', 'store_lock', 'bcs_lock', 'anya', 'black_unit_01'].forEach((n) => assert.ok(!fs.existsSync(path.join(APP, 'bcs_' + n + '.js')), n));
 // os sinais que os temas ouvem estão no manifesto
@@ -45,7 +48,7 @@ assert.strictEqual(boots.length, 17); assert.strictEqual(new Set(boots.map((n) =
 // os temas do Cluster Themes existem todos, sem as riscas M, e os valores trocam-se
 { const ld = (n) => { const Z = require(path.join(APP, '..', '..', 'kit', 'runtime', 'pack')).open(path.join(APP, 'ct_hud')); return Z.json('layouts/' + n + '.json'); };
     Object.keys(LIST).filter((n) => n[0] === 'c').forEach((n) => { const L = ld(LIST[n].of); assert.ok(L && L.widgets.length > 3, n); assert.ok(!L.widgets.some((w) => w.type === 'stripe' || w.mark), n); });
-    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'md-')), sl = new MO.Slots(dir, () => null), a = sl.list('c_gt3'); assert.ok(a.length >= 5); sl.set('c_gt3', a[0].id, 'hvSoc'); assert.strictEqual(sl.list('c_gt3')[0].name, 'Bateria'); }
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'md-')), sl = new MO.Slots(dir, () => null), a = sl.list('c_m'); assert.ok(a.length >= 4); sl.set('c_m', a[0].id, 'hvSoc'); assert.strictEqual(sl.list('c_m')[0].name, 'Bateria'); }
 // as cores por parte: uma paleta por combinação, e a original sem nada mudado
 { const D = require(path.join(APP, 'hud-draw')); assert.strictEqual(D.custom('colour', {}), 'colour'); const k = D.custom('colour', { text: '#22e0ff' }); assert.notStrictEqual(k, 'colour'); assert.strictEqual(D.PALETTES[k].text, '#22e0ff'); assert.strictEqual(D.PALETTES[k].low, D.PALETTES.colour.low); assert.strictEqual(D.PALETTES.colour.text, '#ffffff'); }
 const get = (o) => (k) => (k in o ? o[k] : def[k]);
@@ -57,7 +60,7 @@ assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'wings' }), 'hy'), { pan
 assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'off' }), 'hy'), { panel: null, hud: null });
 // o painel sem HUD, diferentes um do outro, e por modo
 assert.deepStrictEqual(chosen(get({ panelOn: true }), 'sp'), { panel: 'b_msport', hud: null });
-assert.deepStrictEqual(chosen(get({ panelOn: true, hudOn: true, panelEv: 'c_rally', hudEv: 'orbita' }), 'ev'), { panel: 'c_rally', hud: 'orbita' });
+assert.deepStrictEqual(chosen(get({ panelOn: true, hudOn: true, panelEv: 'c_retro', hudEv: 'orbita' }), 'ev'), { panel: 'c_retro', hud: 'orbita' });
 assert.deepStrictEqual(chosen(get({ panelOn: true, hudOn: true, panelSp: 'off', hudSp: 'same' }), 'sp').panel, null);
 
 // os modos, por nome e por número
@@ -133,6 +136,10 @@ const day = (m, d) => E.festa('auto', new Date(2026, m - 1, d)); assert.deepStri
 const me = new E.Media({ info() {} }); me.meta({ sink: 0, firstLineText: 'Artista', firstLineType: 'ARTIST', secondLineText: 'Canção', secondLineType: 'TITLE' }); assert.strictEqual(me.view().title, 'Canção'); me.meta({ sink: 1, firstLineText: 'x' }); assert.strictEqual(me.view().artist, 'Artista');
 const dr = new E.Drag('/nao/existe', { warn() {} }); for (let i = 0; i <= 20; i++) dr.feed(i * 100, 0, false, 0, false); for (let i = 1; i <= 60; i++) dr.feed(2000 + i * 100, i * 2, false, 1.1, false); assert.ok(Math.abs(dr.view().time - 5) < 0.15, 'cronómetro ' + dr.view().time); assert.strictEqual(dr.view().best, null, 'a demonstração não guarda recordes');
 const cu = new E.Curve(); cu.feed(4000, 350); assert.ok(Math.abs(cu.maxP - 146.6) < 0.2);
+// híbrido: a carga e a autonomia elétrica, do painel da BMW ou, sem isso, da energia da bateria
+{ const q = new Data({ info() {}, warn() {} }); assert.deepStrictEqual([q.battery, q.electric], [null, null]); q.energy({ energyDischargeHighVoltageStoragePresentDynamic: 680, energyDischargeHighVoltageStorageMaximalDynamic: 1000, electricRange: 34 }); assert.deepStrictEqual([q.battery, q.electric], [68, 34]);
+    q.charge({ displayChargingConditionHighVoltageStorage: 71 }); q.eRange({ displayRangeElectricVehicle: 36 }); assert.deepStrictEqual([q.battery, q.electric], [71, 36]); }
+['hudShowHvSoc', 'hudShowHvRange', 'hudHybridSeen', 'hvPowerShow'].forEach((k) => assert.strictEqual(def[k], true, k)); assert.strictEqual(def.hvShow, 'both');
 // as definições do Redline que o HUD lê existem todas
 const hudJs = fs.readFileSync(path.join(APP, 'hud.js'), 'utf8'), keys = spec.settings.map((q) => q.key), known = ['hud', 'hudStyle', 'hudComfortMode', 'hudComfortSetup', 'hudHybridMode', 'hudHybridSetup', 'hudMEnabled', 'hudGearFont', 'hudComfort'];
 (hudJs.match(/get\('(\w+)'\)/g) || []).map((q) => q.slice(5, -2)).forEach((k) => assert.ok(keys.indexOf(k) >= 0 || known.indexOf(k) >= 0, 'definição em falta: ' + k));

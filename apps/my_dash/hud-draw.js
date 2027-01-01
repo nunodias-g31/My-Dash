@@ -569,13 +569,13 @@ function scaled(r, k, ox, oy) {
 // (ramp, #325: its first readout under the gear and the list on the right go to that box as one row; the gear stays)
 const RO_STYLES = Object.keys(OURS).concat(['standard', 'vector', 'digital', 'vfd', 'ramp']);
 const RW = IW - TEMP_X, RH = 68;
-const RO_AT = { standard: [TEMP_X, 66], vector: [TEMP_X, 66], digital: [166, 62], vfd: [166, 62], ramp: [TEMP_X, 66] };
+const RO_AT = { minimal: [70, 50], wings: [0, 38], standard: [TEMP_X, 66], vector: [TEMP_X, 66], digital: [166, 62], vfd: [166, 62], ramp: [TEMP_X, 66] };
 Object.keys(OURS).forEach((k) => { RO_AT[k] = OURS[k] === 'dial' ? [0, 22] : [84, 62]; });
 function drawReadoutsBox(cv, f) {
     const o = f.opts, P0 = palette(o.palette);
     // Ramp's readouts keep its cream text (its colours are the G80's, not a palette's)
     const P = o.style === 'ramp' ? Object.assign({}, P0, { text: (P0.own && P0.own.text) || M.RAMP_TEXT }) : P0;
-    if (f.chip) drawChip(cv, 0, RW, 0, f.chip, P); else drawReadouts(cv, 0, RW, 0, f.readouts || [], P, null, o.clearLabels);
+    if (f.chip && o.style !== 'minimal' && o.style !== 'wings') drawChip(cv, 0, RW, 0, f.chip, P); else drawReadouts(cv, 0, RW, 0, f.readouts || [], P, null, o.clearLabels);
 }
 
 module.exports = { OURS, DIAL_C, RO_STYLES, RW, RH, RO_AT, drawReadoutsBox, scaled, lightCol, gearFont, COLOURS, custom, drawHud, drawLayer, drawDown, gearText, PALETTES, IW, IH, TEMP_X };

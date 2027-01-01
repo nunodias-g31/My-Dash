@@ -48,6 +48,7 @@ const FONTS = {}, FONT_FILE`, n);
         s = s.replace(/en: \{[\s\S]*?\},\n    zh:/, (m) => m.replace("since: 'Values since', factory: 'factory', trip: 'trip start', individual: 'personal reset', door: 'Door open', bonnet: 'Bonnet open', boot: 'Boot open', g: ['G-force', 'Total', 'Side', 'Ahead', 'Peak'], power: ['Power', 'Power', 'Torque', 'Peak power', 'Peak torque']",
             "since: 'Valores desde', factory: 'fábrica', trip: 'o arranque', individual: 'a reposição', door: 'Porta aberta', bonnet: 'Capô aberto', boot: 'Mala aberta', g: ['Força G', 'Total', 'Lateral', 'Frente', 'Máximo'], power: ['Potência', 'Potência', 'Binário', 'Pot. máx.', 'Bin. máx.']"));
     }
+    if (n === 'badges') s = must(s, "hv: h ? (a.how", "hv: h ? h.text !== undefined ? h.text : (a.how", n);      // (o texto da bateria: motores.js)
     if (n === 'neon') s = must(s, 'if (u_mark > 0.5 && z.x > 0.0', 'if (false && z.x > 0.0', n);      // (o logótipo deles ao fundo: nas cores M)
     if (n === 'id7_m') { s = s.split("'Values since'").join("'Valores desde'").split("'Values'").join("'Valores'").split("'Door open'").join("'Porta aberta'"); }
     if (/^art_(msport|mroad|id7_m)$/.test(n)) s = blank(n, s);

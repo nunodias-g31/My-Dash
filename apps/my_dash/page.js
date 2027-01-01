@@ -64,9 +64,9 @@ function start(ctx, app) {
                 cv.text(name + (L.length ? ': escolha o lugar e depois o valor.' : ': este tema não tem valores para trocar.'), 40, 132, 21, t.dim);
                 L.forEach((q, i) => tile(cv, t, 40 + (i % 2) * 262, 150 + Math.floor(i / 2) * 50, 254, 44, (i + 1) + '. ' + q.name, null, q === cur, () => { state.ct = q.id; return render(); }, 'c' + q.id));
                 if (cur) app.sensors().forEach((o, i) => tile(cv, t, 590 + (i % 4) * 244, 150 + Math.floor(i / 4) * 47, 236, 41, o[1], null, cur.sensor === o[0], () => { app.setSlot(id, cur.id, o[0]); return render(); }, 'w' + o[0]));
-            } else if (id === 'costa') {
+            } else if (id !== 'off') {
                 const names = {}; SPEC.slots.forEach((o) => { names[o[0]] = o[1]; });
-                cv.text('Costa Sul: os valores, pela ordem em que aparecem', 40, 132, 21, t.dim);
+                cv.text(name + ': os valores, pela ordem em que aparecem', 40, 132, 21, t.dim);
                 for (let i = 1; i <= 8; i++) tile(cv, t, 40 + ((i - 1) % 2) * 262, 150 + Math.floor((i - 1) / 2) * 82, 254, 74, i + '. ' + names[settings.get('slot' + i)], null, state.slot === i, () => { state.slot = i; return render(); }, 's' + i);
                 SPEC.slots.forEach((o, i) => tile(cv, t, 590 + (i % 4) * 244, 150 + Math.floor(i / 4) * 47, 236, 41, o[1], null, settings.get('slot' + state.slot) === o[0], () => set('slot' + state.slot, o[0]), 'v' + o[0]));
             } else cv.text('Neste modo está o painel da BMW.', 40, 132, 21, t.dim);

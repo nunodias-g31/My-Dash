@@ -180,6 +180,7 @@ function start(ctx0, src) {
             knock: knock.value().retard, fuelLph: G.isNum(c.rpm) && c.rpm <= 400 && fuel.worked() ? 0 : fuel.value().lph, kmh: c.speed });
         // a carga que o carro anuncia serve, sem perguntar à bateria
         const s = src.soc ? src.soc() : null; if (s !== null) e.hvSoc = s;
+        const far = src.erange ? src.erange() : null; if (far !== null) e.hvRange = far;
         e.pct = src.percent ? src.percent() : null;
         return d ? Object.assign(e, d.extras, { kmh: d.speed }) : e;
     };

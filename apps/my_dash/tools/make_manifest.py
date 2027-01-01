@@ -3,11 +3,11 @@ As definições do HUD são as do Redline (os mesmos nomes, lidos por hud.js), e
 import json, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 RL = json.load(open(os.path.join(D, '..', 'redline', 'app.json'), encoding='utf8')); RS = {s['key']: s for s in RL['settings']}
-PN = [('b_msport', 'M Sport'), ('b_mroad', 'M Road'), ('b_id7', 'ID7 M'), ('b_neon', 'Neon Coast'), ('b_pocket', 'Pocket Racer'), ('costa', 'Costa Sul'), ('c_gt3', 'GT3'), ('c_m', 'M'), ('c_mview', 'M view'), ('c_vector', 'Vector'),
-      ('c_sport', 'Sport'), ('c_minimal', 'Minimal'), ('c_track', 'Track'), ('c_drag', 'Drag'), ('c_rally', 'Rally'), ('c_retro', 'Retro 80s'), ('c_cruise', 'Cruise'), ('c_dyno', 'Dyno'), ('c_ribbon', 'Ribbon')]
+PN = [('b_msport', 'M Sport'), ('b_mroad', 'M Road'), ('b_id7', 'ID7 M'), ('b_neon', 'Neon Coast'), ('b_pocket', 'Pocket Racer'), ('costa', 'Costa Sul'), ('c_m', 'M'), ('c_mview', 'M view'), ('c_vector', 'Vector'), ('c_sport', 'Sport'), ('c_retro', 'Retro 80s'),
+      ('apex', 'Apex'), ('gt', 'GT'), ('telemetria', 'Telemetria'), ('pista', 'Pista'), ('carbono', 'Carbono'), ('hibrido', 'Híbrido'), ('stealth', 'Stealth'), ('blade', 'Blade'), ('turbina', 'Turbina'), ('rota', 'Rota')]
 HD = [('led', 'LED'), ('laminas', 'Lâminas'), ('barra', 'Barra'), ('escala', 'Escala'), ('linha', 'Linha'), ('ponteiro', 'Ponteiro'), ('orbita', 'Órbita'), ('arco', 'Arco'), ('turbina', 'Turbina'),
       ('standard', 'Redline: normal'), ('minimal', 'Redline: só luzes'), ('wings', 'Redline: asas'), ('digital', 'Redline: digital'), ('vfd', 'Redline: VFD'), ('vector', 'Redline: contornos'), ('arc', 'Redline: Arc'), ('ramp', 'Redline: Ramp'), ('dial', 'Redline: Dial'), ('pill', 'Redline: cápsula')]
-MODES = [('Ev', 'Electric', 'b_mroad'), ('Hy', 'Hybrid', 'b_id7'), ('Sp', 'Sport', 'b_msport'), ('Bc', 'Battery Control', 'c_cruise')]
+MODES = [('Ev', 'Electric', 'b_mroad'), ('Hy', 'Hybrid', 'b_id7'), ('Sp', 'Sport', 'b_msport'), ('Bc', 'Battery Control', 'rota')]
 COL = [('auto', 'Conforme o modo'), ('azul', 'Azul'), ('agua', 'Verde-água'), ('laranja', 'Laranja'), ('branco', 'Branco'), ('ambar', 'Âmbar'), ('vermelho', 'Vermelho'), ('violeta', 'Violeta')]
 SL = [('auto', 'O do painel'), ('range', 'Autonomia'), ('erange', 'Autonomia elétrica'), ('soc', 'Bateria'), ('fuel', 'Combustível'), ('temp', 'Temperatura exterior'), ('clock', 'Horas'), ('oil', 'Óleo'), ('coolant', 'Água'), ('gearbox', 'Óleo da caixa'), ('intake', 'Ar de admissão'), ('boost', 'Turbo'),
       ('torque', 'Binário'), ('power', 'Potência'), ('rpm', 'Rotações'), ('g', 'Força g'), ('gbest', 'Força g máxima'), ('avg', 'Velocidade média'), ('peak', 'Pico do turbo'), ('point', 'Ponto de passagem'), ('last', 'Última passagem'), ('best', 'Melhor 0-100'), ('fl', 'Pneu frente esq.'), ('fr', 'Pneu frente dir.'), ('rl', 'Pneu trás esq.'), ('rr', 'Pneu trás dir.')]
@@ -51,6 +51,7 @@ for k, n, p in MODES: choice('hud' + k, 'HUD em ' + n, 'same', [('off', 'HUD da 
 GROUP, WHEN = 'Arranque', None
 flag('autoStart', 'Ligar com o carro', True)
 flag('intro', 'Animação de arranque', True)
+choice('introLen', 'Filme de arranque', 'full', [('full', 'Completo (8 s)'), ('short', 'Curto (4 s)'), ('open', 'Só a abertura do painel')])
 flag('introPlay', 'Ver o arranque agora (parado)', False)
 
 GROUP, WHEN = 'Painel: aspeto', P
@@ -74,6 +75,9 @@ add('ccSteps', 'ccSteps', 'object', {}, hidden=True)
 GROUP = 'Painel: valores'
 for i in range(1, 9): choice('slot%d' % i, 'Valor %d' % i, 'auto', SL, hidden=True)
 flag('intakeOn', 'Ler o ar de admissão (pergunta ao motor)', False)
+GROUP = 'Painel: híbrido'
+choice('hvShow', 'Bateria (temas BCS e Cluster Themes)', 'both', [('both', 'Carga e autonomia elétrica'), ('soc', 'Só a carga'), ('range', 'Só a autonomia elétrica'), ('off', 'Não mostrar')])
+flag('hvPowerShow', 'Potência elétrica (M, M view, Vector, Sport, Retro)', True)
 GROUP = 'Painel: avisos'
 flag('smartTemps', 'Cor nas temperaturas frias e a aquecer', True)
 num('warnOil', 'Aviso do óleo', 130, [0, 110, 115, 120, 125, 130, 135, 140, 145, 150], '°C', {'0': 'Desligado'})
@@ -112,9 +116,9 @@ rl('hudLabels', 'Etiquetas', {'normal': 'Normais', 'clear': 'Maiores'}); rl('hud
 rl('hudLightStyle', 'Luzes de passagem', {'gt3': 'De fora para dentro', 'bar': 'Da esquerda para a direita', 'off': 'Desligadas'}); rl('hudShowBar', 'Barra de rotações (esquemas do Redline)'); rl('hudShowGear', 'Mudança'); rl('hudShowMode', 'Modo da caixa (D, S, M)')
 GROUP = 'HUD: valores (até 4)'
 flag('hudShowPct', 'Potência elétrica (%)', True)
-for k, l, d in [('hudShowHvSoc', 'Bateria', True), ('hudShowRpm', 'Rotações', True), ('hudShowSpeed', 'Velocidade', False), ('hudBoost', 'Turbo', True), ('hudShowTorque', 'Binário', False), ('hudShowPower', 'Potência do motor', False), ('hudShowG', 'Força g', False), ('hudShowOil', 'Óleo', True), ('hudShowWater', 'Água', True),
+for k, l, d in [('hudShowHvSoc', 'Bateria', True), ('hudShowHvRange', 'Autonomia elétrica', True), ('hudShowRpm', 'Rotações', True), ('hudShowSpeed', 'Velocidade', False), ('hudBoost', 'Turbo', True), ('hudShowTorque', 'Binário', False), ('hudShowPower', 'Potência do motor', False), ('hudShowG', 'Força g', False), ('hudShowOil', 'Óleo', True), ('hudShowWater', 'Água', True),
                 ('hudShowOutside', 'Temperatura exterior', False), ('hudShowTyres', 'Pneus', False), ('hudShowLimit', 'Limite com motor frio', True), ('hudShowBattSoc', 'Carga da bateria de 12 V', False), ('hudShowHvTemp', 'Temperatura da bateria híbrida', False), ('hudShowHvVolt', 'Tensão da bateria híbrida', False),
-                ('hudShowHvPower', 'Potência da bateria (pergunta à bateria)', False), ('hudShowHvBar', 'Barra de recuperação (pergunta à bateria)', False), ('hudShowBattVolt', 'Tensão de 12 V (pergunta ao motor)', False), ('hudShowGearbox', 'Óleo da caixa (pergunta à caixa)', False), ('hudShowIat', 'Ar de admissão (pergunta ao motor)', False), ('hudShowFuel', 'Consumo (pergunta ao motor)', False), ('hudShowKnock', 'Atraso da ignição (pergunta ao motor)', False)]: rl(k, l, default=d)
+                ('hudShowHvPower', 'Potência da bateria (pergunta à bateria)', False), ('hudShowHvBar', 'Barra de recuperação (pergunta à bateria)', False), ('hudShowBattVolt', 'Tensão de 12 V (pergunta ao motor)', False), ('hudShowGearbox', 'Óleo da caixa (pergunta à caixa)', False), ('hudShowIat', 'Ar de admissão (pergunta ao motor)', False), ('hudShowFuel', 'Consumo (pergunta ao motor)', False), ('hudShowKnock', 'Atraso da ignição (pergunta ao motor)', False)]: flag(k, l, d) if k == 'hudShowHvRange' else rl(k, l, default=d)
 rl('hudTempsMode', 'Temperaturas', {'smart': 'Só frias ou quentes', 'always': 'Sempre'})
 choice('hudLayoutPick', 'Valores com o motor parado', 'auto', [('auto', 'Os elétricos, sozinhos'), ('engine', 'Os do motor'), ('electric', 'Sempre os elétricos')])
 GROUP = 'HUD: alertas'
@@ -156,8 +160,8 @@ BC = json.load(open(os.path.join(D, 'tools', 'bcs_signals.json'), encoding='utf8
 for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
-app = dict(id='my_dash', title='My Dash', description='19 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e um nosso) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.6.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+app = dict(id='my_dash', title='My Dash', description='21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
+           version='0.7.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]

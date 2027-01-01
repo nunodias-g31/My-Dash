@@ -10,6 +10,16 @@ WORDS = ['km/h', 'km', 'POTÊNCIA', 'RPM x1000', 'BATERIA', 'COMBUSTÍVEL', 'EL�
          'HALLOWEEN', 'FELIZ PÁSCOA', 'DEMONSTRAÇÃO', 'MY DASH', '530e', 'G31 530e', 'BMW 530e', 'DRIVE', 'COMB', 'BAT']
 # painel: (fonte dos números, fonte dos valores, fonte das etiquetas), B, M, S, N, etiquetas, espaço entre letras
 F = {
+    'apex': ('saira-300-normal', 'saira-300-normal', 'saira-500-normal', 146, 64, 38, 30, 19, 2),
+    'gt': ('titillium-web-300-normal', 'titillium-web-300-normal', 'titillium-web-600-normal', 150, 60, 38, 26, 20, 2),
+    'telemetria': ('saira-semi-condensed-500-normal', 'saira-semi-condensed-500-normal', 'saira-semi-condensed-500-normal', 170, 62, 36, 22, 19, 2),
+    'pista': ('exo-2-600-italic', 'exo-2-600-italic', 'exo-2-500-normal', 210, 62, 36, 22, 19, 2),
+    'carbono': ('kanit-500-italic', 'kanit-500-italic', 'kanit-400-normal', 250, 74, 38, 24, 19, 2),
+    'hibrido': ('manrope-300-normal', 'manrope-300-normal', 'manrope-500-normal', 170, 72, 34, 22, 18, 2),
+    'stealth': ('red-hat-display-300-normal', 'red-hat-display-300-normal', 'red-hat-display-500-normal', 300, 60, 34, 22, 18, 3),
+    'blade': ('chakra-petch-500-normal', 'chakra-petch-500-normal', 'chakra-petch-500-normal', 176, 60, 34, 22, 18, 2),
+    'turbina': ('rajdhani-500-normal', 'rajdhani-500-normal', 'rajdhani-500-normal', 164, 76, 42, 28, 22, 2),
+    'rota': ('exo-2-300-normal', 'exo-2-300-normal', 'exo-2-500-normal', 170, 60, 36, 22, 19, 2),
     'gt3': ('barlow-condensed-600-italic', 'barlow-condensed-600-italic', 'barlow-condensed-500-normal', 250, 78, 44, 26, 22, 2),
     'hud': ('sora-200-normal', 'sora-200-normal', 'sora-400-normal', 60, 44, 24, 24, 19, 1),
 }

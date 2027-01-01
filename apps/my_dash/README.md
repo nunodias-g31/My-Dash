@@ -2,12 +2,18 @@
 
 Painéis de ecrã inteiro e HUD para o iDrive 7 (MGU), pensados para o G31 530e. **Só testada em simulador, nunca num carro.** Licença: **GPL-3.0-or-later**.
 
-- **19 painéis**, cada um com o seu arranque:
+- **21 painéis**, cada um com o seu filme de arranque:
   - do BCS CLUSTER (GPL-3.0), adaptados: M Sport, M Road, ID7 M, Neon Coast e Pocket Racer;
-  - do Cluster Themes (MIT): GT3, M, M view, Vector, Sport, Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno e Ribbon;
-  - nosso: Costa Sul.
+  - do Cluster Themes (MIT): M, M view, Vector, Sport e Retro 80s;
+  - nossos: Costa Sul, Apex, GT, Telemetria, Pista, Carbono, Híbrido, Stealth, Blade, Turbina e Rota.
 - **HUD independente**: os dez esquemas do Redline e nove skins nossas.
 - Um painel e um HUD para cada modo: Electric, Hybrid, Sport e Battery Control.
+
+## Arranque
+Cerca de oito segundos: faixas de cor, o símbolo da skin em grande, cortes para preto, moldura de linhas, símbolo a brilhar e os mostradores a abrir. A sequência é a mesma em todas; cores, direção, fundo e símbolo são de cada skin. Escolhe-se *Completo*, *Curto* ou *Só abertura*. Ao mudar de modo de condução só corre a abertura; com o carro a andar é interrompido.
+
+## Híbrido
+Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a autonomia elétrica. Nos nossos onze painéis estão sempre visíveis; nos temas do BCS CLUSTER e do Cluster Themes escolhe-se bateria e autonomia, só uma delas ou nenhuma, e no HUD liga-se cada valor à parte. A potência elétrica aparece nos nossos painéis em modo elétrico e, se ligada, nos cinco do Cluster Themes; nos do BCS CLUSTER não há. Um valor que o carro não diga não aparece. Nos esquemas normal, cápsula, digital e Arc do HUD, a nota da passagem tapa um ou ambos os valores por instantes.
 
 ## Painel
 - M Sport, M Road, ID7 M e Neon Coast têm páginas (mapa, música, força G, viagem, potência, temperaturas, pneus), trocadas com o botão BC do volante; o Pocket Racer tem as que cabem nele. Mostram a bateria e, se o carro os disser, o cruise control e as portas abertas.
@@ -29,8 +35,8 @@ As luzes de aviso, a letra P/R/N/D e o sinal de limite nos temas do BCS CLUSTER.
 Precisa de `cluster-render` 0.11.8, `idrive7-renderd` 2.1.15 e, para o mapa, *Maps on cluster*. O BCS NAV, o BCS CLUSTER, o Cluster Themes e o HUD do Redline têm de estar desligados. Primeira vez com o carro parado: *Demonstração*, depois *Ligar painel* e *Ligar HUD*.
 
 ## Desenvolver
-- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: Costa Sul; `boots.js`: arranques; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
+- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
 - Os ficheiros `bcs_*` e `ct_*` não se editam à mão: saem de `tools/import_bcs.js` e `tools/import_ct.js`, com as nossas alterações lá escritas.
-- `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`; testes: `node kit/tools/test_my_dash.js`.
+- `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`, `tools/bake_marks.py`; testes: `node kit/tools/test_my_dash.js`.
 
 Créditos e licenças em `NOTICE`.

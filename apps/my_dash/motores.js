@@ -8,11 +8,10 @@
 const fs = require('fs'), path = require('path');
 
 const LIST = {
-    b_msport: { name: 'M Sport', of: 'msport', hud: 'ramp', boot: 'hexa' }, b_mroad: { name: 'M Road', of: 'mroad', hud: 'arc', boot: 'calhas' }, b_id7: { name: 'ID7 M', of: 'id7_m', hud: 'arc', boot: 'reguas' },
-    b_neon: { name: 'Neon Coast', of: 'neon_coast', hud: 'vector', boot: null }, b_pocket: { name: 'Pocket Racer', of: 'pocket_racer', hud: 'digital', boot: null },
-    c_gt3: { name: 'GT3', of: 'gt3', hud: 'led', boot: 'gt3' }, c_m: { name: 'M', of: 'm', hud: 'dial', boot: 'motor' }, c_mview: { name: 'M view', of: 'mview', hud: 'ramp', boot: 'moldura' }, c_vector: { name: 'Vector', of: 'vector', hud: 'vector', boot: 'vector' },
-    c_sport: { name: 'Sport', of: 'sport', hud: 'ponteiro', boot: 'sport' }, c_minimal: { name: 'Minimal', of: 'minimal', hud: 'minimal', boot: 'minimal' }, c_track: { name: 'Track', of: 'track', hud: 'standard', boot: 'track' }, c_drag: { name: 'Drag', of: 'drag', hud: 'wings', boot: 'drag' },
-    c_rally: { name: 'Rally', of: 'rally', hud: 'pill', boot: 'rally' }, c_retro: { name: 'Retro 80s', of: 'retro80s', hud: 'vfd', boot: 'digital' }, c_cruise: { name: 'Cruise', of: 'cruise', hud: 'linha', boot: 'cruise' }, c_dyno: { name: 'Dyno', of: 'dyno', hud: 'escala', boot: 'dyno' }, c_ribbon: { name: 'Ribbon', of: 'ribbon', hud: 'barra', boot: 'ribbon' },
+    b_msport: { name: 'M Sport', of: 'msport', hud: 'ramp' }, b_mroad: { name: 'M Road', of: 'mroad', hud: 'arc' }, b_id7: { name: 'ID7 M', of: 'id7_m', hud: 'arc' },
+    b_neon: { name: 'Neon Coast', of: 'neon_coast', hud: 'vector' }, b_pocket: { name: 'Pocket Racer', of: 'pocket_racer', hud: 'digital' },
+    c_m: { name: 'M', of: 'm', hud: 'dial', boot: 'motor' }, c_mview: { name: 'M view', of: 'mview', hud: 'ramp', boot: 'moldura' }, c_vector: { name: 'Vector', of: 'vector', hud: 'vector', boot: 'vector' },
+    c_sport: { name: 'Sport', of: 'sport', hud: 'ponteiro', boot: 'sport' }, c_retro: { name: 'Retro 80s', of: 'retro80s', hud: 'vfd', boot: 'digital' },
 };
 const PAGES = ['nav', 'media', 'g', 'trip', 'power', 'temps', 'tyres', 'empty'];
 
@@ -52,21 +51,24 @@ class Bcs {
         if (this.scene && key !== this.key) { if (this.scene.state !== 'ready' && this.scene.state !== 'off') { this.scene.show(false, q.moving || this.cut); if (this.scene.state === 'closing') return; } this.close(); }
         if (!this.scene) {
             const { ClusterScene } = require('./bcs_scene'); this.key = key; this.page = undefined;
-            const own = LIST[q.id].boot === null && g('intro') !== false && !q.moving;
-            this.scene = new ClusterScene({ theme: th, dataDir: this.ctx.dataDir, start: own ? () => true : undefined, end: true, bottom: M.BOTTOM.def, sign: !!g('sign'), line: true, redline: red, shift: this.o.shift(), pages: pages.length ? pages : ['empty'], acc: !!g('assist'), speed_top: String(g('tTop') || 260), sky: g('tSky') || 'auto', lang: 'en', motion: g('tMotion') !== false, page, socket: process.env.HUD_CLUSTER_SOCKET || '/dev/shm/cluster-render/render.sock', log: this.log });
+            this.scene = new ClusterScene({ theme: th, dataDir: this.ctx.dataDir, end: true, bottom: M.BOTTOM.def, sign: !!g('sign'), line: true, redline: red, shift: this.o.shift(), pages: pages.length ? pages : ['empty'], acc: !!g('assist'), speed_top: String(g('tTop') || 260), sky: g('tSky') || 'auto', lang: 'en', motion: g('tMotion') !== false, page, socket: process.env.HUD_CLUSTER_SOCKET || '/dev/shm/cluster-render/render.sock', log: this.log });
             this.scene.on('state', (s) => this.log.info('tema ' + th + ': ' + s)); this.scene.on('page', (p) => { if (g('tPage') !== p) this.ctx.settings.set('tPage', p); });
         }
         const d = q.demo ? this.demoNow(q) : this.car.now(this.units());
         if (!q.demo) { const m = { ev: 'ELECTRIC', hy: 'HYBRID', bc: 'BATTERY' }[q.mode]; if (m) d.modeName = m; d.nm = q.electric ? 0 : d.nm; }
         const turbo = q.demo ? q.demo.boost : this.o.boost(); if (typeof turbo === 'number') d.boost = turbo;      // (o ID7 M deles não conhecia o sinal)
+        // a bateria: a que o My Dash leu, se o tema não a reconheceu sozinho; o texto é o escolhido em "Híbrido"
+        { const h = q.hv, kb = q.hv.mph ? 0.621371 : 1, soc = d.hv ? d.hv.soc : h.soc, far = d.hv && d.hv.far !== null ? d.hv.far : h.far === null ? null : Math.round(h.far * kb), px = th === 'pocket_racer', unit = h.mph ? 'mi' : 'km';
+            d.hv = h.show === 'off' || (soc === null && far === null) ? null : { soc: soc === null ? 0 : Math.round(soc), far, gain: (d.hv && d.hv.gain) || h.gain, text: [h.show !== 'range' && soc !== null ? Math.round(soc) + (px ? '' : '%') : '', h.show !== 'soc' && far !== null ? far + (px ? '' : ' ') + unit : ''].filter(Boolean).join('  ') }; }
         const bad = this.scene.broken(); if (bad.length) return bad.join(', ');
         const up = this.scene.state === 'shown'; if (up && page !== this.page) { this.page = page; if (this.scene.pages.indexOf(page) >= 0) this.scene.page_(page); }
         if (q.demo) { this.scene.speed(d.speed, d.speedNow, d.brake); this.scene.rpm(d.rpm); this.scene.g(d.gLat, d.gLong); }
         if (q.now - (this.upAt || 0) >= 200 || q.now < this.upAt) { this.upAt = q.now; const m = this.o.media(); this.scene.update(d, m ? { title: m.title, artist: m.artist, pos: m.pos, dur: m.dur, art: null, picture: null, plain: true } : null, { live: this.o.map(), msg: 'SEM MAPA', sub: 'Ligue o CarPlay ou o Android Auto' }); }
-        this.scene.show(q.demo || d.fresh, !q.demo && !d.fresh);
+        // (enquanto o filme passa por cima, só se prepara: q.wait)
+        if (q.wait) { if (this.scene.state !== 'ready' && this.scene.want) this.scene.show(false, true); } else this.scene.show(q.demo || d.fresh, !q.demo && !d.fresh);
         return '';
     }
-    ready() { return !!this.scene && ['shown', 'intro', 'start'].indexOf(this.scene.state) >= 0; }
+    ready() { return !!this.scene && ['shown', 'intro'].indexOf(this.scene.state) >= 0; }
     /* false: ainda a fechar com a sua animação */
     stop(now) {
         if (!this.scene) return true;
@@ -115,16 +117,19 @@ class Ct {
             this.app = new App(Object.assign({}, this.ctx, { settings, dataDir: dir, spec: Object.assign({}, this.ctx.spec, { config: this.spec.config }) })); this.app.start(); return '';
         }
         const turbo = demo ? q.demo.boost : this.o.boost(); if (typeof turbo === 'number') { this.app.boostFes = turbo; this.app.boostFesAt = q.now; }
+        { const a = this.app, h = q.hv; a.hvGiven = h.soc !== null; if (h.soc !== null) { a.hvSoc = h.soc; a.hvSocAt = q.now; } a.hvFar = h.far; a.hvPct = h.pct; }
         if (demo !== this.demo) { this.demo = demo; this.emit('demo'); }
         if (id !== this.now) { this.now = id; this.emit('hudLayout'); }
         return '';
     }
     ready() { return !!this.app && !!this.app.targetState && this.app.targetState.state === 'shown'; }
+    /* as rotações sobem e descem uma vez, como nos outros */
+    sweep() { if (this.app) { try { this.app.testShift(); } catch (e) { /* sem carro */ } } }
     stop() { if (this.app) { try { this.app.stop(); } catch (e) { this.ctx.log.warn('Cluster Themes: ' + e.message); } this.app = null; this.subs = []; this.now = null; } return true; }
 }
 
 /* Os valores trocáveis de cada tema do Cluster Themes, para a página: guardados no mesmo ficheiro que o motor lê. */
-const SENSOR = { rpm: 'Rotações', boost: 'Turbo', torque: 'Binário', power: 'Potência', torquePct: 'Binário %', powerPct: 'Potência %', oil: 'Óleo', coolant: 'Água', intake: 'Ar de admissão', ambient: 'Exterior', speed: 'Velocidade', gLat: 'G lateral', gLong: 'G a travar', fuel: 'Combustível', range: 'Autonomia', hvSoc: 'Bateria', tyrePFL: 'Pneu FE', tyrePFR: 'Pneu FD', tyrePRL: 'Pneu TE', tyrePRR: 'Pneu TD', tyreTFL: 'Pneu FE temp.', tyreTFR: 'Pneu FD temp.', tyreTRL: 'Pneu TE temp.', tyreTRR: 'Pneu TD temp.', shiftAt: 'Ponto passagem', lastShift: 'Última passagem', time: 'Horas' };
+const SENSOR = { rpm: 'Rotações', boost: 'Turbo', torque: 'Binário', power: 'Potência', torquePct: 'Binário %', powerPct: 'Potência %', oil: 'Óleo', coolant: 'Água', intake: 'Ar de admissão', ambient: 'Exterior', speed: 'Velocidade', gLat: 'G lateral', gLong: 'G a travar', fuel: 'Combustível', range: 'Autonomia', hvSoc: 'Bateria', eRange: 'Autonomia elétrica', ePower: 'Potência elétrica', tyrePFL: 'Pneu FE', tyrePFR: 'Pneu FD', tyrePRL: 'Pneu TE', tyrePRR: 'Pneu TD', tyreTFL: 'Pneu FE temp.', tyreTFR: 'Pneu FD temp.', tyreTRL: 'Pneu TE temp.', tyreTRR: 'Pneu TD temp.', shiftAt: 'Ponto passagem', lastShift: 'Última passagem', time: 'Horas' };
 class Slots {
     constructor(dir, app) { this.file = path.join(dir || '.', 'cluster_themes', 'slots.json'); this.app = app; this.known = {}; }
     picks() { try { return JSON.parse(fs.readFileSync(this.file, 'utf8')) || {}; } catch (e) { return {}; } }
@@ -147,6 +152,7 @@ class Motores {
         this.on = e; return e.tick(q);
     }
     ready() { return !!this.on && this.on.ready(); }
+    sweep() { if (this.on === this.c) this.c.sweep(); }
     stop(now) { if (!this.on) return true; if (!this.on.stop(now)) return false; this.on = null; return true; }
 }
 module.exports = { LIST, PAGES, Motores, Slots };

@@ -14,10 +14,10 @@ const { Guard } = require('./guard');
 const { Data, find } = require('./data');
 const { PanelScene, HudGauge, Layers } = require('./scene');
 const { PANELS, curtain } = require('./panels');
-const { LIST, Motores, Slots } = require('./motores');
+const { LIST, Motores, Slots } = require('./motores'), { HybridBadge } = require('./hybrid_badge');
 const { OURS } = require('./hud-draw');
 const Extras = require('./extras');
-const Redline = require('./redline');
+const Redline = require('./redline'), Film = require('./film');
 
 const TICK_MS = 33, MAP_STATUS = '/run/waze-on-cluster/status.json';
 const SOCKET = '/dev/shm/cluster-render/render.sock', BCS_SOCKET = '/dev/shm/bcs-nav-render/render.sock';
@@ -68,7 +68,7 @@ function engine(ctx) {
             },
         }]),
         style: () => want.hud || 'none', hidden: () => !want.hud || !!failed, hold: () => guard.hold(), demo: () => demoNow, turn: () => sample, gauge,
-        drive: () => ({ ev: 'hybrid', hy: 'hybrid', bc: 'hybrid' }[model.in.mode] || 'sport'), soc: () => data.soc, percent: () => model.p, wantsIntake: () => get('intakeOn') === true && !!shown,
+        drive: () => ({ ev: 'hybrid', hy: 'hybrid', bc: 'hybrid' }[model.in.mode] || 'sport'), soc: () => data.battery, erange: () => data.electric, percent: () => model.p, wantsIntake: () => get('intakeOn') === true && !!shown,
     });
     const car = rl.car;
 
@@ -84,16 +84,48 @@ function engine(ctx) {
         cr.connect();
     }
     const ext = new Motores(ctx, { boost: () => rl.boost(), redline: () => rl.redline(), shift: () => { const p = rl.shiftPoint(rl.data().oil, rl.data().gear); return (p && p.rpm) || rl.redline() - 300; }, map: () => !!get('mapOn') && mapShowing(Date.now()), media: () => (demoNow ? { title: 'Título da música', artist: 'Artista', pos: Math.round(demoT), dur: DEMO_S } : media.view()) });
-    /* a cortina do arranque por cima de um tema de outro motor: fechada até ele estar pronto (4 s no máximo), depois abre em 3 s */
-    let veil = null;
-    function draw_(k) { if (!k) return; lift(); veil = new Layers(cr, 'panel'); veil.k = k; veil.b = 0; veil.t = 0; veil.effect('v', { x: 0, y: 0, w: 1920, h: 720 }, 95, curtain(k), true, 'overlay'); veil.u('v', 'u_b', [0, 0, 1, 0]); veil.u('v', 'u_e', [0, 0, 0, 0]); }
-    function lift() { if (veil) { veil.drop(); veil = null; } }
+    /*
+     * O arranque, por cima de tudo: o filme da skin (film.js, 7,7 s) e depois a maneira de ela se abrir. Cada painel prepara-se por baixo, às escuras:
+     *   b_*  só se mostra no fim do filme e abre-se sozinho      c_*  uma cortina abre-o (boots.js)      os nossos  abrem-se no próprio desenho (model.boot)
+     * 'short': o mesmo filme em metade do tempo; 'open': só a abertura. Andar com o carro acaba logo com ele.
+     */
+    const OPEN_S = 1.8, SPEED = () => (get('introLen') === 'short' ? 2 : 1);
+    let veil = null, filmDue = true;
+    function layer(k, fs_) { const v = new Layers(cr, 'panel'); v.effect(k, { x: 0, y: 0, w: 1920, h: 720 }, 95, fs_, false, 'overlay'); return v; }
+    function play(id, full) {
+        lift(); const boot = LIST[id] ? LIST[id].boot : null;
+        if (!full && !boot) return;
+        veil = { id, film: null, open: null, t: 0, b: 0, boot, wait: 0, full };
+        if (full) { const v = veil.film = layer('f', Film.film(id)), a = cr.asset({ target: 'panel', format: 'r8', w: Film.marks.W, h: Film.marks.H, sampling: 'bilinear' }); v.mark = a; cr.pixels(a, null, Film.marks.pixels(id)); cr.bind(v.refs.f, 'u_tex', a); v.u('f', 'u_t', [0]); v.u('f', 'u_fade', [1]); } else curtain_();
+        roll();
+    }
+    function curtain_() { const v = veil.open = layer('v', curtain(veil.boot)); v.u('v', 'u_b', [0, 0, 1, 0]); v.u('v', 'u_e', [0, 0, 0, 0]); v.u('v', 'u_ac', model.pal ? model.pal.accent : [1, 1, 1]); }
+    function unfilm() { if (veil && veil.film) { const v = veil.film; veil.film = null; v.drop(); cr.drop(v.mark); } }
+    function lift() { if (veil) { clearInterval(veil.timer); unfilm(); if (veil.open) veil.open.drop(); veil = null; } }
+    /* true: o filme ainda tapa o painel */
+    const filming = () => !!veil && !!veil.film;
+    /* 60 imagens por segundo, pelo relógio, à parte do resto; uma pausa da app não faz saltar o filme */
+    function roll() {
+        if (!veil || veil.timer) return;
+        let was = Date.now(); const mine = veil;
+        veil.timer = setInterval(() => { if (veil !== mine) { clearInterval(mine.timer); return; } const t = Date.now(), dt = Math.max(0, Math.min(0.1, (t - was) / 1000)); was = t; try { open_(dt, model.pal.accent); } catch (e) { log.warn('arranque: ' + e.message); lift(); } }, 16);
+    }
     function open_(dt, accent) {
         if (!veil) return;
-        veil.t += dt; if (veil.b > 0 || ext.ready() || veil.t > 4) veil.b += dt / 3;
-        const b = BENCH && process.env.MYDASH_INTRO ? Number(process.env.MYDASH_INTRO) : veil.b; if (b >= 1) { lift(); return; } veil.u('v', 'u_e', [0, b, 0, 0]); veil.u('v', 'u_ac', accent);
+        const fz = BENCH && process.env.MYDASH_FILM ? Number(process.env.MYDASH_FILM) : null;
+        if (veil.film) {
+            veil.t = fz !== null ? fz : Math.min(Film.END, veil.t + dt * SPEED()); veil.film.u('f', 'u_t', [veil.t]);
+            if (veil.t < Film.END) return;
+            veil.wait += dt; if (LIST[veil.id] && !ext.ready() && veil.wait < 4) return;      // (ainda a preparar-se: fica o preto do fim do filme)
+            if (veil.boot) { curtain_(); ext.sweep(); } else if (!LIST[veil.id]) model.restart(false);
+            unfilm(); if (!veil.open) { veil = null; return; }
+        }
+        veil.wait += dt; if (!veil.b && !veil.full && !ext.ready() && veil.wait < 4) return;
+        veil.b = BENCH && process.env.MYDASH_INTRO ? Number(process.env.MYDASH_INTRO) : veil.b + dt / OPEN_S; if (veil.b >= 1) { lift(); return; }
+        veil.open.u('v', 'u_e', [0, veil.b, 0, 0]); veil.open.u('v', 'u_ac', accent);
     }
-    function remove(now) { if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
+    let badge = null;
+    function remove(now) { if (badge) { badge.drop(); badge = null; } if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
     /** O painel fora do ecrã: a BMW volta a mostrar o seu. */
     function clear() {
         remove();
@@ -104,7 +136,8 @@ function engine(ctx) {
     settings.onChange((k, v) => {
         if (/^(panel|hud|calib)/.test(k)) failed = '';
         // botões: fazem o que dizem e voltam a desligado
-        if (v === true && k === 'introPlay') { if (!moving()) { model.restart(false); if (shown && LIST[shown] && cr) { if (LIST[shown].boot) draw_(LIST[shown].boot); else if (ext.b.scene) ext.b.scene.replay(); } } settings.set(k, false); }
+        if (v === true && k === 'introPlay') { if (!moving()) { if (shown && cr && !filming()) { if (LIST[shown]) ext.stop(true); else if (scene) { scene.drop(); scene = new PanelScene(cr, shown); } play(shown, get('introLen') !== 'open'); } model.restart(false); } settings.set(k, false); }
+        if (/^(panel|introLen)/.test(k)) filmDue = true;      // escolhido agora: com o filme; só por mudar de modo, sem ele
         if (v === true && k === 'shiftTest') { if (!moving()) testT = 4; settings.set(k, false); }
         if (v === true && k === 'resetTrip') { const t = new Extras.Trip(); Object.assign(trip, t); curve.clear(); rl.resetPeak(); settings.set(k, false); }
         if (k === 'hudTour' && v === false) rl.hud.stopPlay();
@@ -122,7 +155,7 @@ function engine(ctx) {
         const pull = Math.max(0, Math.min(1, acc / 8)), gx = 0.55 * Math.sin(demoT * 0.6) * Math.min(1, v / 40), gy = Math.max(-0.7, Math.min(0.5, acc / 24)), tq = on ? 90 + 300 * pull : 0;
         model.set({ speed: v, rpm: on ? rpm : 0, drive: Math.max(0, p), regen: Math.max(0, -p), ready: true, mode });
         demoNow = { rpm: on ? rpm : 0, speed: v, gear: v < 1 ? 0 : gear, stage: v < 1 ? 'P' : 'D', oil: 92, coolant: 89, boost: on ? 0.1 + 1.1 * pull : 0, down: acc < -4 && on ? 1 : 0, indicators: null,
-            extras: { torque: tq, gLat: gx, gLong: gy, outside: 17, iat: 31, knock: 0, fuelLph: on ? 2 + 22 * pull : 0, soc12: 86, v12: 14.2, hvSoc: 68, hvKw: Math.round(p * 80), hvTemp: 27, hvVolt: 352, tyres: { p: { FL: 2.4, FR: 2.4, RL: 2.6, RR: 2.1 }, tgt: { FL: 2.4, FR: 2.4, RL: 2.6, RR: 2.6 }, t: { FL: 31, FR: 32, RL: 34, RR: 33 } } } };
+            extras: { torque: tq, gLat: gx, gLong: gy, outside: 17, iat: 31, knock: 0, fuelLph: on ? 2 + 22 * pull : 0, soc12: 86, v12: 14.2, hvSoc: 68, hvRange: 34, hvKw: Math.round(p * 80), hvTemp: 27, hvVolt: 352, tyres: { p: { FL: 2.4, FR: 2.4, RL: 2.6, RR: 2.1 }, tgt: { FL: 2.4, FR: 2.4, RL: 2.6, RR: 2.6 }, t: { FL: 31, FR: 32, RL: 34, RR: 33 } } } };
         sample = { act: 'TURN', dir: 'RIGHT', road: 'Avenida Central', lanes: null, unit: 'm', dist: String(Math.max(10, Math.round((700 - Math.floor(demoT * 13) % 700) / 10) * 10)) };
         sample = Object.assign({}, require('./hud-nav').SAMPLE, { dir: 'RIGHT', road: sample.road, lanes: null, dist: sample.dist });
     }
@@ -167,6 +200,7 @@ function engine(ctx) {
             drag.feed(now, d.speed || 0, get('speedUnit') === 'mph', boost, !demoOn); drag.idle(now);
             if (isNum(e.torque)) curve.feed(d.rpm, e.torque);
 
+            if (guard.drop()) filmDue = true;      // (a próxima vez que o carro ligar)
             if (guard.drop() || failed || !want.panel) {
                 if (shown && LIST[shown] && !guard.drop() && !failed && !moving() && !ext.stop(false)) return;      // (despede-se com a sua animação)
                 if ((cr || shown) && !closeT) clear();
@@ -174,16 +208,21 @@ function engine(ctx) {
             }
             if (want.panel !== shown) {
                 if (guard.hold()) { if (!shown) { say('à espera: ' + guard.why()); return; } } else {
-                    connect(); remove(); if (!LIST[want.panel]) scene = new PanelScene(cr, want.panel); shown = want.panel; if (LIST[shown] && !instant) draw_(LIST[shown].boot);
-                    model.restart(instant); say('painel: ' + shown + ', HUD: ' + (want.hud || 'BMW'));
+                    connect(); remove(); if (!LIST[want.panel]) scene = new PanelScene(cr, want.panel); shown = want.panel;
+                    model.restart(instant); { const full = filmDue && !instant && get('introLen') !== 'open'; filmDue = false; if (!instant) play(shown, full); } say('painel: ' + shown + ', HUD: ' + (want.hud || 'BMW'));
                 }
             }
             if (cr && !cr.ready && !BENCH && !there(SOCKET)) say(there(BCS_SOCKET) ? 'o cluster-render está desligado pelo motor da BCS: desligue o BCS NAV e o BCS CLUSTER' : 'falta o cluster-render: instale-o pela loja');
+            if (moving()) lift();
             if (LIST[shown]) {
-                const why = ext.tick({ id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now });
+                // a bateria, a autonomia elétrica e a potência, lidas uma vez e iguais para todos os temas
+                const inf = demoOn ? DEMO_INFO(now) : data.view(now, 46), hv = { soc: inf.soc, far: inf.erange, gain: v.signed < -0.02 && v.electric > 0.5, pct: v.electric > 0.5 ? Math.round(v.signed * 100) : 0, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
+                if (shown[0] === 'c') { if (!badge && cr.ready) badge = new HybridBadge(cr); if (badge) badge.draw(hv, v.pal.accent, (Number(get('pBright')) || 100) / 100); }
+                const why = ext.tick({ hv, id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
                 if (why) { failed = 'o cluster-render não desenhou: ' + why; log.warn(failed); }
-                open_(dt, v.pal.accent); return;
+                return;
             }
+            if (filming()) model.restart(false);      // (o nosso painel espera às escuras)
             const sp = rl.shiftPoint(d.oil, d.gear), stage = d.stage, x = {
                 gear: stage === 'P' || stage === 'R' || stage === 'N' ? stage : isNum(d.gear) && d.gear > 0 ? String(d.gear) : stage === 'D' ? 'D' : '',
                 boost: isNum(boost) ? boost : null, oil: isNum(d.oil) ? d.oil : null, coolant: isNum(d.coolant) ? d.coolant : null, gearbox: rl.gearboxTemp(), iat: isNum(e.iat) ? e.iat : null, torque: isNum(e.torque) ? e.torque : null,
@@ -193,7 +232,7 @@ function engine(ctx) {
             scene.draw(v, demoOn ? DEMO_INFO(now) : data.view(now, Number(get('tank')) || 46), Object.assign(options(get, now), { redline: rl.redline() }), dt, x);
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
-    process.on('exit', () => { clearInterval(timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
+    process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
     return { status: () => said, moving, ct: () => ext.c.app };
 }
 
