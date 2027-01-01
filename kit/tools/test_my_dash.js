@@ -10,17 +10,21 @@ const { Guard } = require(path.join(APP, 'guard'));
 const spec = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 const def = {}; spec.settings.forEach((s) => { def[s.key] = s.default; });
 
-// dez painéis e nove skins de HUD, e cada uma pode ser escolhida em cada modo, no painel e no HUD
-assert.strictEqual(PN.length, 10); assert.strictEqual(NAMES.length, 9);
+// 23 painéis e nove skins de HUD nossas, e cada uma pode ser escolhida em cada modo, no painel e no HUD
+assert.strictEqual(PN.length, 23); assert.strictEqual(NAMES.length, 9);
 ['Ev', 'Hy', 'Sp', 'Bc'].forEach((m) => ['panel', 'hud'].forEach((t) => {
     const o = spec.settings.find((s) => s.key === t + m).options.map((x) => x[0]);
     (t === 'panel' ? PN : NAMES).forEach((n) => assert.ok(o.indexOf(n) >= 0, t + m + ' ' + n));
 }));
-// começa desligada, e só pede o cluster-render
+// começa desligada, e não pede nada da BCS
 assert.strictEqual(def.panelOn, false); assert.strictEqual(def.hudOn, false);
-assert.deepStrictEqual(Object.keys(spec.requires), ['cluster-render']);
+assert.deepStrictEqual(Object.keys(spec.requires), ['cluster-render', 'idrive7-renderd']);
 // as entradas dos shaders cabem no que o HUD aguenta (20 vetores), sem ciclos nem texturas
 NAMES.forEach((n) => { const fs_ = SKINS[n].fs; assert.ok((fs_.match(/^uniform/gm) || []).length <= 20); assert.ok(!/texture2D|for \(/.test(fs_), n); });
+
+// cada painel tem o seu arranque, todos diferentes, e acaba sem custo
+const { BOOT } = require(path.join(APP, 'boots'));
+assert.strictEqual(new Set(PN.map((n) => BOOT[n])).size, 23); PN.forEach((n) => { assert.ok(PANELS[n].fs.indexOf(BOOT[n]) > 0 && /if \(b >= 1\.0\) return c;/.test(PANELS[n].fs), n); });
 
 // main.js sem o carro
 const Module = require('module'), real = Module._load;
@@ -36,6 +40,7 @@ assert.deepStrictEqual(chosen(get({}), 'hy'), { panel: null, hud: null });
 // o HUD sem skin no painel
 assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'linha' }), 'hy'), { panel: null, hud: 'linha' });
 assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'none' }), 'hy'), { panel: null, hud: 'none' });
+assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'wings' }), 'hy'), { panel: null, hud: 'wings' });
 assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'off' }), 'hy'), { panel: null, hud: null });
 // o painel sem HUD, diferentes um do outro, e por modo
 assert.deepStrictEqual(chosen(get({ panelOn: true }), 'sp'), { panel: 'apex', hud: null });
@@ -75,33 +80,47 @@ d.checks({ numberCheckControlMessage1: 77 }); assert.ok(d.view(Date.now(), 46).c
 d.time({ displayHour: 23, displayMinute: 59, statusDisplayClockTimeDate: 0 }); assert.deepStrictEqual(d.clockNow(d.clock.at + 60000), { h: 0, m: 0 });
 
 // cada painel, em todos os estados: todas as letras existem na folha, nenhuma sai da sua camada nem do ecrã, e o mapa só abre com ele vivo
-const { PanelScene } = require(path.join(APP, 'scene'));
+const { PanelScene, flat } = require(path.join(APP, 'scene'));
 class Cr {
     constructor() { this.n = 0; this.u = {}; this.r = {}; this.ops = []; }
     effect(o) { this.r[++this.n] = o; this.u[this.n] = {}; return this.n; } asset() { return ++this.n; }
     pixels() {} bind() {} set() {} drop(r) { delete this.r[r]; } uniform(r, k, v) { if (this.u[r]) this.u[r][k] = v; } host(t, m) { this.ops.push(m); } unhost() {} _send(m) { this.ops.push(m); }
 }
-const opt = { bright: 1, redline: 6000, sign: true, assist: false };
+const E = require(path.join(APP, 'extras'));
+const opt = { bright: 1, redline: 6000, sign: true, assist: false, slots: [], warnOil: 130, warnCoolant: 115, warnBoost: 0, trail: 2, press: 'bar', power: 'ps', badge: 'G31 530e', smart: true };
 const full = { fuel: 1, range: 888, soc: 100, erange: 88, outside: -28, clock: { h: 20, m: 48 }, limit: 130, ccOpen: true, warnings: 3 }, none = { fuel: null, range: null, soc: null, erange: null, outside: null, clock: null, limit: null, ccOpen: false, warnings: 0 };
+const more = (o) => Object.assign({ gear: '8', boost: 1.8, oil: 128, coolant: 108, gearbox: 108, iat: 48, torque: 420, tyres: { p: { FL: 2.8, FR: 2.8, RL: 2.8, RR: 2.1 }, tgt: { FL: 2.8, FR: 2.8, RL: 2.8, RR: 2.8 }, t: { FL: 88, FR: 88, RL: 88, RR: 88 } }, g: [0.5, 0.5], gRaw: [0.88, 0.88], gMax: [1, 1, 1, 1], gBest: 1.28, trail: [], avg: 128, peakBoost: 1.8, point: 5880,
+    last: { rpm: 5880, verdict: 'COLD REV' }, lights: { count: 1, flash: true }, drag: { state: 3, time: 18.88, share: 1, best: 18.88, peak: 1.8 }, curve: new E.Curve(), music: null }, o);
+const empty = more({ gear: '', boost: null, oil: null, coolant: null, gearbox: null, iat: null, torque: null, tyres: null, avg: null, point: null, last: null, lights: { count: 0, flash: false }, drag: { state: 0, time: 0, share: 0, best: null, peak: 0 } });
+const SLOTS = spec.settings.find((q) => q.key === 'slot1').options.map((q) => q[0]);
 PN.forEach((name) => {
-    const cr = new Cr(), sc = new PanelScene(cr, name), F = require(path.join(APP, 'font_' + PANELS[name].font));
-    [[{ speed: 238, rpm: 6800, drive: 1, regen: 0, mode: 'sp', oil: 128 }, full], [{ speed: 108, rpm: 0, drive: 1, regen: 0, mode: 'bc', oil: null }, full], [{ speed: 88, rpm: 0, drive: 0, regen: 1, mode: 'ev', oil: 88 }, full], [{ speed: null, rpm: null, drive: 0, regen: 0, mode: null, oil: null }, none]].forEach((x) => {
-        const m = new Model(); m.set(x[0]); let w; for (let i = 0; i < 300; i++) w = m.step(1 / 30);
-        const old = sc.put.bind(sc);
-        sc.put = (k, r, list, al, ac) => {
-            [].concat.apply([], list).forEach((g) => {
-                const q = F.g[g[0]]; assert.ok(q, name + ': falta a letra "' + g[0] + '"');
-                const X = Math.round(g[1] + q[4]), Y = Math.round(g[2] + q[5]);
-                assert.ok(X >= r[0] && Y >= r[1] && X + q[2] <= r[0] + r[2] && Y + q[3] <= r[1] + r[3], name + ': "' + g[0] + '" cortada em ' + k + ' ' + [X, Y, q[2], q[3]] + ' de ' + r);
-            });
-            old(k, r, list, al, ac);
-        };
-        sc.draw(w, x[1], opt, 1 / 30); sc.put = old;
-    });
+    const cr = new Cr(), sc = new PanelScene(cr, name), F = require(path.join(APP, 'font_' + PANELS[name].font)), raw = sc.put.bind(sc);
+    sc.put = (k, r, list, al, ac) => {
+        flat(list).forEach((g) => {
+            const q = F.g[g[0]], z = g[3] || 1; assert.ok(q, name + ': falta a letra "' + g[0] + '"');
+            const X = Math.round(g[1] + q[4] * z), Y = Math.round(g[2] + q[5] * z);
+            assert.ok(X >= r[0] && Y >= r[1] && X + q[2] * z <= r[0] + r[2] && Y + q[3] * z <= r[1] + r[3], name + ': "' + g[0] + '" cortada em ' + k + ' ' + [X, Y, q[2] * z, q[3] * z] + ' de ' + r);
+        });
+        raw(k, r, list, al, ac);
+    };
+    const go = (input, d, o, x) => { const m = new Model(); m.set(input); let w; for (let i = 0; i < 300; i++) w = m.step(1 / 30); sc.draw(w, d, o, 1 / 30, x); };
+    const SP = { speed: 238, rpm: 6800, drive: 1, regen: 0, mode: 'sp' }, EV = { speed: 88, rpm: 0, drive: 0, regen: 1, mode: 'ev' };
+    go(SP, full, opt, more()); go({ speed: 108, rpm: 0, drive: 1, regen: 0, mode: 'bc' }, full, opt, more()); go(EV, full, Object.assign({}, opt, { festa: 'santos' }), more({ gear: 'D', music: null })); go({ speed: null, rpm: null, drive: 0, regen: 0, mode: null }, none, opt, empty);
+    go(SP, full, Object.assign({}, opt, { mph: true, fahrenheit: true, press: 'kpa', power: 'hp', h12: true }), more());
+    // qualquer valor em qualquer lugar
+    SLOTS.forEach((q) => go(SP, full, Object.assign({}, opt, { slots: [q, q, q, q, q, q, q, q] }), more()));
     assert.strictEqual(cr.u[sc.refs.art].u_b[3], 0, name + ': sem mapa a janela fica fechada');
-    sc.map(true); const h = cr.ops[cr.ops.length - 1]; assert.ok(h.src_x >= 0 && h.src_y >= 0 && h.src_x + h.src_w <= 1088 && h.src_y + h.src_h <= 480 && Math.abs(h.src_w / h.src_h - h.w / h.h) < 0.02, name + ': recorte do mapa');
+    sc.map(true); const h = cr.ops[cr.ops.length - 1]; if (PANELS[name].map) assert.ok(h.src_x >= 0 && h.src_y >= 0 && h.src_x + h.src_w <= 1088 && h.src_y + h.src_h <= 480 && Math.abs(h.src_w / h.src_h - h.w / h.h) < 0.02, name + ': recorte do mapa');
     for (const r in cr.r) { const o = cr.r[r]; if (o.w) assert.ok(o.x >= 0 && o.y >= 0 && o.x + o.w <= 1920 && o.y + o.h <= 720, name + ': camada fora do ecrã ' + [o.x, o.y, o.w, o.h]); }
-    const layers = Object.keys(sc.refs).length; assert.ok(layers <= 32, name + ': ' + layers + ' camadas');
+    const layers = Object.keys(sc.refs).length; assert.ok(layers <= 44, name + ': ' + layers + ' camadas');
     sc.drop(); assert.ok(cr.ops.some((o) => o.op === 'cutout' && o.x === undefined), 'as janelas fecham ao sair');
 });
+// datas festivas, música, cronómetro e curva
+const day = (m, d) => E.festa('auto', new Date(2026, m - 1, d)); assert.deepStrictEqual([day(12, 25), day(1, 1), day(6, 13), day(10, 31), day(4, 5), day(8, 1)], ['natal', 'anonovo', 'santos', 'halloween', 'pascoa', null]); assert.strictEqual(E.festa('off', new Date(2026, 11, 25)), null);
+const me = new E.Media({ info() {} }); me.meta({ sink: 0, firstLineText: 'Artista', firstLineType: 'ARTIST', secondLineText: 'Canção', secondLineType: 'TITLE' }); assert.strictEqual(me.view().title, 'Canção'); me.meta({ sink: 1, firstLineText: 'x' }); assert.strictEqual(me.view().artist, 'Artista');
+const dr = new E.Drag('/nao/existe', { warn() {} }); for (let i = 0; i <= 20; i++) dr.feed(i * 100, 0, false, 0, false); for (let i = 1; i <= 60; i++) dr.feed(2000 + i * 100, i * 2, false, 1.1, false); assert.ok(Math.abs(dr.view().time - 5) < 0.15, 'cronómetro ' + dr.view().time); assert.strictEqual(dr.view().best, null, 'a demonstração não guarda recordes');
+const cu = new E.Curve(); cu.feed(4000, 350); assert.ok(Math.abs(cu.maxP - 146.6) < 0.2);
+// as definições do Redline que o HUD lê existem todas
+const hudJs = fs.readFileSync(path.join(APP, 'hud.js'), 'utf8'), keys = spec.settings.map((q) => q.key), known = ['hud', 'hudStyle', 'hudComfortMode', 'hudComfortSetup', 'hudHybridMode', 'hudHybridSetup', 'hudMEnabled', 'hudGearFont', 'hudComfort'];
+(hudJs.match(/get\('(\w+)'\)/g) || []).map((q) => q.slice(5, -2)).forEach((k) => assert.ok(keys.indexOf(k) >= 0 || known.indexOf(k) >= 0, 'definição em falta: ' + k));
 console.log('My Dash: testes passados (' + process.version + ').');

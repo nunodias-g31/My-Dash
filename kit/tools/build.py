@@ -711,7 +711,11 @@ def build(app_id, language='en', preview_only=False):
     if missing:
         # what fit_to_unit took out: the app logs it at each start (kit/runtime/mgu.js)
         json.dump(missing, open(os.path.join(src, 'javascript', 'kit', 'missing-interfaces.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
-    if app_id != 'redline':
+    if app_id.split('_84')[0] == 'my_dash':
+        # My Dash: as letras com acentos portugueses (kit/tools/bake_portuguese.py)
+        for name in ('label.json', 'bold.json', 'light.json', 'num.json', 'LICENCE-UbuntuSans.txt'):
+            shutil.copy(os.path.join(KIT, 'localization', 'fonts', 'pt', name), os.path.join(src, 'javascript', 'kit', 'fonts', name))
+    elif app_id != 'redline':
         # Barlow is only the gear on Redline's HUD layouts: other apps don't carry its atlas
         for name in ('gear_barlow.json', 'OFL-Barlow.txt'):
             p = os.path.join(src, 'javascript', 'kit', 'fonts', name)

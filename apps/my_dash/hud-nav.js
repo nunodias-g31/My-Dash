@@ -1,5 +1,5 @@
 'use strict';
-// Do Redline de cauliflowermossgrape (github.com/cauliflowermossgrape/idrive7-apps, licença MIT); só mudam nomes de ficheiros.
+// Do Redline de cauliflowermossgrape (github.com/cauliflowermossgrape/idrive7-apps, licença MIT), sem alterações.
 /**
  * Part of Redline's experimental features; README.md in this folder has the whole picture.
  *
@@ -19,7 +19,7 @@
  * Black is see-through on the glass, like the tach.
  */
 const { withAlpha, mix } = require('./kit/canvas');
-const { PALETTES } = require('./nav-colours');
+const { PALETTES } = require('./hud-draw');
 
 const NW = 200, NH = 76;
 const isNum = (x) => typeof x === 'number' && isFinite(x);

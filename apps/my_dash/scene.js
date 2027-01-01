@@ -5,15 +5,15 @@
  */
 const { PANELS, MODE, pad2 } = require('./panels');
 const { SKINS, TEXT } = require('./hud_skins');
-const { SIGN, WARN, TEXT16, LABEL } = require('./shaders');
-const HudNav = require('./hud-nav');
-const { Canvas } = require('./kit/canvas');
+const { SIGN, WARN, TEXT16, LABEL, FESTA } = require('./shaders');
+const { OURS, DIAL_C } = require('./hud-draw');
 const { ZERO, MAXR, PALETTES, REGEN } = require('./model');
+const { FEST } = require('./extras');
+const { Canvas } = require('./kit/canvas');
 
 const fontOf = (name) => require('./font_' + name);
 const DASH = '--';
 const MODE_NO = { ev: 0, hy: 1, sp: 2, bc: 3 };
-const HUD_WIN = [120, 100, 560, 280], HUD_BMW = [120, 235, 230, 145];
 const MAP_SIZE = [1088, 480];
 
 /** As letras de um texto a partir de x: align 0 esquerda, 0.5 centro, 1 direita. */
@@ -23,11 +23,14 @@ function row(F, keys, x, y, align, gap, sc) {
     keys.forEach((k) => { out.push([k, at, y, s]); at += adv(k); });
     return out;
 }
+/** As peças [letra, x, y, escala, cor] de listas dentro de listas. */
+const flat = (l, out) => { const o = out || []; l.forEach((i) => { if (Array.isArray(i)) { if (typeof i[0] === 'string') o.push(i); else flat(i, o); } }); return o; };
 const chars = (kind, s) => String(s).split('').map((c) => kind + c);
 
 class Layers {
     constructor(cr, target) { this.cr = cr; this.target = target; this.refs = {}; this.sent = {}; }
     effect(k, r, z, fs, time) {
+        this[k + 'Fs'] = fs;
         const ref = this.refs[k] = this.cr.effect(Object.assign({ target: this.target, klass: 'content', z, fs }, r, time ? { time: true } : {}));
         this[k + 'At'] = r;
         return ref;
@@ -43,6 +46,9 @@ class Layers {
         this[k + 'N'] = n; this.text(k, [], [1, 1, 1], 0);
     }
     u(k, name, v, opts) {
+        // uma entrada que este shader não usa não se envia
+        const used = k + '?' + name; if (this.sent[used] === undefined) this.sent[used] = (this[k + 'Fs'] || '').split(new RegExp('\\b' + name + '\\b')).length > 2;
+        if (!this.sent[used]) return;
         const s = v.map((x) => Math.round(x * 1e4) / 1e4), j = s.join(' ');
         if (this.sent[k + name] === j) return;
         this.sent[k + name] = j; this.cr.uniform(this.refs[k], name, s, opts);
@@ -62,7 +68,7 @@ class Layers {
     }
     /** Listas de qualquer tamanho, em camadas de 16 letras; posições do painel. Cor por peça: 0 valor, 1 etiqueta, 2 destaque. */
     put(k, r, list, alpha, accent) {
-        const all = [].concat.apply([], list), F = this.F;
+        const all = flat(list), F = this.F;
         for (let n = 0; n * 16 < all.length || this.refs[k + n]; n++) {
             const id = k + n;
             if (!this.refs[id]) {
@@ -71,8 +77,8 @@ class Layers {
             }
             const d = [], s = [];
             for (let i = 0; i < 16; i++) {
-                const it = all[n * 16 + i], g = it && F.g[it[0]], c = it && it[4];
-                if (g) { d.push(Math.round(it[1] + g[4]) - r[0], Math.round(it[2] + g[5]) - r[1], g[2], g[3]); s.push(g[0], g[1], c === 2 ? -g[2] : g[2], c === 1 ? -g[3] : g[3]); } else { d.push(0, 0, 0, 0); s.push(0, 0, 0, 0); }
+                const it = all[n * 16 + i], g = it && F.g[it[0]], c = it && it[4], z = it && it[3] || 1;
+                if (g) { d.push(Math.round(it[1] + g[4] * z) - r[0], Math.round(it[2] + g[5] * z) - r[1], g[2] * z, g[3] * z); s.push(g[0] + 2048 * (c || 0), g[1], g[2], g[3]); } else { d.push(0, 0, 0, 0); s.push(0, 0, 0, 0); }
             }
             this.u(id, 'u_d', d, { type: 'vec4' }); this.u(id, 'u_s', s, { type: 'vec4' }); this.u(id, 'u_col', [0.96, 0.98, 1, alpha]); this.u(id, 'u_acc', accent);
         }
@@ -86,7 +92,7 @@ class PanelScene extends Layers {
         this.def = PANELS[name]; this.mapA = 0; this.live = false; this.hosted = false; this.cuts = {}; this.hist = []; for (let i = 0; i < 33; i++) this.hist.push([0, 0]); this.histT = 0;
         this.sheet(fontOf(this.def.font));
         const art = this.effect('art', { x: 0, y: 0, w: 1920, h: 720 }, 0, this.def.fs, true);
-        cr.uniform(art, 'u_map', this.def.map);
+        cr.uniform(art, 'u_map', this.def.map || [-900, -900, 10, 10]);
         this.effect('sign', { x: this.def.sign[0] - 46, y: this.def.sign[1] - 46, w: 92, h: 92 }, 4, SIGN);
         const at = this.def.warn || [800, 652];
         this.effect('warn', { x: at[0], y: at[1], w: 60, h: 48 }, 4, WARN);
@@ -95,6 +101,7 @@ class PanelScene extends Layers {
     }
     /** Pede o mapa para a janela deste painel (ou devolve-o ao seu sítio). */
     map(on) {
+        on = on && !!this.def.map;
         if (on === this.hosted) return;
         this.hosted = on; this.live = false;
         if (!on) { this.cr.unhost('map'); return; }
@@ -110,96 +117,134 @@ class PanelScene extends Layers {
     }
     reconnected() { this.cuts = {}; }
 
-    draw(v, d, o, dt) {
-        const F = this.F, el = v.electric > 0.5, open = Math.min(1, v.width * 1.4);
+    /** v: modelo; d: dados do carro; o: definições; x: o resto (mudança, turbo, pneus, cronómetro...: main.js). */
+    draw(v, d, o, dt, x) {
+        const F = this.F, el = v.electric > 0.5, open = Math.min(1, v.width * 1.4), def = this.def, mph = o.mph, bright = o.bright * (o.night ? 0.66 : 1);
         this.mapA += ((this.hosted && this.live ? 1 : 0) - this.mapA) * Math.min(1, dt * 5);
-        const soc = d.soc === null ? 0 : d.soc / 100, power = v.signed;
-        this.u('art', 'u_a', [Math.min(1, v.speedRaw / 260) * open, power * open, v.rpm / MAXR * open, v.electric]);
-        this.u('art', 'u_b', [soc * open, (d.fuel || 0) * open, open * o.bright, this.mapA]);
-        this.u('art', 'u_c', [v.gLat, v.gLong, v.phase, MODE_NO[v.mode] || 0]);
+        const N = (n, f) => (typeof n === 'number' && isFinite(n) ? f(n) : null), str = (n, f) => { const r = N(n, f); return r === null ? DASH : String(r); }, w = (n) => Math.max(0, Math.min(1, n || 0));
+        const deg = (c) => Math.round(o.fahrenheit ? c * 9 / 5 + 32 : c), T = (c) => str(c, (n) => deg(n) + '°'), km = (n) => Math.round(mph ? n * 0.621371 : n), bar = (b) => (o.press === 'psi' ? String(Math.round(b * 14.5038)) : o.press === 'kpa' ? String(Math.round(b * 100)) : b.toFixed(1));
+        const pf = { ps: 1.35962, hp: 1.34102, kw: 1 }[o.power] || 1.35962, kw = x.torque === null || el ? null : x.torque * v.rpm / 9549, soc = d.soc === null ? 0 : d.soc / 100;
+        this.u('art', 'u_a', [Math.min(1, v.speedRaw / 260) * open, v.signed * open, v.rpm / MAXR * open, v.electric]);
+        this.u('art', 'u_b', [soc * open, (d.fuel || 0) * open, bright, this.mapA * w((v.intro - 0.74) / 0.26)]);      // (o mapa abre no fim do arranque)
+        this.u('art', 'u_c', [x.g[0], x.g[1], v.phase, MODE_NO[v.mode] || 0]);
+        this.u('art', 'u_e', [o.strip ? 1 : 0, v.intro, x.lights.flash && !el ? 1 : 0, el ? w(Math.abs(v.signed)) : x.lights.count]);
         let slide = 0;
-        if (this.def.history) {        // uma amostra a cada 0,4 s; o gráfico desliza entre duas
+        if (def.history) {        // uma amostra a cada 0,4 s; o gráfico desliza entre duas
             this.histT += dt;
             while (this.histT >= 0.4) { this.histT -= 0.4; this.hist.push([Math.min(1, v.speedRaw / 200), el ? v.signed : v.rpm / MAXR]); this.hist.shift(); }
             slide = this.histT / 0.4;
             this.u('art', 'u_h', [].concat.apply([], this.hist.slice(1)), { type: 'vec4' });
         }
+        if (def.curve) this.u('art', 'u_h', x.curve.uniform({ kw: 200, nm: 500 }), { type: 'vec4' });
+        if (def.g) { const t = []; for (let i = 0; i < 12; i++) { const q = (o.trail && x.trail[i]) || x.g; t.push(q[0], q[1]); } this.u('art', 'u_g', t, { type: 'vec4' }); this.u('art', 'u_gm', x.gMax.map((n) => Math.min(1, n))); }
         this.u('art', 'u_d', [v.speedRaw, 0, o.redline / MAXR, slide]); this.u('art', 'u_ac', v.pal.accent);
+
+        const ty = x.tyres || { p: {}, tgt: {}, t: {} }, K = ['FL', 'FR', 'RL', 'RR'], GR = { 'SPOT ON': 'PERFEITA', EARLY: 'CEDO', LATE: 'TARDE', LIMITER: 'LIMITE', 'COLD REV': 'MOTOR FRIO' };
         const say = {
-            speed: v.speed === null ? DASH : String(v.speed), kmh: v.speedRaw, electric: el, sport: v.mode === 'sp', socN: d.soc === null ? 0 : d.soc, fuelN: d.fuel === null ? 0 : d.fuel * 100, oil: v.oil === null ? DASH : v.oil + '°',
-            value: el ? (v.recup ? '-' : '') + Math.round(Math.abs(v.signed) * 100) + '%' : (Math.floor(v.rpm / 100) / 10).toFixed(1), valueName: el ? 'POTÊNCIA' : 'RPM x1000',
-            mode: MODE[v.mode] || 'HYBRID', status: v.status.toUpperCase(), accent: v.recup ? REGEN : v.pal.accent,
-            soc: d.soc === null ? DASH : Math.round(d.soc) + '%', fuel: d.fuel === null ? DASH : Math.round(d.fuel * 100) + '%', range: d.range === null ? DASH : String(Math.round(d.range)),
-            erange: d.erange === null ? DASH : String(Math.round(d.erange)), temp: d.outside === null ? DASH : (d.outside > 0 ? '+' : '') + Math.round(d.outside) + '°', clock: d.clock ? pad2(d.clock.h) + ':' + pad2(d.clock.m) : DASH,
+            speed: str(v.speed, km), kmh: v.speedRaw, mph, electric: el, sport: v.mode === 'sp', mode: MODE[v.mode] || 'HYBRID', modeS: v.mode === 'bc' ? 'BATERIA' : MODE[v.mode] || 'HYBRID', status: v.status.toUpperCase(), accent: v.recup ? REGEN : v.pal.accent,
+            value: el ? (v.recup ? '-' : '') + Math.round(Math.abs(v.signed) * 100) + '%' : (Math.floor(v.rpm / 100) / 10).toFixed(1), valueName: el ? 'POTÊNCIA' : 'RPM x1000', rpmK: (Math.floor(v.rpm / 100) / 10).toFixed(1), pct: Math.round(Math.abs(v.signed) * 100) + '%',
+            soc: str(d.soc, (n) => Math.round(n) + '%'), fuel: str(d.fuel, (n) => Math.round(n * 100) + '%'), range: str(d.range, km), erange: str(d.erange, km), temp: str(d.outside, (n) => (deg(n) > 0 ? '+' : '') + deg(n) + '°'),
+            clock: d.clock ? (o.h12 ? String(d.clock.h % 12 || 12) : pad2(d.clock.h)) + ':' + pad2(d.clock.m) : DASH, oil: T(x.oil), coolant: T(x.coolant), gearbox: T(x.gearbox), intake: T(x.iat), gear: x.gear || DASH[0],
+            boost: str(x.boost, bar), torque: el ? '0' : str(x.torque, (n) => Math.round(n / 5) * 5), power: el ? '0' : str(kw, (n) => Math.round(n * pf)), uPow: { ps: 'cv', hp: 'hp', kw: 'kW' }[o.power] || 'cv', uPowL: 'POTÊNCIA',
+            g: Math.hypot(x.gRaw[0], x.gRaw[1]).toFixed(2), gBest: x.gBest.toFixed(2), avg: str(x.avg, km), peakBoost: bar(x.peakBoost), point: str(x.point, (n) => Math.round(n / 10) * 10), lastRpm: str(x.last && x.last.rpm, (n) => n), grade: x.last ? GR[x.last.verdict] || '' : '',
+            tyres: K.map((k) => str(ty.p[k], bar)), tyreT: K.map((k) => T(ty.t[k])), tyreState: K.map((k) => { const p = ty.p[k], g = ty.tgt[k]; return typeof p !== 'number' ? -1 : g && p < g * 0.85 ? 1 : typeof ty.t[k] === 'number' && ty.t[k] < 15 ? 0.1 : 0.5; }),
+            drag: x.drag, dragPeak: bar(x.drag.peak), music: x.music, maxP: String(Math.round(x.curve.maxP * pf)), maxT: String(Math.round(x.curve.maxT)), greet: o.festa ? { natal: 'FELIZ NATAL', anonovo: 'FELIZ ANO NOVO', santos: 'SANTOS POPULARES', halloween: 'HALLOWEEN', pascoa: 'FELIZ PÁSCOA' }[o.festa] : '',
+            boostN: w((x.boost || 0) / 1.6), torqueN: el ? 0 : w((x.torque || 0) / 450), powerN: el ? 0 : w((kw || 0) / 200), coolantN: w(((x.coolant || 40) - 40) / 90), oilN: w(((x.oil || 40) - 40) / 110), soc01: soc, fuel01: d.fuel || 0,
         };
-        const paint = (list, c) => list.map((i) => { i[4] = c; return i; }), A = v.show * o.bright;
+        if (def.x) this.u('art', 'u_x', def.x(say)); if (def.y) this.u('art', 'u_y', def.y(say));
+        // cor de um valor: vermelho a piscar acima do limite; frio azul, a aquecer amarelo (se pedido)
+        const blink = Math.floor(Date.now() / 300) % 2 === 0, hot = (n, lim, cold, warm) => (typeof n !== 'number' ? 0 : lim > 0 && n >= lim ? (blink ? 3 : 0) : o.smart && n < cold ? 4 : o.smart && n < warm ? 5 : 0);
+        const tone = { 'ÓLEO': hot(x.oil, o.warnOil, 50, 80), 'ÁGUA': hot(x.coolant, o.warnCoolant, 50, 75), TURBO: hot(x.boost, o.warnBoost, -9, -9), 'COMBUSTÍVEL': d.fuel !== null && d.fuel < 0.1 ? 3 : 0, EXTERIOR: o.smart && d.outside !== null && d.outside <= 3 ? 4 : 0 };
+        const SLOT = { range: ['AUTONOMIA', say.range, 1], erange: ['ELÉTRICA', say.erange, 1], soc: ['BATERIA', say.soc], fuel: ['COMBUSTÍVEL', say.fuel], temp: ['EXTERIOR', say.temp], clock: ['HORAS', say.clock], oil: ['ÓLEO', say.oil], coolant: ['ÁGUA', say.coolant], gearbox: ['CAIXA', say.gearbox], intake: ['ADMISSÃO', say.intake],
+            boost: ['TURBO', say.boost], torque: ['BINÁRIO', say.torque], power: ['POTÊNCIA', say.power], g: ['FORÇA G', say.g], gbest: ['MELHOR', say.gBest], avg: ['MÉDIA', say.avg], peak: ['PICO', say.peakBoost], point: ['PONTO', say.point], last: ['PASSAGEM', say.lastRpm], rpm: ['RPM x1000', say.rpmK], best: ['TEMPO', x.drag.best ? x.drag.best.toFixed(2) : DASH],
+            fl: ['PNEU FE', say.tyres[0]], fr: ['PNEU FD', say.tyres[1]], rl: ['PNEU TE', say.tyres[2]], rr: ['PNEU TD', say.tyres[3]] };
+        let slotN = 0;
+        const paint = (list, c) => list.map((i) => { i[4] = c; return i; }), A = v.show * bright, unit = mph ? 'mi' : 'km';
+        const wide = (list) => list.reduce((m, i) => Math.max(m, i[1] + (F.g[i[0]] ? F.g[i[0]][6] : 0) * (i[3] || 1)), 0);
         const t = {
-            v: (k, s, x, y, gap) => row(F, chars(k, s), x, y, 0, gap), r: (k, s, x, y, gap) => row(F, chars(k, s), x, y, 1, gap), c: (k, s, x, y, gap) => row(F, chars(k, s), x, y, 0.5, gap),
-            l: (word, x, y, align, hi) => paint(row(F, [word], x, y, align || 0), hi ? 2 : 1), dim: (list) => paint(list, 1),
-            put: (k, r, list) => this.put(k, r, list, A, say.accent),
+            v: (k, s, a, y, gap) => paint(row(F, chars(k, s), a, y, 0, typeof gap === 'number' ? gap : 0), typeof gap === 'string' ? tone[gap] || 0 : 0), r: (k, s, a, y, gap) => row(F, chars(k, s), a, y, 1, gap), c: (k, s, a, y, gap) => row(F, chars(k, s), a, y, 0.5, gap),
+            l: (word, a, y, align, hi) => (word ? paint(row(F, [mph && word === 'km/h' ? 'mph' : mph && word === 'km' ? 'mi' : word], a, y, align || 0), hi ? 2 : 1) : []), dim: (list) => paint(list, 1),
+            /** Um lugar que o condutor pode trocar (definições "Valor 1..8"): [nome, valor]. */
+            slot: (name, val, dist) => { const s = SLOT[o.slots[slotN++]]; return s || [name, val, dist]; },
+            put: (k, r, list) => this.put(k, r, list, o.strip && r[1] >= 590 ? 0 : A, say.accent),
             /** Etiqueta e valor, um por baixo do outro: [nome, valor, em km, x]. */
             info: (k, r, list, dy) => {
-                const y = r[1] + 34 + (dy || 0);
-                this.put(k, r, list.filter((i) => i[1] !== null).map((i) => { const a = row(F, chars('S', i[1]), i[3], y + 40), z = a[a.length - 1]; return paint(row(F, [i[0]], i[3], y), 1).concat(a, i[2] ? paint(row(F, ['km'], z[1] + F.g[z[0]][6] + 7, y + 40), 1) : []); }), A, say.accent);
+                const y = r[1] + 34 + (dy || 0), L = list.filter((i) => i[1] !== null);
+                t.put(k, r, L.map((i, n) => {
+                    const s = t.slot(i[0], i[1], i[2]), room = (L[n + 1] ? L[n + 1][3] : r[0] + r[2]) - i[3] - 10;
+                    const fit = (z) => { const a = paint(row(F, [s[0]], i[3], y, 0, 0, Math.min(1, room / F.g[s[0]][6])), 1), b = paint(row(F, chars('S', s[1]), i[3], y + 40, 0, 0, z), tone[s[0]] || 0), e = wide(b); return a.concat(b, s[2] ? paint(row(F, [unit], e + 7 * z, y + 40, 0, 0, z), 1) : []); };
+                    let out = fit(1); const over = (wide(out.slice(1)) - i[3]) / room; if (over > 1) out = fit(1 / over);
+                    return out;
+                }));
             },
             /** Os números à volta do instrumento: 0..7 (x1000) ou 0..100. */
             scale: (cx, cy, r, sweep) => {
                 const n = el ? 5 : 7, out = [];
                 for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * sweep; out.push(paint(row(F, chars('N', el ? i * 20 : i), cx + Math.sin(a) * r, cy - Math.cos(a) * r + 10, 0.5), 1)); }
-                this.put('esc', [Math.round(cx - r - 40), Math.round(cy - r - 40), 2 * r + 80, 2 * r + 80], out, A, say.accent);
+                t.put('esc', [Math.round(cx - r - 40), Math.round(cy - r - 40), 2 * r + 80, 2 * r + 80], out);
             },
         };
-        this.def.text(say, t);
+        def.text(say, t);
+        if (o.badge && F.g[o.badge]) t.put('emb', [1180, 690, 150, 30], [t.l(o.badge, 1320, 714, 1)]);
+        if (def.music) this.song(x.music, v.show * bright);
+        this.party(o.festa, v.show * bright);
         const a = o.sign && d.limit !== null ? v.show : 0, over = d.limit !== null && v.speedRaw > d.limit + 0.5;
         this.u('sign', 'u_p', [a, over ? 1 : 0]);
         this.text('signNo', d.limit === null ? [] : row(F, chars('S', d.limit), 46, 46 + 0.36 * 34, 0.5, 0, 25 / Math.abs(F.g.S0[5])), [0.07, 0.07, 0.07], a);
-        this.u('warn', 'u_p', [d.warnings ? v.show : 0]); this.text('warnNo', d.warnings ? row(F, chars('S', d.warnings), 8, 36) : [], [1, 0.74, 0.16], d.warnings ? v.show : 0);
+        const wa = d.warnings && !(o.strip && !def.warn) ? v.show : 0;
+        this.u('warn', 'u_p', [wa]); this.text('warnNo', d.warnings ? row(F, chars('S', d.warnings), 8, 36) : [], [1, 0.74, 0.16], wa);
         this.cut(1, d.ccOpen ? [740, 570, 580, 78] : null);
         this.cut(2, o.assist ? [380, 438, 206, 72] : null); this.cut(3, o.assist ? [436, 572, 62, 92] : null);
+    }
+    /** A música a tocar: uma imagem pequena, enviada só quando muda. */
+    song(m, alpha) {
+        const r = this.def.music, key = m ? [m.title, m.artist, m.share === null ? '' : Math.round(m.share * 100)].join('|') : '';
+        if (!this.refs.song) { if (!m) return; this.refs.song = this.cr.image({ target: 'panel', klass: 'content', z: 3, x: r[0], y: r[1], w: r[2], h: r[3], sampling: 'bilinear' }); this.songCv = new Canvas(r[2], r[3]); this.songKey = null; }
+        if (key !== this.songKey) {
+            const cv = this.songCv, cutTo = (s, size, font) => { let z = s; while (z.length > 1 && cv.textWidth(z, size, { font }) > r[2] - 32) z = z.slice(0, -2); return z === s ? s : z.trim() + '...'; };
+            this.songKey = key; cv.clear();
+            if (m) { cv.text(cutTo(m.title, 26, 'bold'), 16, 62, 26, '#f4f8ff', { font: 'bold' }); cv.text(cutTo(m.artist, 20, 'label'), 16, 94, 20, '#8f9bad', { font: 'label' }); if (m.share !== null) { cv.fillRect(16, 124, r[2] - 32, 4, '#20252d'); cv.fillRect(16, 124, Math.round((r[2] - 32) * m.share), 4, '#dfe9ff'); } }
+            this.cr.pixels(this.refs.song, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        }
+        const q = Math.round((m ? alpha : 0) * 20) / 20; if (q !== this.songA) { this.songA = q; this.cr.set(this.refs.song, { opacity: q }); }
+    }
+    party(name, alpha) {
+        if (!name) { if (this.refs.festa) { this.cr.drop(this.refs.festa); delete this.refs.festa; } return; }
+        if (!this.refs.festa) { this.effect('festa', { x: 0, y: 0, w: 1920, h: 720 }, 6, FESTA, true); delete this.sent['festau_f']; }
+        this.u('festa', 'u_f', [FEST[name], alpha]);
     }
     drop() { this.cut(1, null); this.cut(2, null); this.cut(3, null); this.map(false); super.drop(); }
 }
 
-class HudScene extends Layers {
-    constructor(cr, skin) {
-        super(cr, 'hud');
-        this.skin = SKINS[skin] || null; this.navKey = null; this.sheet(fontOf('hud'));
-        const dial = this.skin && this.skin.form === 'dial';
-        if (this.skin) {
-            const r = dial ? { x: 540, y: 102, w: 132, h: 132 } : { x: 130, y: 104, w: 540, h: 96 };
-            cr.uniform(this.effect('gauge', r, 2, this.skin.fs, true), 'u_size', [r.w, r.h]);
+/**
+ * O mostrador do HUD: uma camada por baixo da imagem do Redline (hud.js chama show e drop, na ligação dele); o ciclo
+ * principal chama tick 30 vezes por segundo, para o movimento ser contínuo.
+ */
+const GAUGE_AT = { band: [-70, -36, 540, 96], dial: [DIAL_C[0] - 66, DIAL_C[1] - 66, 132, 132] };
+class HudGauge extends Layers {
+    constructor() { super(null, 'hud'); this.style = ''; this.f = null; this.playing = false; }
+    show(cr, f, r, playing) {
+        const style = f ? f.opts.style : '', kind = OURS[style], at = GAUGE_AT[kind];
+        if (style !== this.style || cr !== this.cr) {
+            this.drop(); this.cr = cr; this.style = style;
+            if (at) { const ref = this.effect('gauge', { x: 0, y: 0, w: at[2], h: at[3] }, -1, SKINS[style].fs, true); cr.uniform(ref, 'u_size', [at[2], at[3]]); }
         }
-        this.words('value', { x: 380, y: 196, w: 150, h: 44 }, 3, TEXT, 8);
+        this.f = f; this.playing = playing;
+        if (!at) return;
+        // escala a partir do centro da camada, como o cluster-render faz
+        const k = r.w / 400, x = r.x + at[0] * k, y = r.y + at[1] * k;
+        this.place('gauge', x - at[2] * (1 - k) / 2, y - at[3] * (1 - k) / 2, k);
+        this.kind = kind;
     }
-    draw(v, d, o, nav) {
-        const pal = o.color && PALETTES[o.color] ? PALETTES[o.color] : v.pal;
-        if (this.skin) {
-            this.u('gauge', 'u_v', [v.a, v.b, v.m, v.regen]); this.u('gauge', 'u_w', [v.width, v.power, v.pulse, v.electric]);
-            this.u('gauge', 'u_k', [ZERO, o.redline / MAXR, this.skin.form === 'dial' ? 1 : 0.62, v.phase]); this.u('gauge', 'u_al', [o.bright]);
-            pal.c.forEach((c, i) => this.u('gauge', 'u_c' + i, c));
-            this.place('gauge', this.gaugeAt.x + o.x, this.gaugeAt.y + o.y, o.size);
-        }
-        this.place('value', this.valueAt.x + o.x, this.valueAt.y + o.y, o.size);
-        const el = v.electric > 0.5, s = { power: el ? (v.recup ? '-' : '') + Math.round(Math.abs(v.signed) * 100) + '%' : (Math.floor(v.rpm / 100) / 10).toFixed(1), soc: d.soc === null ? '' : Math.round(d.soc) + '%', oil: v.oil === null ? '' : v.oil + '°',
-            speed: v.speed === null ? '' : String(v.speed), off: '' }[o.value] || '';
-        this.text('value', row(this.F, chars('M', s), 148, 34, 1, 0, 0.85), v.recup && o.value === 'power' ? REGEN : [1, 1, 1], s ? v.show * o.bright : 0);
-        this.nav(nav, o);
+    tick(v, o) {
+        const f = this.f; if (!this.refs.gauge || !f) return;
+        const rpm = (isFinite(f.d.rpm) ? f.d.rpm : 0) / MAXR, p = this.playing, cue = f.cue, flash = f.opts.lights && (cue.shift || cue.limiter) ? (f.blink ? 1 : -1) : 0;
+        const pal = o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
+        this.u('gauge', 'u_v', p ? [0, Math.min(1, rpm), Math.min(1, rpm), 0] : [v.a, v.b, v.m, v.regen]); this.u('gauge', 'u_w', p ? [1, rpm, -1, 0] : [v.width, v.power, v.pulse, v.electric]);
+        this.u('gauge', 'u_k', [ZERO, f.redline / MAXR, this.kind === 'dial' ? 1 : 0.62, v.phase]); this.u('gauge', 'u_al', [o.bright]);
+        this.u('gauge', 'u_sh', [!p && v.electric > 0.5 ? 0 : flash, f.shift / MAXR, !p && v.electric > 0.5 ? 0 : (f.peak || 0) > f.d.rpm + 150 ? Math.min(1, f.peak / MAXR) : 0, 0]);
+        pal.c.forEach((c, i) => this.u('gauge', 'u_c' + i, c));
     }
-    /** As direções: a imagem do Redline (hud-nav.js), em baixo à direita, enviada só quando muda. */
-    nav(m, o) {
-        const key = m ? HudNav.navKey(m, { palette: o.navColor }) : '';
-        if (!m) { if (this.refs.nav && this.navKey !== '') { this.cr.set(this.refs.nav, { visible: false }); this.navKey = ''; } return; }
-        if (!this.refs.nav) {
-            this.canvas = new Canvas(HudNav.NW, HudNav.NH); this.navAt = { x: 452, y: 262, w: HudNav.NW, h: HudNav.NH };
-            this.refs.nav = this.cr.image(Object.assign({ target: 'hud', klass: 'overlay', z: 1, sampling: 'bilinear', visible: false }, this.navAt));
-        }
-        const s = o.navSize;
-        this.place('nav', Math.min(680 - (HudNav.NW * (1 + s)) / 2, this.navAt.x + o.navX), this.navAt.y + o.navY, s);
-        if (key === this.navKey) return;
-        HudNav.drawNav(this.canvas, m, { palette: o.navColor });
-        this.cr.pixels(this.refs.nav, null, Buffer.from(this.canvas.d.buffer, this.canvas.d.byteOffset, this.canvas.d.length));
-        if (!this.navKey) this.cr.set(this.refs.nav, { visible: true });
-        this.navKey = key;
-    }
+    drop() { if (this.cr && this.refs.gauge) this.cr.drop(this.refs.gauge); this.refs = {}; this.sent = {}; this.style = ''; this.f = null; }
 }
-module.exports = { PanelScene, HudScene, HUD_WIN, HUD_BMW, row };
+module.exports = { PanelScene, HudGauge, row, flat };

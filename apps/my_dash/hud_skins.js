@@ -2,7 +2,7 @@
 /**
  * As nove skins do HUD, cada uma um shader próprio (GLSL ES 1.00) com as mesmas entradas, para servir no painel e no HUD.
  *   faixa (form 'band'): um só desenho a toda a largura.  mostradores (form 'dial'): dois, velocidade e potência.
- * Entradas: u_v = início, fim, ponteiro, regeneração; u_w = abertura 0..1, potência, impulso (-1: nenhum), elétrico;
+ * Entradas: u_sh = passagem (1 a piscar aceso, -1 apagado), ponto de passagem, pico; u_v = início, fim, ponteiro, regeneração; u_w = abertura 0..1, potência, impulso (-1: nenhum), elétrico;
  *   u_k = zero elétrico, zona vermelha (> 1: sem), escala, fase; u_c0..2 cores; u_time do relógio do motor gráfico.
  */
 const HEAD = `precision highp float;
@@ -15,17 +15,19 @@ uniform vec3 u_c0;
 uniform vec3 u_c1;
 uniform vec3 u_c2;
 uniform float u_al;
+uniform vec4 u_sh;
 uniform float u_time;
 const vec3 REGEN = vec3(0.35, 0.88, 0.49);
 const vec3 RED = vec3(0.92, 0.22, 0.25);
 const vec3 OFF = vec3(0.34, 0.45, 0.52);
 float bell(float x, float w) { x /= w; return exp(-x * x); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float lit(float k) { return step(u_v.x, k) * step(k, u_v.y) * step(0.004, u_v.y - u_v.x); }
+float lit(float k) { float n = step(u_v.x, k) * step(k, u_v.y) * step(0.004, u_v.y - u_v.x); return u_sh.x > 0.5 ? step(0.0, k) * step(k, 1.0) : u_sh.x < -0.5 ? 0.0 : n; }
 float along(float k) { return clamp((k - u_v.x) / max(0.001, u_v.y - u_v.x), 0.0, 1.0); }
 vec3 warm(float q) { vec3 c = q < 0.55 ? mix(u_c0, u_c1, q / 0.55) : mix(u_c1, u_c2, (q - 0.55) / 0.45); return mix(c, REGEN, u_v.w); }
 float redAt(float k) { return (1.0 - u_w.w) * step(u_k.y, k); }
-vec3 tone(float k) { return mix(mix(OFF, RED, redAt(k)), warm(along(k)), lit(k)); }
+const vec3 YEL = vec3(1.0, 0.74, 0.10);
+vec3 tone(float k) { float past = (1.0 - u_w.w) * step(u_sh.y, k); vec3 on = mix(warm(along(k)), mix(YEL, RED, redAt(k)), past * (1.0 - u_v.w)); return mix(mix(mix(OFF, YEL * 0.6, past), RED, redAt(k)), u_sh.x > 0.5 ? RED : on, lit(k)); }
 float pulse(float k) { return u_w.z < 0.0 ? 0.0 : bell(k - u_w.z, 0.06); }
 float ends(float k) { return smoothstep(0.0, 0.03, k) * (1.0 - smoothstep(0.97, 1.0, k)); }
 float line(float d, float w) { return 1.0 - smoothstep(w, w + 1.3, abs(d)); }
@@ -38,8 +40,8 @@ float R() { return u_size.x * 0.47; }
 float K(vec2 p) { float t = atan(p.x, -p.y) / 4.712389 + 0.5; return t; }
 vec2 dir(float k) { float t = (k - 0.5) * 4.712389; return vec2(sin(t), -cos(t)); }
 `;
-const band = (body) => HEAD + 'void main() {\n    float k = v_uv.x, y = (v_uv.y - 0.5) * u_size.y / u_k.z, px = u_size.x / u_k.z, t = u_time, ph = u_time * 0.8 + u_k.w;\n    float fade = ends(k) * smoothstep(0.0, 0.10, v_uv.y) * (1.0 - smoothstep(0.90, 1.0, v_uv.y));\n' + body + '}\n';
-const dial = (body) => HEAD + DIAL + 'void main() {\n    vec2 p = P(); float d = length(p), rr = R(), r = d / rr, k = K(p), t = u_time, ph = u_time * 0.8 + u_k.w;\n    float on = step(0.0, k) * step(k, 1.0);\n' + body + '}\n';
+const band = (body) => HEAD + 'void main() {\n    float k = v_uv.x, y = (v_uv.y - 0.5) * u_size.y / u_k.z, px = u_size.x / u_k.z, t = u_time, ph = u_time * 0.8 + u_k.w;\n    float fade = ends(k) * smoothstep(0.0, 0.10, v_uv.y) * (1.0 - smoothstep(0.90, 1.0, v_uv.y));\n' + body + '    float pk = line((k - u_sh.z) * px, 0.7) * step(abs(y), 15.0) * step(0.02, u_sh.z); gl_FragColor = mix(gl_FragColor, vec4(1.0, 1.0, 1.0, 0.85 * u_al), pk);\n}\n';
+const dial = (body) => HEAD + DIAL + 'void main() {\n    vec2 p = P(); float d = length(p), rr = R(), r = d / rr, k = K(p), t = u_time, ph = u_time * 0.8 + u_k.w;\n    float on = step(0.0, k) * step(k, 1.0);\n' + body + '    float pk = line((k - u_sh.z) * 4.712 * d, 0.7) * step(0.66, r) * step(r, 0.98) * on * step(0.02, u_sh.z); gl_FragColor = mix(gl_FragColor, vec4(1.0, 1.0, 1.0, 0.85 * u_al), pk);\n}\n';
 
 const SKINS = {
     led: { name: 'LED', form: 'band', fs: band(`
@@ -91,7 +93,7 @@ const SKINS = {
     float moons = (1.0 - smoothstep(2.6, 3.8, db)) + (1.0 - smoothstep(1.8, 3.0, dc)) * 0.7;
     float red = redAt(kk) * on * line(d - rr * 0.95, 1.6);
     vec3 c = mix(mix(OFF, RED, red), warm(max(along(kk), 0.3)), clamp(l + halo + moons, 0.0, 1.0));
-    put(mix(c, vec3(1.0), clamp(bead + 0.4 * moons, 0.0, 1.0)), max(max(bead, halo), r1 + r2 + r3 + arc + tail + moons * 0.9 + red * 0.7) * u_w.x);
+    put(mix(c, vec3(1.0), clamp(bead + 0.4 * moons, 0.0, 1.0)), max(max(bead, halo), r1 + r2 + r3 + arc + tail + moons * 0.9 + red * 0.7) * u_w.x * (1.0 - smoothstep(0.98, 1.055, r)));
 `) },
     arco: { name: 'Arco', form: 'dial', fs: dial(`
     float l = lit(k), e = abs(d - rr * 0.80) - rr * 0.10, in_ = (1.0 - smoothstep(-0.7, 0.7, e)) * on, x = (d - rr * 0.80) / (rr * 0.10), b = 0.55 + 0.45 * cos((x + 0.3) * 1.9);

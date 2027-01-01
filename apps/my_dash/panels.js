@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Os dez painéis: ecrã todo (1920 x 720), fundo preto, luz só onde há informação. Cada um tem a sua disposição.
+ * Os painéis: dez daqui e os treze de themes.js. Ecrã todo (1920 x 720), fundo preto, luz só onde há informação. Cada um tem a sua disposição.
  *   map: a janela do mapa [x, y, largura, altura]; fs: o desenho num só shader; text(v, t): o que se escreve (posições do painel).
  * As luzes de aviso da BMW ficam sempre por cima. A letra P/R/N/D é a da BMW: tapá-la faz o carro desenhar uma caixa preta com
  * ela a meio do painel, por isso fica uma janela em GEAR.
@@ -17,6 +17,9 @@ uniform vec4 u_c;
 uniform vec4 u_d;
 uniform vec4 u_map;
 uniform vec3 u_ac;
+uniform vec4 u_e;
+uniform vec4 u_x;
+uniform vec4 u_y;
 uniform float u_time;
 const float PI = 3.14159265;
 const vec3 RG = vec3(0.16, 0.92, 0.50);
@@ -28,34 +31,43 @@ float ln(float d, float w) { return 1.0 - smoothstep(w, w + 1.3, abs(d)); }
 float gl(float d, float w) { return exp(-max(d, 0.0) / w); }
 float level() { return mix(u_a.z, max(0.0, u_a.y), u_a.w); }
 float regen() { return max(0.0, -u_a.y) * u_a.w; }
-float hot(float k) { return (1.0 - u_a.w) * step(u_d.z, k); }
+float hot(float k) { return max(u_e.z, (1.0 - u_a.w) * step(u_d.z, k)); }
 // placa de vidro escuro: enchimento ténue, aresta iluminada em cima
 vec3 glass(vec3 c, float d, float y) { c = mix(c, vec3(0.017, 0.020, 0.026) + 0.018 * (1.0 - y), aa(d)); return c + vec3(0.62, 0.70, 0.80) * ln(d + 0.8, 0.3) * mix(0.34, 0.05, y); }
 // sem mapa: curvas de nível muito ténues
 vec3 still(vec3 c, vec2 p, float d) { vec2 q = p * 0.0065; float h = sin(q.x + sin(q.y * 1.3)) + sin(q.y * 1.7 - q.x * 0.6 + 1.0) + 0.5 * sin(q.x * 2.3 + q.y), f = abs(fract(h * 3.0) - 0.5); return c + u_ac * 0.13 * smoothstep(0.455, 0.49, f) * aa(d) * (1.0 - u_b.w); }
 // barra fina com ponta acesa
 vec3 bar(vec3 c, vec2 p, vec3 r, float v, vec3 col) { float k = (p.x - r.x) / r.z, y = abs(p.y - r.y), i = step(0.0, k) * step(k, 1.0); c = mix(c, vec3(0.085, 0.095, 0.11), i * aa(y - 2.5)); c = mix(c, mix(col * 0.55, col, k / max(v, 0.01)), i * step(k, v) * aa(y - 2.5)); return c + col * 0.55 * gl(length(vec2((k - v) * r.z, p.y - r.y)) - 2.0, 7.0) * step(0.01, v); }
-// medidor de força g
-vec3 gee(vec3 c, vec2 q, float R) { float d = length(q); c = mix(c, vec3(0.014, 0.017, 0.022), aa(d - R)); c += vec3(0.30, 0.34, 0.40) * (ln(d - R, 0.5) + 0.45 * ln(d - R * 0.5, 0.2) + 0.30 * (ln(q.x, 0.1) + ln(q.y, 0.1)) * aa(d - R));
-    vec2 g = clamp(vec2(u_c.x, -u_c.y), -1.0, 1.0) * R; float l = length(g), h = clamp(dot(q, g) / max(l * l, 1.0), 0.0, 1.0); c += u_ac * 0.6 * exp(-length(q - g * h) / 5.0) * h * step(d, R); float e = length(q - g); c = mix(c, vec3(1.0), aa(e - 6.0)); return c + u_ac * 0.7 * gl(e - 6.0, 9.0); }
+/*GEE*/
+// o arranque deste painel (boots.js), e a saída: brilho, e a faixa de baixo da BMW livre se pedida
+vec3 boot(vec3 c, vec2 p) { float b = u_e.y; if (b >= 1.0) return c; float e = smoothstep(0.0, 0.76, b); /*BOOT*/ }
+vec4 last(vec2 p, vec3 c, float a) { c = boot(c, p); return vec4(max(c, 0.0) * u_b.z, a * (1.0 - u_e.x * step(648.0, p.y))); }
 void done(vec2 p, vec3 c, float soft, float rad) {
     c += (hash(floor(p)) - 0.5) / 190.0;
     float m = u_b.w * (1.0 - smoothstep(-soft - 0.75, 0.75, box(p, u_map, rad))), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
-    gl_FragColor = vec4(max(c, 0.0) * u_b.z, 1.0 - max(m, g));
+    gl_FragColor = last(p, c, 1.0 - max(m, g));
 }
 void main() {
     vec2 p = v_uv * vec2(1920.0, 720.0);
     float lv = level(), rg = regen();
     vec3 c = vec3(0.006, 0.007, 0.010), W = vec3(0.90, 0.94, 1.0);
 `;
-const fs = (body) => HEAD + body + '}\n';
+// medidor de força g: a bola, o rasto (u_g) e o máximo de cada lado (u_gm: direita, esquerda, acelerar, travar)
+const GEE = `uniform vec4 u_g[6];
+uniform vec4 u_gm;
+vec3 gee(vec3 c, vec2 q, float R) { float d = length(q); c = mix(c, vec3(0.014, 0.017, 0.022), aa(d - R)); c += vec3(0.30, 0.34, 0.40) * (ln(d - R, 0.5) + 0.45 * ln(d - R * 0.5, 0.2) + 0.30 * (ln(q.x, 0.1) + ln(q.y, 0.1)) * aa(d - R));
+    vec2 mx = clamp(vec2(q.x > 0.0 ? u_gm.x : u_gm.y, q.y < 0.0 ? u_gm.z : u_gm.w), 0.02, 1.0) * R; float el = length(q / mx); c += u_ac * 0.55 * (1.0 - smoothstep(0.0, 2.2 / min(mx.x, mx.y), abs(el - 1.0))) * step(d, R);
+    for (int i = 0; i < 6; i++) { float f = 1.0 - float(i) / 6.0; c += u_ac * 0.42 * f * f * (exp(-length(q - clamp(u_g[i].xy, -1.0, 1.0) * vec2(R, -R)) / 5.0) + 0.85 * exp(-length(q - clamp(u_g[i].zw, -1.0, 1.0) * vec2(R, -R)) / 5.0)) * step(d, R); }
+    vec2 g = clamp(vec2(u_c.x, -u_c.y), -1.0, 1.0) * R; float e = length(q - g); c = mix(c, vec3(1.0), aa(e - 6.0)); return c + u_ac * 0.7 * gl(e - 6.0, 9.0); }
+`;
+const fs = (body) => (body.indexOf('gee(') >= 0 ? HEAD.replace('/*GEE*/', () => GEE) : HEAD) + body + '}\n';
 const pad2 = (n) => (n < 10 ? '0' : '') + n;
 const MODE = { ev: 'ELECTRIC', hy: 'HYBRID', sp: 'SPORT', bc: 'BATTERY CONTROL' };
 const L = [96, 590, 500, 120], C = [600, 590, 730, 120], R = [1424, 590, 420, 120];
 
 const PANELS = {
     /* 1. Um só instrumento ao centro, em relevo; mapa à esquerda, força g à direita. */
-    apex: { name: 'Apex', font: 'apex', map: [150, 200, 470, 360], hud: 'arco', sign: [1240, 214],
+    apex: { g: true, name: 'Apex', font: 'apex', map: [150, 200, 470, 360], hud: 'arco', sign: [1240, 214],
         fs: fs(`
     vec2 o = vec2(960.0, 400.0), q = p - o; float d = length(q), f = atan(q.x, -q.y) / 4.7124 + 0.5, R = 232.0, on = step(0.0, f) * step(f, 1.0);
     c += u_ac * 0.075 * exp(-d / 330.0) + u_ac * 0.05 * exp(-abs(p.y - 400.0) / 40.0) * exp(-max(0.0, d - R) / 420.0);
@@ -93,7 +105,7 @@ const PANELS = {
     }
     c = mix(c, vec3(0.006, 0.007, 0.010), 0.0);
     c += (hash(floor(p)) - 0.5) / 190.0; float m = u_b.w * md * (1.0 - smoothstep(-90.0, 0.0, box(p, u_map, 60.0))), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
-    gl_FragColor = vec4(max(c, 0.0) * u_b.z, 1.0 - max(m, g));`),
+    gl_FragColor = last(p, c, 1.0 - max(m, g));`),
         text(v, t) {
             t.put('num', [150, 145, 480, 480], [0, 40, 80, 120, 160, 200, 240].map((n) => { const a = (n / 240 - 0.5) * 4.5; return t.dim(t.c('N', n, 390 + Math.sin(a) * 186, 385 - Math.cos(a) * 186 + 9)); }));
             t.scale(1530, 385, 186, 4.5);
@@ -233,11 +245,15 @@ const PANELS = {
     float n = 35.0, j = floor(f * n + 0.5); c = mix(c, mix(W * 0.5, RED, hot(j / n + 0.001)), ln((f - j / n) * 0.95 * d, 0.3) * step(d, R - 12.0) * step(R - 20.0 - 6.0 * step(mod(j, 5.0), 0.5), d) * step(-0.002, f) * step(f, 1.002));
     c = bar(c, p, vec3(1500.0, 330.0, 240.0), u_b.x, u_ac); c = bar(c, p, vec3(1500.0, 450.0, 240.0), u_b.y, W * 0.8);
     c += (hash(floor(p)) - 0.5) / 190.0; float m = u_b.w * smoothstep(300.0, 640.0, p.x) * smoothstep(1620.0, 1330.0, p.x) * smoothstep(60.0, 150.0, p.y) * (1.0 - shade), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
-    gl_FragColor = vec4(max(c, 0.0) * u_b.z, 1.0 - max(m, g));`),
+    gl_FragColor = last(p, c, 1.0 - max(m, g));`),
         text(v, t) {
             t.put('vel', [120, 190, 440, 270], [t.l(v.mode, 150, 222, 0, 1), t.v('B', v.speed, 138, 366), t.l('km/h', 152, 406), t.l(v.status, 152, 446)]);
             t.put('b', [1490, 250, 260, 70], [t.l('BATERIA', 1500, 304), t.r('S', v.soc, 1740, 308)]); t.put('f', [1490, 370, 260, 70], [t.l('COMBUSTÍVEL', 1500, 424), t.r('S', v.fuel, 1740, 428)]);
             t.info('esq', L, [['AUTONOMIA', v.range, 1, 150], ['ELÉTRICA', v.erange, 1, 310]]); t.put('val', [860, 612, 220, 96], [t.c('S', v.value, 960, 664), t.l(v.valueName, 960, 694, 0.5)]); t.info('pd', R, [['EXTERIOR', v.temp, 0, 1450], ['ÓLEO', v.oil, 0, 1590], ['HORAS', v.clock, 0, 1690]]);
         } },
 };
-module.exports = { PANELS, NAMES: Object.keys(PANELS), GEAR, MODE, pad2 };
+// os remakes do Cluster Themes, e o arranque de cada um
+Object.assign(PANELS, require('./themes')(fs, { L, C, R }));
+const { BOOT } = require('./boots');
+Object.keys(PANELS).forEach((k) => { PANELS[k].fs = PANELS[k].fs.replace('/*BOOT*/', () => BOOT[k]); });
+module.exports = { PANELS, NAMES: Object.keys(PANELS).filter((k) => !PANELS[k].hidden), BOOT, GEAR, MODE, pad2 };

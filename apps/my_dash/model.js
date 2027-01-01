@@ -58,7 +58,8 @@ class Model {
         this.modeWas = null; this.motion = 1;
     }
     set(o) { Object.keys(o).forEach((k) => { if (o[k] !== undefined) this.in[k] = o[k]; }); }
-    restart() { this.boot = 0; }
+    /** O arranque do painel; now: já completo (em andamento, ou arranques desligados). */
+    restart(now) { this.boot = now ? 9 : 0; }
     engine() { return isNum(this.in.rpm) && this.in.rpm > ENGINE_RPM; }
 
     step(dt) {
@@ -92,7 +93,7 @@ class Model {
         return {
             a, b, m, regen, electric: this.mix, power: on ? clamp(f, 0, 1) : Math.abs(p), phase: this.phase,
             width: ease(0, 1.1, this.boot), pulse: this.pulse < 0.95 ? this.pulse / 0.95 * 1.2 - 0.1 : -1,
-            show: ease(1.6, 2.6, this.boot), pal: this.pal,
+            show: ease(1.7, 2.6, this.boot), intro: clamp(this.boot / 3, 0, 1), pal: this.pal,
             speed: isNum(i.speed) ? Math.round(Math.max(0, i.speed)) : null,
             signed: p, mode: i.mode || 'hy', gLat: i.gLat || 0, gLong: i.gLong || 0, speedRaw: isNum(i.speed) ? Math.max(0, i.speed) : 0, rpm: this.r,
             status: on ? 'Motor a gasolina' : recup ? 'A recuperar' : i.ready && standing ? 'Pronto' : 'Elétrico',
