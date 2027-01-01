@@ -10,7 +10,7 @@ Painéis de ecrã inteiro e HUD para o iDrive 7 (MGU), pensados para o G31 530e.
 - Um painel e um HUD para cada modo: Electric, Hybrid, Sport e Battery Control.
 
 ## Arranque
-Cerca de oito segundos: faixas de cor, o símbolo da skin em grande, cortes para preto, moldura de linhas, símbolo a brilhar e os mostradores a abrir. A sequência é a mesma em todas; cores, direção, fundo e símbolo são de cada skin. Escolhe-se *Completo*, *Curto* ou *Só abertura*. Ao mudar de modo de condução só corre a abertura; com o carro a andar é interrompido.
+Cerca de oito segundos: faixas de cor, o símbolo da skin em grande, cortes para preto, moldura de linhas, símbolo a brilhar e os mostradores a abrir. A sequência é a mesma em todas; cores, direção, fundo e símbolo são de cada skin. Escolhe-se *Completo*, *Curto* ou *Só abertura*. Ao mudar de modo de condução só corre a abertura; com o carro a andar é interrompido. No M Sport e no M Road, a luz, as linhas e o brilho passam por azul-claro, azul-escuro e vermelho, e o mesmo varrimento corre sobre o painel ao mudar de modo com o carro parado.
 
 ## Híbrido
 Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a autonomia elétrica. Nos nossos onze painéis estão sempre visíveis; nos temas do BCS CLUSTER e do Cluster Themes escolhe-se bateria e autonomia, só uma delas ou nenhuma, e no HUD liga-se cada valor à parte. Um valor que o carro não diga não aparece. Nos esquemas normal, cápsula, digital e Arc do HUD, a nota da passagem tapa um ou ambos os valores por instantes.

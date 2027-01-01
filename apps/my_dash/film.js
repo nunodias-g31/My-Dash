@@ -48,6 +48,9 @@ const LOOK = {
     turbina: { a: [0.86, 0.94, 1.0], b: [0.22, 0.56, 0.86], c: [0.14, 0.90, 0.78], deep: [0.03, 0.12, 0.21], shape: [0.10, 0.22, 0.30], way: 'ring', ground: 'rays' },
     rota: { a: [0.96, 0.98, 1.0], b: [0.26, 0.55, 1.0], c: [0.20, 0.90, 0.56], deep: [0.02, 0.15, 0.24], shape: [0.06, 0.25, 0.32], way: 'back', ground: 'grid' },
 };
+/* M Sport e M Road: as três cores, sempre em luz que varre o ecrã inteiro ou nas linhas finas, nunca em riscas ao lado do símbolo */
+const TRI = `const vec3 SKY = vec3(0.24, 0.66, 0.96), BLU = vec3(0.06, 0.22, 0.78), ROT = vec3(0.95, 0.10, 0.16);
+`;
 const v3 = (a) => 'vec3(' + a.map((n) => n.toFixed(3)).join(', ') + ')';
 function film(id) {
     const o = LOOK[id], back = o.way === 'back' ? -1 : 1, lean = { slant: K, low: K, back: -K, chev: K, dart: K }[o.way] || 0, L = lean.toFixed(3);
@@ -56,7 +59,7 @@ varying vec2 v_uv;
 uniform float u_t;
 uniform float u_fade;
 uniform sampler2D u_tex;
-float sat(float v) { return clamp(v, 0.0, 1.0); }
+${o.plain ? TRI : ''}float sat(float v) { return clamp(v, 0.0, 1.0); }
 float aa(float d) { return sat(0.5 - d); }
 float on(float a, float b) { return smoothstep(a, b, u_t); }
 float band(float s, float a, float b) { return aa(max(a - s, s - b) * 0.92); }
@@ -88,6 +91,7 @@ void main() {
             float a = t - 4.18, b = exp(-abs(t - 4.52) * (t < 4.52 ? 30.0 : 13.0));
             c += ${o.plain ? 'vec3(0.62, 0.72, 0.86)' : '(i < -2.5 ? A : i < -1.5 ? B : C)'} * 1.05 * st * step(0.0, a) * exp(-pow((k + 3.0 - a * 11.0) * 1.3, 2.0));
             c = mix(c, mix(A, vec3(1.0), 0.6), m * b * step(4.35, t));
+            ${o.plain ? 'float lx = s - (t - 4.05) * 3400.0; c += step(4.0, t) * 0.85 * (SKY * exp(-pow(lx / 190.0, 2.0)) + BLU * 1.3 * exp(-pow((lx + 480.0) / 190.0, 2.0)) + ROT * exp(-pow((lx + 960.0) / 190.0, 2.0)));' : ''}
             float gx = 1010.0 + (t - 1.6) * 260.0; c += mix(A, vec3(1.0), 0.5) * band(s, gx, gx + 5.0) * on(1.55, 1.65) * (1.0 - on(1.85, 2.15));
         }
         if (t > 4.8) { float q = on(4.80, 5.45); c *= band(s, mix(-700.0, 430.0, q), mix(1040.0, 430.0, q)) + band(s, mix(1040.0, 1540.0, q), mix(2700.0, 1540.0, q)); }
@@ -95,13 +99,13 @@ void main() {
         if (t < 6.4) {
             float x0 = 1120.0 * on(5.80, 6.05), x1 = 1120.0 * on(5.50, 5.82), x2 = 1120.0 * (1.0 - on(5.92, 6.12));
             float l = max(aa(max(abs(p.y - 250.0) - 0.8, max(x0 - p.x, p.x - x1))), max(aa(max(abs(p.x - 1120.0) - 0.8, max(250.0 - p.y, p.y - mix(250.0, 380.0, on(5.80, 5.92))))), aa(max(abs(p.y - 380.0) - 0.8, max(x2 - p.x, p.x - 1120.0)))) * step(5.80, t));
-            c += mix(A, vec3(1.0), 0.4) * 0.9 * l * (1.0 - on(6.10, 6.38));
+            c += ${o.plain ? '(p.x > 1118.0 ? vec3(0.16, 0.40, 1.0) : p.y < 300.0 ? SKY : vec3(1.0, 0.16, 0.20)) * 1.15' : 'mix(A, vec3(1.0), 0.4)'} * 0.9 * l * (1.0 - on(6.10, 6.38));
         }
         if (t > 5.95 && abs(p.x - 960.0) < 460.0 && abs(p.y - 315.0) < 270.0) {
             vec2 e = (p - vec2(935.0, 250.0)) / 130.0;
             float k = (e.x + ${L} * (e.y - 1.0)) / 0.3485, sd = mark(e) * 130.0, i = floor(k), f = fract(k);
             float r = length((p - vec2(975.0, 315.0)) / vec2(300.0, 215.0)), glow = sat(1.0 - r); glow *= glow * (3.0 - 2.0 * glow);
-            c += (B * 0.62 + ${v3(o.deep)} * 0.6) * glow * on(6.10, 6.30) * (1.0 - 0.60 * exp(-pow((t - 6.42) * 11.0, 2.0))) * (1.0 - on(6.95, 7.40));
+            c += ${o.plain ? 'mix(BLU * 0.85, ROT * 0.62, on(6.45, 7.0))' : '(B * 0.62 + ' + v3(o.deep) + ' * 0.6)'} * glow * on(6.10, 6.30) * (1.0 - 0.60 * exp(-pow((t - 6.42) * 11.0, 2.0))) * (1.0 - on(6.95, 7.40));
             float near = abs(fract(k + 0.5) - 0.5) * 45.3 * 0.92, hair = aa(near - 0.7) * step(-3.3, k) * step(k, -0.7) * smoothstep(-1.4, -0.4, e.y) * smoothstep(1.9, 0.9, e.y);
             c = max(c, mix(A, vec3(1.0), 0.3) * 0.8 * hair * on(5.95, 6.12) * (1.0 - on(6.55, 6.95)));
             if (k > -3.0 && k < 0.0) {
@@ -118,4 +122,14 @@ void main() {
 }
 `;
 }
-module.exports = { END, LOOK, WAY, GROUND, film, marks: Marks };
+/* a mudar de modo com o carro parado: três feixes, nas mesmas cores e com a mesma forma, passam por cima do painel que se abre. u_e.y: 0..1 */
+const sweep = (id) => `precision highp float;
+varying vec2 v_uv;
+uniform vec4 u_e;
+${TRI}void main() {
+    vec2 p = v_uv * vec2(1920.0, 720.0); float s = ${WAY[LOOK[id].way]}, x = s + 300.0 - 4300.0 * u_e.y * u_e.y * (3.0 - 2.0 * u_e.y), a = exp(-pow(x / 170.0, 2.0)), b = exp(-pow((x + 480.0) / 170.0, 2.0)), c = exp(-pow((x + 960.0) / 170.0, 2.0)), k = min(1.0, a + b + c);
+    float w = clamp(0.5 - length(max(vec2(max(1334.0 - p.x, p.x - 1410.0), 648.0 - p.y), 0.0)) + 1.0, 0.0, 1.0);
+    gl_FragColor = vec4((SKY * a + BLU * b + ROT * c) / max(k, 0.001), k * 0.80 * (1.0 - w) * step(p.y, 638.0) * step(u_e.y, 0.999));
+}
+`;
+module.exports = { sweep, END, LOOK, WAY, GROUND, film, marks: Marks };

@@ -95,12 +95,12 @@ function engine(ctx) {
     function layer(k, fs_) { const v = new Layers(cr, 'panel'); v.effect(k, { x: 0, y: 0, w: 1920, h: 720 }, 95, fs_, false, 'overlay'); return v; }
     function play(id, full) {
         lift(); const boot = LIST[id] ? LIST[id].boot : null;
-        if (!full && !boot) return;
+        if (!full && !boot && !(Film.LOOK[id] && Film.LOOK[id].plain)) return;
         veil = { id, film: null, open: null, t: 0, b: 0, boot, wait: 0, full };
         if (full) { const v = veil.film = layer('f', Film.film(id)), a = cr.asset({ target: 'panel', format: 'r8', w: Film.marks.W, h: Film.marks.H, sampling: 'bilinear' }); v.mark = a; cr.pixels(a, null, Film.marks.pixels(id)); cr.bind(v.refs.f, 'u_tex', a); v.u('f', 'u_t', [0]); v.u('f', 'u_fade', [1]); } else curtain_();
         roll();
     }
-    function curtain_() { const v = veil.open = layer('v', curtain(veil.boot)); v.u('v', 'u_b', [0, 0, 1, 0]); v.u('v', 'u_e', [0, 0, 0, 0]); v.u('v', 'u_ac', model.pal ? model.pal.accent : [1, 1, 1]); }
+    function curtain_() { const v = veil.open = layer('v', veil.boot ? curtain(veil.boot) : Film.sweep(veil.id)); v.u('v', 'u_b', [0, 0, 1, 0]); v.u('v', 'u_e', [0, 0, 0, 0]); v.u('v', 'u_ac', model.pal ? model.pal.accent : [1, 1, 1]); }
     function unfilm() { if (veil && veil.film) { const v = veil.film; veil.film = null; v.drop(); cr.drop(v.mark); } }
     function lift() { if (veil) { clearInterval(veil.timer); unfilm(); if (veil.open) veil.open.drop(); veil = null; } }
     /* true: o filme ainda tapa o painel */
