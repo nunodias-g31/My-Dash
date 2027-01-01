@@ -54,7 +54,7 @@ try { ClusterRender = require('./cluster_render_client').ClusterRender; } catch 
 // the tach image (400x130); where it sits at 100 % is the scene's (SCENE below)
 const IW = 400, IH = 130;
 // frames a second: setting "hudFps" (10 / 20 / 30); the layer is made for the most, the timer paces it
-const FPS_MAX = 30, FPS_DEFAULT = 20;
+const FPS_MAX = 60, FPS_DEFAULT = 30;
 const READOUT_MS = 250;          // the readouts row is refreshed at most this often
 const START_LOOK_MS = 30000;
 const ELEC_ON_MS = 3000, ELEC_OFF_MS = 2000;   // a hybrid's engine off this long: the electric setup; running this long: back     // after a head-unit start: how long the standing HUD app is looked for
@@ -962,7 +962,7 @@ function start(ctx, src) {
             navRefusedLogged = false;
             navCur = new Canvas(HudNav.NW, HudNav.NH); navPrev = new Canvas(HudNav.NW, HudNav.NH); navFirst = true; navLast = '';
         }
-        const o = optsNow(), no = { palette: o.style === 'vfd' ? 'vfd' : o.palette };
+        const o = optsNow(), no = { palette: o.palette };
         const key = m ? HudNav.navKey(m, no) : HudTyres.widgetKey(tv.ty, tv.w, no.palette);
         if (!navFirst && key === navLast) return;
         navLast = key;
@@ -1221,7 +1221,7 @@ function start(ctx, src) {
         const sp = src.shiftPoint(d.oil, d.gear), redline = src.redline();
         // the lights count into the shift and flash for it, early by the reaction time; 5 Hz flash
         const was = cueState.on, lead = leadMs();
-        const show = smooth(d.rpm, now, Math.min(redline - 50, src.maxRpm()));
+        const show = glide(smooth(d.rpm, now, Math.min(redline - 50, src.maxRpm())), now);
         const cue = shiftCue(cueState, d.rpm, now, sp.rpm, redline, lead, d.gear, show, o.rev);
         // the reaction time is learned only from flashes the driver could see: lights on, HUD shown (not from the
         // plain rev bar's flash at the redline: it has no lead)
@@ -1297,7 +1297,14 @@ function start(ctx, src) {
         const est = clamp(Math.round(rpm + sm.rate * (now - sm.t) / 1000), 0, Math.max(rpm, max || 9000));
         return sm.rate > 0 ? Math.max(rpm, Math.min(est, max || 9000)) : est;
     }
-    const fps = () => { const v = num('hudFps', FPS_DEFAULT); return v >= 30 ? 30 : v >= 20 ? 20 : 10; };
+    /* Fluidez (hudGlide): o desenhado aproxima-se do valor em vez de saltar para ele: 'direct' sem espera, 'normal' 35 ms, 'soft' 90 ms. Os alertas e as luzes usam sempre o valor do carro. */
+    const gl = { v: null, t: 0 };
+    function glide(rpm, now) {
+        const ms = { direct: 0, normal: 35, soft: 90 }[settings.get('hudGlide')], dt = now - gl.t; gl.t = now;
+        if (!isNum(rpm) || !ms || gl.v === null || dt > 300 || dt < 0) { gl.v = isNum(rpm) ? rpm : null; return rpm; }
+        gl.v += (rpm - gl.v) * (1 - Math.exp(-dt / ms)); if (Math.abs(rpm - gl.v) < 4) gl.v = rpm; return Math.round(gl.v);
+    }
+    const fps = () => { const v = num('hudFps', FPS_DEFAULT); return v >= 60 ? 60 : v >= 45 ? 45 : v >= 30 ? 30 : v >= 20 ? 20 : 10; };
 
     /** The last upshift's grade while it shows: { verdict, age, burst } (src.chip(): { verdict, at }). */
     // where the grade shows, first that has one: knock (it can save the engine), the shift grade, the launch time

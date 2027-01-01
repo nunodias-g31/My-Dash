@@ -3,14 +3,16 @@ As definições do HUD são as do Redline (os mesmos nomes, lidos por hud.js), e
 import json, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 RL = json.load(open(os.path.join(D, '..', 'redline', 'app.json'), encoding='utf8')); RS = {s['key']: s for s in RL['settings']}
-PN = [('apex', 'Apex'), ('gt', 'GT'), ('telemetria', 'Telemetria'), ('pista', 'Pista'), ('carbono', 'Carbono'), ('hibrido', 'Híbrido'), ('stealth', 'Stealth'), ('blade', 'Blade'), ('turbina', 'Turbina'), ('rota', 'Rota'),
-      ('gt3', 'GT3'), ('motor', 'Motorsport'), ('moldura', 'Moldura'), ('vector', 'Vector'), ('sport', 'Sport'), ('minimal', 'Minimal'), ('track', 'Track'), ('drag', 'Drag'), ('rally', 'Rally'), ('digital', 'Digital'), ('cruise', 'Cruise'), ('dyno', 'Dyno'), ('ribbon', 'Ribbon')]
+PN = [('b_msport', 'M Sport'), ('b_mroad', 'M Road'), ('b_id7', 'ID7 M'), ('b_neon', 'Neon Coast'), ('b_pocket', 'Pocket Racer'), ('costa', 'Costa Sul'), ('c_gt3', 'GT3'), ('c_m', 'M'), ('c_mview', 'M view'), ('c_vector', 'Vector'),
+      ('c_sport', 'Sport'), ('c_minimal', 'Minimal'), ('c_track', 'Track'), ('c_drag', 'Drag'), ('c_rally', 'Rally'), ('c_retro', 'Retro 80s'), ('c_cruise', 'Cruise'), ('c_dyno', 'Dyno'), ('c_ribbon', 'Ribbon')]
 HD = [('led', 'LED'), ('laminas', 'Lâminas'), ('barra', 'Barra'), ('escala', 'Escala'), ('linha', 'Linha'), ('ponteiro', 'Ponteiro'), ('orbita', 'Órbita'), ('arco', 'Arco'), ('turbina', 'Turbina'),
-      ('standard', 'Redline: normal'), ('minimal', 'Redline: só luzes'), ('wings', 'Redline: asas'), ('digital', 'Redline: digital'), ('vfd', 'Redline: VFD'), ('vector', 'Redline: contornos'), ('pill', 'Redline: cápsula')]
-MODES = [('Ev', 'Electric', 'stealth'), ('Hy', 'Hybrid', 'hibrido'), ('Sp', 'Sport', 'apex'), ('Bc', 'Battery Control', 'rota')]
+      ('standard', 'Redline: normal'), ('minimal', 'Redline: só luzes'), ('wings', 'Redline: asas'), ('digital', 'Redline: digital'), ('vfd', 'Redline: VFD'), ('vector', 'Redline: contornos'), ('arc', 'Redline: Arc'), ('ramp', 'Redline: Ramp'), ('dial', 'Redline: Dial'), ('pill', 'Redline: cápsula')]
+MODES = [('Ev', 'Electric', 'b_mroad'), ('Hy', 'Hybrid', 'b_id7'), ('Sp', 'Sport', 'b_msport'), ('Bc', 'Battery Control', 'c_cruise')]
 COL = [('auto', 'Conforme o modo'), ('azul', 'Azul'), ('agua', 'Verde-água'), ('laranja', 'Laranja'), ('branco', 'Branco'), ('ambar', 'Âmbar'), ('vermelho', 'Vermelho'), ('violeta', 'Violeta')]
 SL = [('auto', 'O do painel'), ('range', 'Autonomia'), ('erange', 'Autonomia elétrica'), ('soc', 'Bateria'), ('fuel', 'Combustível'), ('temp', 'Temperatura exterior'), ('clock', 'Horas'), ('oil', 'Óleo'), ('coolant', 'Água'), ('gearbox', 'Óleo da caixa'), ('intake', 'Ar de admissão'), ('boost', 'Turbo'),
       ('torque', 'Binário'), ('power', 'Potência'), ('rpm', 'Rotações'), ('g', 'Força g'), ('gbest', 'Força g máxima'), ('avg', 'Velocidade média'), ('peak', 'Pico do turbo'), ('point', 'Ponto de passagem'), ('last', 'Última passagem'), ('best', 'Melhor 0-100'), ('fl', 'Pneu frente esq.'), ('fr', 'Pneu frente dir.'), ('rl', 'Pneu trás esq.'), ('rr', 'Pneu trás dir.')]
+HC = [('auto', 'A do esquema'), ('branco', 'Branco'), ('creme', 'Creme'), ('gelo', 'Gelo'), ('cinza', 'Cinzento'), ('azul', 'Azul'), ('ciano', 'Ciano'), ('turquesa', 'Turquesa'), ('verde', 'Verde'), ('lima', 'Lima'), ('amarelo', 'Amarelo'), ('ambar', 'Âmbar'), ('laranja', 'Laranja'), ('vermelho', 'Vermelho'), ('rosa', 'Rosa'), ('violeta', 'Violeta')]
+TP = [('nav', 'Mapa'), ('media', 'Música'), ('g', 'Força G'), ('trip', 'Viagem'), ('power', 'Potência'), ('temps', 'Temperaturas'), ('tyres', 'Pneus'), ('empty', 'Vazio')]
 S = []; GROUP = None; WHEN = None
 def add(k, l, t, d, **x):
     s = dict(key=k, label=l, type=t, default=d); s.update(x)
@@ -62,6 +64,13 @@ choice('motion', 'Movimento', 'normal', [('calm', 'Calmo'), ('normal', 'Normal')
 flag('keepStrip', 'Deixar livre a faixa de baixo da BMW', False)
 flag('assist', 'Abrir janelas dos assistentes da BMW', False)
 flag('calib', 'Grelha de calibração', False)
+GROUP = 'Painel: temas M, Neon e Pocket'
+num('tTop', 'Velocidade máxima na escala', 260, [260, 300, 330], 'km/h')
+choice('tSky', 'Neon Coast: céu', 'auto', [('auto', 'Do dia à noite'), ('sunset', 'Pôr do sol'), ('night', 'Noite')])
+flag('tMotion', 'Cenário em movimento', True)
+choice('tPage', 'Página', 'nav', TP, hidden=True)
+for k, l in TP: flag('tp_' + k, 'Página ' + l, True, hidden=True)
+add('ccSteps', 'ccSteps', 'object', {}, hidden=True)
 GROUP = 'Painel: valores'
 for i in range(1, 9): choice('slot%d' % i, 'Valor %d' % i, 'auto', SL, hidden=True)
 flag('intakeOn', 'Ler o ar de admissão (pergunta ao motor)', False)
@@ -93,6 +102,9 @@ GROUP, WHEN = 'HUD: direções', H
 rl('hudNav', 'Direções', {'route': 'Durante toda a rota', 'near': 'Só perto da manobra', 'off': 'Desligadas'}); rl('hudNavSize', 'Tamanho', default=110); rl('hudNavX', 'Na horizontal'); rl('hudNavY', 'Na vertical')
 rl('hudWithMap', 'Com o mapa do Cluster functions no HUD', {'redline': 'Fica o nosso HUD', 'route': 'Mapa durante uma rota', 'map': 'Fica sempre o mapa'})
 GROUP = 'HUD: aspeto'
+for k, l in [('hcText', 'Números'), ('hcBar', 'Rotações'), ('hcMid', 'Aviso de passagem'), ('hcRed', 'Zona vermelha'), ('hcLine', 'Escala'), ('hcArrow', 'Setas de redução'), ('hcPeak', 'Pico'), ('hcCold', 'Frio')]: choice(k, l, 'auto', HC, hidden=True)
+choice('hudGlide', 'Fluidez', 'normal', [('direct', 'Imediata'), ('normal', 'Normal'), ('soft', 'Suave')])
+rl('hudGearFont', 'Letra da mudança', {'auto': 'A do esquema', 'ubuntu': 'Ubuntu', 'barlow': 'Barlow'})
 choice('hColor', 'Cor do mostrador', 'auto', COL)
 choice('hudPalette', 'Cor dos valores', 'colour', [('colour', 'Branco'), ('agua', 'Verde-água'), ('amber', 'Âmbar'), ('ice', 'Gelo')])
 num('hBright', 'Brilho', 100, [40, 50, 60, 70, 80, 90, 100], '%')
@@ -117,7 +129,7 @@ rl('hudTyreWidget', 'Desenho dos pneus', {'low': 'Se um estiver baixo', 'warm': 
 GROUP = 'HUD: posição'
 rl('hudSize', 'Tamanho'); rl('hudX', 'Na horizontal'); rl('hudY', 'Na vertical'); rl('hudRoApart', 'Valores em sítio próprio'); rl('hudRoSize', 'Valores: tamanho'); rl('hudRoX', 'Valores: na horizontal'); rl('hudRoY', 'Valores: na vertical'); flag('hudTest', 'Imagem de teste no HUD', False)
 GROUP = 'HUD: desempenho'
-rl('hudFps', 'Imagens por segundo'); rl('hudReadoutRate', 'Atualizar valores'); rl('hvPowerRate', 'Ler a potência da bateria'); rl('hudHandBack', 'Devolver o HUD ao Cluster functions ao desligar', default=False)
+num('hudFps', 'Imagens por segundo', 30, [10, 20, 30, 45, 60], 'fps'); rl('hudReadoutRate', 'Atualizar valores'); rl('hvPowerRate', 'Ler a potência da bateria'); rl('hudHandBack', 'Devolver o HUD ao Cluster functions ao desligar', default=False)
 
 GROUP, WHEN = 'Unidades', None
 rl('speedUnit', 'Velocidade', {'kmh': 'km/h', 'mph': 'mph'}); rl('hudTempUnit', 'Temperatura', {'c': '°C', 'f': '°F'}); rl('hudBoostUnit', 'Pressão no painel e turbo', {'bar': 'bar', 'psi': 'psi', 'kpa': 'kPa'}); rl('hudTyreUnit', 'Pneus no HUD', {'bar': 'bar', 'psi': 'psi', 'kpa': 'kPa'})
@@ -139,10 +151,15 @@ more(V + 'KombiIF', displayRangeElectricVehicle='rs', statusShowTimeDate='rs', s
 more(V + 'KombiInterface_2', newCCMessage='s', _optional='um aviso novo')
 more('de.bmw.dass.TrafficSignRecognition', presentClassLimitSpeed='rs', _broadcasts=['TrafficSignRecognition'], _optional='o limite de velocidade')
 more(V + 'hmi.hmimediastate.HmiMediaState', _instances='HMI_CID', playerMetadata='rs', trackProgress='rs', _optional='a música a tocar, no painel Vector')
-app = dict(id='my_dash', title='My Dash', description='23 painéis de ecrã inteiro com arranque próprio e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.4.0', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+# os do BCS CLUSTER e do Cluster Themes que faltavam
+BC = json.load(open(os.path.join(D, 'tools', 'bcs_signals.json'), encoding='utf8'))
+for i, f in BC.items():
+    was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
+    sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
+app = dict(id='my_dash', title='My Dash', description='19 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e um nosso) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
+           version='0.6.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_SETTINGS', 'Definições']])], settings=S)
-open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL), ensure_ascii=False) + ';\n')
+open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]
 json.dump(app, open(os.path.join(D, 'app.json'), 'w', encoding='utf8', newline='\n'), ensure_ascii=False, indent=2)
 print(len(S), 'definições;', 'do Redline sem par:', [k for k in RS if k not in keys])

@@ -50,6 +50,14 @@ const PALETTES = {
     ice: { low: '#8fcfff', mid: '#e6f4ff', high: '#ff3a3a', flash: '#ff3a3a', limit: '#ff3a3a', text: '#ffffff', cold: '#5aa8ff', warm: '#e6f4ff', hot: '#ff3a3a', arrow: '#8fcfff', peak: '#ffffff' },
 };
 const palette = (name) => PALETTES[name] || PALETTES.colour;
+/* As cores que cada parte pode ter, e a paleta feita com elas: um nome por combinação, para as imagens guardadas não se misturarem. */
+const COLOURS = { branco: '#ffffff', creme: '#f4f1e6', gelo: '#cfe8ff', cinza: '#9aa4b0', azul: '#3d8bff', ciano: '#22e0ff', turquesa: '#2fd2c0', verde: '#2fd27a', lima: '#b4f02e', amarelo: '#ffd21a', ambar: '#ffa000', laranja: '#ff7a1a', vermelho: '#ff2a2a', rosa: '#ff4fa0', violeta: '#a86bff' };
+function custom(base, own) {
+    const k = Object.keys(own); if (!k.length) return base;
+    const name = base + ':' + k.map((p) => p + own[p]).join('');
+    if (!PALETTES[name]) { Object.keys(PALETTES).filter((n) => n.indexOf(':') > 0).slice(0, -8).forEach((n) => { delete PALETTES[n]; }); PALETTES[name] = Object.assign({}, palette(base), own, { own }); }
+    return name;
+}
 const VERDICT_TEXT = { 'SPOT ON': 'PERFEITA', EARLY: 'CEDO', LATE: 'TARDE', LIMITER: 'LIMITE', 'COLD REV': 'MOTOR FRIO', KNOCK: 'KNOCK' };
 
 /*
@@ -239,7 +247,7 @@ function drawGraph(cv, x, y, w, h, s, vfd) {
 const meterOf = (f) => (f.readouts || []).filter((it) => it.bar)[0] || null;
 const meterRange = (bar) => { const lo = isNum(bar.lo) && bar.lo < 0 ? bar.lo : -1; return [lo, isNum(bar.hi) && bar.hi > 0 ? bar.hi : 1]; };
 // recovery green (the VFD's blue: its green is its text colour, so recovery and power would look the same)
-const meterCol = (v, hi, P) => (v < 0 ? (P === PALETTES.vfd ? P.cold : P.low) : v >= 0.85 * hi ? P.warm : P.text);
+const meterCol = (v, hi, P) => (v < 0 ? (P.cold === PALETTES.vfd.cold ? P.cold : P.low) : v >= 0.85 * hi ? P.warm : P.text);
 /**
  * Under the slanted rev bar (x, w: drawBar's; barH: its segments' height, for its slant): a strip of the bar's
  * slanted segments, top at y, h tall, from the bar's bottom-left to its bottom-right end; 18 segments split at the
@@ -389,7 +397,7 @@ function drawOurs(cv, f, layer) {
 }
 function drawLayer(cv, f, layer) {
     if (OURS[f.opts.style]) { drawOurs(cv, f, layer); return; }
-    const o = f.opts, d = f.d, P = palette(o.style === 'vfd' ? 'vfd' : o.palette), cue = f.cue;
+    const o = f.opts, d = f.d, P = palette(o.palette), cue = f.cue;
     if (o.style === 'arc' || o.style === 'ramp' || o.style === 'dial' || o.style === 'pill') {
         M.drawM(cv, f, layer, { P: P, gearText: gearText, drawDown: drawDown, lightCol: lightCol, RACE_BLUE: RACE_BLUE, gearFont: gearFont, base: layer === 'fg' ? fgBase : null,
             drawLights: drawLights, seg7: seg7 });
@@ -481,7 +489,7 @@ function drawLayer(cv, f, layer) {
 /** The key of the static ('bg') layer: what it depends on. */
 function bgKey(f) {
     const o = f.opts, c = f.cue;
-    return [o.style, o.roApart ? 'ro' : '', o.style === 'vfd' ? 'vfd' : o.palette, o.gear, o.rpm, o.bar, o.lights, o.gt3, o.dim, o.lightStyle, o.clearLabels, f.redline, f.max, c.shift || c.limiter, c.limiter,
+    return [o.style, o.roApart ? 'ro' : '', o.palette, o.gear, o.rpm, o.bar, o.lights, o.gt3, o.dim, o.lightStyle, o.clearLabels, f.redline, f.max, c.shift || c.limiter, c.limiter,
         // the power meter's bar: its wideness and range (where the zero tick is) are static too
         f.chip ? 'chip' : (f.readouts || []).map((r) => r.label + (r.bar ? '~' + (r.wide ? 'w' : '') + r.bar.lo + '~' + r.bar.hi : '')).join(','),
         // the meter under the bar shows with a grade too
@@ -564,10 +572,10 @@ const RW = IW - TEMP_X, RH = 68;
 const RO_AT = { standard: [TEMP_X, 66], vector: [TEMP_X, 66], digital: [166, 62], vfd: [166, 62], ramp: [TEMP_X, 66] };
 Object.keys(OURS).forEach((k) => { RO_AT[k] = OURS[k] === 'dial' ? [0, 22] : [84, 62]; });
 function drawReadoutsBox(cv, f) {
-    const o = f.opts, P0 = palette(o.style === 'vfd' ? 'vfd' : o.palette);
+    const o = f.opts, P0 = palette(o.palette);
     // Ramp's readouts keep its cream text (its colours are the G80's, not a palette's)
-    const P = o.style === 'ramp' ? Object.assign({}, P0, { text: M.RAMP_TEXT }) : P0;
+    const P = o.style === 'ramp' ? Object.assign({}, P0, { text: (P0.own && P0.own.text) || M.RAMP_TEXT }) : P0;
     if (f.chip) drawChip(cv, 0, RW, 0, f.chip, P); else drawReadouts(cv, 0, RW, 0, f.readouts || [], P, null, o.clearLabels);
 }
 
-module.exports = { OURS, DIAL_C, RO_STYLES, RW, RH, RO_AT, drawReadoutsBox, scaled, lightCol, gearFont, drawHud, drawLayer, drawDown, gearText, PALETTES, IW, IH, TEMP_X };
+module.exports = { OURS, DIAL_C, RO_STYLES, RW, RH, RO_AT, drawReadoutsBox, scaled, lightCol, gearFont, COLOURS, custom, drawHud, drawLayer, drawDown, gearText, PALETTES, IW, IH, TEMP_X };

@@ -3,28 +3,18 @@
 const assert = require('assert'), path = require('path'), fs = require('fs');
 const APP = path.join(__dirname, '..', '..', 'apps', 'my_dash');
 const { SKINS, NAMES } = require(path.join(APP, 'hud_skins'));
-const { PANELS, NAMES: PN } = require(path.join(APP, 'panels'));
+const { PANELS, NAMES: PN, curtain } = require(path.join(APP, 'panels')); let LIST;
 const { Data } = require(path.join(APP, 'data'));
 const { Model, Needle, modeOf, ZERO } = require(path.join(APP, 'model'));
 const { Guard } = require(path.join(APP, 'guard'));
 const spec = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 const def = {}; spec.settings.forEach((s) => { def[s.key] = s.default; });
 
-// 23 painéis e nove skins de HUD nossas, e cada uma pode ser escolhida em cada modo, no painel e no HUD
-assert.strictEqual(PN.length, 23); assert.strictEqual(NAMES.length, 9);
-['Ev', 'Hy', 'Sp', 'Bc'].forEach((m) => ['panel', 'hud'].forEach((t) => {
-    const o = spec.settings.find((s) => s.key === t + m).options.map((x) => x[0]);
-    (t === 'panel' ? PN : NAMES).forEach((n) => assert.ok(o.indexOf(n) >= 0, t + m + ' ' + n));
-}));
 // começa desligada, e não pede nada da BCS
 assert.strictEqual(def.panelOn, false); assert.strictEqual(def.hudOn, false);
 assert.deepStrictEqual(Object.keys(spec.requires), ['cluster-render', 'idrive7-renderd']);
 // as entradas dos shaders cabem no que o HUD aguenta (20 vetores), sem ciclos nem texturas
 NAMES.forEach((n) => { const fs_ = SKINS[n].fs; assert.ok((fs_.match(/^uniform/gm) || []).length <= 20); assert.ok(!/texture2D|for \(/.test(fs_), n); });
-
-// cada painel tem o seu arranque, todos diferentes, e acaba sem custo
-const { BOOT } = require(path.join(APP, 'boots'));
-assert.strictEqual(new Set(PN.map((n) => BOOT[n])).size, 23); PN.forEach((n) => { assert.ok(PANELS[n].fs.indexOf(BOOT[n]) > 0 && /if \(b >= 1\.0\) return c;/.test(PANELS[n].fs), n); });
 
 // main.js sem o carro
 const Module = require('module'), real = Module._load;
@@ -34,7 +24,30 @@ Module._load = function (req) {
     if (/^\.\/kit\//.test(req)) return real.call(this, path.join(__dirname, '..', 'runtime', req.slice(6)), module, false);
     return real.apply(this, arguments);
 };
-const { chosen } = require(path.join(APP, 'main'));
+const { chosen, LAYOUTS } = require(path.join(APP, 'main'));
+const MO = require(path.join(APP, 'motores')); LIST = MO.LIST;
+// 19 painéis, e as nove skins de HUD nossas mais as dez do Redline, todas para escolher em cada modo
+const ALL = Object.keys(LIST).concat(PN), HUDS = NAMES.concat(LAYOUTS); assert.strictEqual(ALL.length, 19); assert.strictEqual(NAMES.length, 9); assert.strictEqual(LAYOUTS.length, 10);
+['Ev', 'Hy', 'Sp', 'Bc'].forEach((m) => ['panel', 'hud'].forEach((t) => {
+    const o = spec.settings.find((q) => q.key === t + m).options.map((x) => x[0]); (t === 'panel' ? ALL : HUDS).forEach((n) => assert.ok(o.indexOf(n) >= 0, t + m + ' ' + n));
+}));
+ALL.forEach((n) => assert.ok(HUDS.indexOf((LIST[n] || PANELS[n]).hud) >= 0, n + ': o HUD a condizer'));
+// cada painel tem o seu arranque, todos diferentes; Neon Coast e Pocket Racer trazem o deles
+const { BOOT } = require(path.join(APP, 'boots')), boots = ALL.map((n) => (LIST[n] ? LIST[n].boot : n)).filter(Boolean);
+assert.strictEqual(boots.length, 17); assert.strictEqual(new Set(boots.map((n) => BOOT[n])).size, 17); boots.forEach((n) => assert.ok(BOOT[n] && curtain(n).indexOf(BOOT[n]) > 0, n));
+// nada das marcas nem das licenças que ficaram de fora
+['mark_msport', 'mark_start', 'license', 'store_lock', 'bcs_lock', 'anya', 'black_unit_01'].forEach((n) => assert.ok(!fs.existsSync(path.join(APP, 'bcs_' + n + '.js')), n));
+// os sinais que os temas ouvem estão no manifesto
+{ const { CarData } = require(path.join(APP, 'bcs_data')), asked = [], h = {}; const c = new CarData({}); c.start({ signals: { watch: (i, n, f) => { Object.keys(f).forEach((k) => { asked.push([i, k]); h[k] = f[k]; }); return Promise.resolve({}); } } }, { info() {}, warn() {} });
+    asked.filter((q) => !/Lifecycle$/.test(q[0])).forEach((q) => assert.ok(spec.signals[q[0]] && spec.signals[q[0]][q[1]], q.join('.')));
+    h.statusCarSpeed2({ speedVehicleCentreOfGravity: 6400 }); h.statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 12000 }); h.statusGearboxDrive({ statusActualStageDrive: 'D', statusActualGearDrive: 'G4' }); h.statusRangeTankStatus({ fluidLevelFuelTank: 23, range: 412, mileageKilometre: 48210 });
+    const d = c.now({ speed: 'kmh', temp: 'c', clock: '24', power: 'ps', tank: 46, lhd: true }); assert.deepStrictEqual([d.rpm, d.gear, d.fuel, d.range, d.odo, d.fresh], [3000, 'D4', 0.5, 412, 48210, true]); assert.ok(Math.abs(d.speed - 100) <= 2); }
+// os temas do Cluster Themes existem todos, sem as riscas M, e os valores trocam-se
+{ const ld = (n) => { const Z = require(path.join(APP, '..', '..', 'kit', 'runtime', 'pack')).open(path.join(APP, 'ct_hud')); return Z.json('layouts/' + n + '.json'); };
+    Object.keys(LIST).filter((n) => n[0] === 'c').forEach((n) => { const L = ld(LIST[n].of); assert.ok(L && L.widgets.length > 3, n); assert.ok(!L.widgets.some((w) => w.type === 'stripe' || w.mark), n); });
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'md-')), sl = new MO.Slots(dir, () => null), a = sl.list('c_gt3'); assert.ok(a.length >= 5); sl.set('c_gt3', a[0].id, 'hvSoc'); assert.strictEqual(sl.list('c_gt3')[0].name, 'Bateria'); }
+// as cores por parte: uma paleta por combinação, e a original sem nada mudado
+{ const D = require(path.join(APP, 'hud-draw')); assert.strictEqual(D.custom('colour', {}), 'colour'); const k = D.custom('colour', { text: '#22e0ff' }); assert.notStrictEqual(k, 'colour'); assert.strictEqual(D.PALETTES[k].text, '#22e0ff'); assert.strictEqual(D.PALETTES[k].low, D.PALETTES.colour.low); assert.strictEqual(D.PALETTES.colour.text, '#ffffff'); }
 const get = (o) => (k) => (k in o ? o[k] : def[k]);
 assert.deepStrictEqual(chosen(get({}), 'hy'), { panel: null, hud: null });
 // o HUD sem skin no painel
@@ -43,8 +56,8 @@ assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'none' }), 'hy'), { pane
 assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'wings' }), 'hy'), { panel: null, hud: 'wings' });
 assert.deepStrictEqual(chosen(get({ hudOn: true, hudHy: 'off' }), 'hy'), { panel: null, hud: null });
 // o painel sem HUD, diferentes um do outro, e por modo
-assert.deepStrictEqual(chosen(get({ panelOn: true }), 'sp'), { panel: 'apex', hud: null });
-assert.deepStrictEqual(chosen(get({ panelOn: true, hudOn: true, panelEv: 'blade', hudEv: 'orbita' }), 'ev'), { panel: 'blade', hud: 'orbita' });
+assert.deepStrictEqual(chosen(get({ panelOn: true }), 'sp'), { panel: 'b_msport', hud: null });
+assert.deepStrictEqual(chosen(get({ panelOn: true, hudOn: true, panelEv: 'c_rally', hudEv: 'orbita' }), 'ev'), { panel: 'c_rally', hud: 'orbita' });
 assert.deepStrictEqual(chosen(get({ panelOn: true, hudOn: true, panelSp: 'off', hudSp: 'same' }), 'sp').panel, null);
 
 // os modos, por nome e por número

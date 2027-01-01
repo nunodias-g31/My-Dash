@@ -18,7 +18,8 @@ uniform float u_al;
 uniform vec4 u_sh;
 uniform float u_time;
 const vec3 REGEN = vec3(0.35, 0.88, 0.49);
-const vec3 RED = vec3(0.92, 0.22, 0.25);
+uniform vec3 u_rd;
+#define RED u_rd
 const vec3 OFF = vec3(0.34, 0.45, 0.52);
 float bell(float x, float w) { x /= w; return exp(-x * x); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

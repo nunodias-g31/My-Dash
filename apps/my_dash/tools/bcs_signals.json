@@ -1,0 +1,126 @@
+{
+ "de.bmw.infotainment.vehicle.Vehicle2": {
+  "statusCarSpeed2": "rs",
+  "highVoltageStorageInfoToExternal": "s"
+ },
+ "de.bmw.infotainment.vehicle.CDS": {
+  "_optional": "temas: leitura opcional",
+  "statusEngineSpeed2": "rs",
+  "statusEngineTemperature": "rs"
+ },
+ "de.bmw.infotainment.vehicle.CDS2": {
+  "_optional": "temas: leitura opcional",
+  "statusLongitudinalAccelerationMassCenter": "rs",
+  "statusLateralAccelerationMassCenter": "rs",
+  "statusBeltContacts2": "rs",
+  "statusSeatOccupancy": "rs"
+ },
+ "de.bmw.infotainment.drivingexcitement.FES": {
+  "_optional": "temas: leitura opcional",
+  "statusActualValueTorque2": "rs",
+  "statusFESVehicleDynamicSwitchHMI": "rs",
+  "statusSwitchDriveDynamicSport2": "rs",
+  "statusVehicleDynamicEngine": "rs"
+ },
+ "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+  "_optional": "temas: leitura opcional",
+  "statusChargeOfBatteryHybrid": "rs",
+  "statusPowerRelativHybrid": "rs"
+ },
+ "de.bmw.infrastructure.VehicleInformation": {
+  "_optional": "temas: leitura opcional",
+  "statusGearboxDrive": "s",
+  "DataPowerTrain2": "s"
+ },
+ "de.bmw.infotainment.misc.MDrive": {
+  "_optional": "temas: leitura opcional",
+  "dataDisplayGearbox": "s",
+  "controlDisplayMSystems": "rs"
+ },
+ "de.bmw.infrastructure.analytics.BasicDataSet": {
+  "_optional": "temas: leitura opcional",
+  "basicDataSet": "s"
+ },
+ "de.bmw.infotainment.KombiIF": {
+  "_optional": "temas: leitura opcional",
+  "statusKombiSelection": "rs",
+  "statusRangeTankStatus": "rs",
+  "statusBordcomputerAverage": "rs",
+  "statusBordcomputerTravelData": "rs",
+  "statusShowTimeDate": "rs",
+  "timeDateUTC": "rs",
+  "displayRangeElectricVehicle": "rs"
+ },
+ "de.bmw.infrastructure.EnvironmentalInformation": {
+  "_optional": "temas: leitura opcional",
+  "ExteriorTemperature": "s",
+  "UnitBN2020": "rs"
+ },
+ "com.harman.infotainment.systeminfrastructure.autotime.autotime.AutoTime": {
+  "_optional": "temas: leitura opcional",
+  "_instances": "Inst1",
+  "current": "rs"
+ },
+ "de.bmw.infotainment.resetlogic.ResetLogic3": {
+  "_optional": "temas: leitura opcional",
+  "_instances": "1",
+  "bcDataAll": "rs"
+ },
+ "de.bmw.infotainment.resetlogic.ResetLogic": {
+  "_optional": "temas: leitura opcional",
+  "_instances": "1",
+  "bcDataAll": "rs"
+ },
+ "de.bmw.infrastructure.VehicleCondition": {
+  "_optional": "temas: leitura opcional",
+  "VehicleCondition": "s",
+  "vehicleConditionNoCrc": "s"
+ },
+ "de.bmw.infotainment.vehicle.TPMS": {
+  "_optional": "temas: leitura opcional",
+  "statusTyreTemperature": "rs",
+  "statusTyrePressure": "rs",
+  "statusTargetTyrePressure": "rs"
+ },
+ "de.bmw.body.DoorsWindowsRoofMirrors": {
+  "_optional": "temas: leitura opcional",
+  "CentralLockingSystemAndPanelStatus": "s"
+ },
+ "de.bmw.body.Light": {
+  "_optional": "temas: leitura opcional",
+  "IndicatorSteeringColumn": "s"
+ },
+ "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+  "_optional": "temas: leitura opcional",
+  "_instances": "HMI_CID",
+  "playerMetadata": "rs",
+  "mainMenuMetadata": "rs",
+  "trackProgress": "rs",
+  "coverArt": "rs"
+ },
+ "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+  "_optional": "temas: leitura opcional",
+  "functionalLibraryData": "rs"
+ },
+ "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+  "_optional": "temas: leitura opcional",
+  "functionalLibraryData": "rs"
+ },
+ "de.bmw.infotainment.fasus.FASuS": {
+  "_optional": "temas: leitura opcional",
+  "displayDriverAssistenceSystemLongitudinalGuidance": "s"
+ },
+ "de.bmw.infotainment.vehicle.Vehicle": {
+  "_optional": "temas: leitura opcional",
+  "statusNewCurrentUnitsStatusExt": "rs"
+ },
+ "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+  "_instances": "SystemFunctionsInternalTasuInst1",
+  "_methods": [
+   "sendTasuRequest"
+  ],
+  "_broadcasts": [
+   "sendTasuResponse"
+  ]
+ }
+}

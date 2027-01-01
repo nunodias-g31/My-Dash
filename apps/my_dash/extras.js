@@ -30,7 +30,7 @@ class Media {
         if (e !== this.elapsed) this.moved = Date.now();
         this.elapsed = e; this.total = t || 0; this.at = Date.now();
     }
-    view() { return this.title ? { title: this.title, artist: this.artist, share: this.total > 0 ? Math.min(1, this.elapsed / this.total) : null } : null; }
+    view() { return this.title ? { title: this.title, artist: this.artist, share: this.total > 0 ? Math.min(1, this.elapsed / this.total) : null, pos: this.elapsed, dur: this.total } : null; }
     watches() { return { 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState': { playerMetadata: (v) => this.meta(v), trackProgress: (v) => this.progress(v) } }; }
 }
 

@@ -1,33 +1,36 @@
 # My Dash
 
-Painéis de ecrã inteiro e HUD para o iDrive 7 (MGU), pensados para o G31 530e. **Só testada em simulador, nunca num carro.**
+Painéis de ecrã inteiro e HUD para o iDrive 7 (MGU), pensados para o G31 530e. **Só testada em simulador, nunca num carro.** Licença: **GPL-3.0-or-later**.
 
-- **23 painéis**, cada um com a sua animação de arranque (3 s). Dez são nossos: Apex, GT, Telemetria, Pista, Carbono, Híbrido, Stealth, Blade, Turbina e Rota. Treze são remakes dos temas do Cluster Themes: GT3, Motorsport (M), Moldura (M view), Vector, Sport, Minimal, Track, Drag, Rally, Digital (Retro 80s), Cruise, Dyno e Ribbon.
-- **HUD independente**: nove skins nossas e sete esquemas do Redline, com as funções dele.
+- **19 painéis**, cada um com o seu arranque:
+  - do BCS CLUSTER (GPL-3.0), adaptados: M Sport, M Road, ID7 M, Neon Coast e Pocket Racer;
+  - do Cluster Themes (MIT): GT3, M, M view, Vector, Sport, Minimal, Track, Drag, Rally, Retro 80s, Cruise, Dyno e Ribbon;
+  - nosso: Costa Sul.
+- **HUD independente**: os dez esquemas do Redline e nove skins nossas.
 - Um painel e um HUD para cada modo: Electric, Hybrid, Sport e Battery Control.
 
 ## Painel
-- Mapa do telemóvel dentro do painel (*Maps on cluster*), menos em Minimal, Drag e Dyno.
-- Oito valores à escolha, avisos de óleo, água e turbo, cores de noite, emblema, edições festivas, unidades.
-- Força g com rasto e máximos (Apex, Track, Rally), pneus (Track), 0-100 com recorde guardado (Drag), curva de potência e binário (Dyno), música (Vector).
+- M Sport, M Road, ID7 M e Neon Coast têm páginas (mapa, música, força G, viagem, potência, temperaturas, pneus), trocadas com o botão BC do volante; o Pocket Racer tem as que cabem nele. Mostram a bateria e, se o carro os disser, o cruise control e as portas abertas.
+- Os do Cluster Themes têm valores à escolha em *Conteúdo*. Os textos deles ficam em inglês.
 
 ## HUD
-- Luzes de passagem que se adaptam à subida das rotações, ponto aprendido por mudança, nota de cada passagem, setas de redução, proteção do motor frio, pico, limitador, tempo de arranque.
-- Direções, piscas, Auto Hold, ângulo morto, pneus e até quatro valores. Com o motor parado mostra os valores elétricos.
+- Luzes de passagem que se adaptam à subida das rotações, ponto aprendido por mudança, nota de cada passagem, setas de redução, proteção do motor frio, pico, limitador, tempo de arranque, direções, piscas, Auto Hold, ângulo morto, pneus e até quatro valores.
+- *Cores*: oito partes, quinze cores, em qualquer esquema. *Fluidez*: imediata, normal ou suave; até 60 imagens por segundo (mais trabalho para a unidade).
 - As opções que dizem "pergunta ao motor", "à caixa" ou "à bateria" fazem pedidos de leitura de diagnóstico. Vêm desligadas.
 
 ## O que ficou de fora
-- Do Redline: os esquemas Arc, Ramp e Dial e o M Mode, que seguem o HUD dos BMW M; as páginas do ecrã central; um conjunto completo de opções para cada modo (aqui muda a skin, o resto é comum).
-- Do Cluster Themes: as quatro linhas de afinação do tema M, o nível de combustível lido ao motor e o fuso horário (usa-se a hora do carro).
+- Do BCS CLUSTER: o emblema M e as suas animações (marca da BMW), BLACK UNIT 01 e PINK RACER ANYA (direitos das imagens por confirmar), os HUD deles e a licença de seis meses da app deles.
+- Do Redline: o M Mode (só existe nos carros M), as páginas do ecrã central e um conjunto completo de opções por modo (aqui muda a skin; o resto é comum).
 
 ## O que continua a ser da BMW
-As luzes de aviso, a letra P/R/N/D e o texto dos avisos. O cruise control e os assistentes **ficam tapados** pelos painéis; "Abrir janelas dos assistentes da BMW" volta a mostrá-los.
+As luzes de aviso, a letra P/R/N/D e o sinal de limite nos temas do BCS CLUSTER. Os assistentes **ficam tapados**; "Abrir janelas dos assistentes da BMW" abre, nesses temas, a página ACC.
 
 ## Instalar
-Precisa de `cluster-render` 0.11.8, `idrive7-renderd` 2.1.15 e, para o mapa, *Maps on cluster*. O BCS NAV, o BCS CLUSTER e o HUD do Redline têm de estar desligados. Primeira vez com o carro parado: *Demonstração*, depois *Ligar painel* e *Ligar HUD*. A animação de arranque não aparece com o carro a andar.
+Precisa de `cluster-render` 0.11.8, `idrive7-renderd` 2.1.15 e, para o mapa, *Maps on cluster*. O BCS NAV, o BCS CLUSTER, o Cluster Themes e o HUD do Redline têm de estar desligados. Primeira vez com o carro parado: *Demonstração*, depois *Ligar painel* e *Ligar HUD*.
 
 ## Desenvolver
-- `panels.js`, `themes.js`: painéis; `boots.js`: arranques; `scene.js`: camadas, textos e valores; `hud_skins.js`: mostradores do HUD; `redline.js`: contas do Redline; `extras.js`: cronómetro, curva, música, festas; `page.js`: ecrã central.
+- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: Costa Sul; `boots.js`: arranques; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
+- Os ficheiros `bcs_*` e `ct_*` não se editam à mão: saem de `tools/import_bcs.js` e `tools/import_ct.js`, com as nossas alterações lá escritas.
 - `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`; testes: `node kit/tools/test_my_dash.js`.
 
 Créditos e licenças em `NOTICE`.

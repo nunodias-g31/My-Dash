@@ -1,7 +1,7 @@
 'use strict';
 /**
  * My Dash: painéis de ecrã inteiro e HUD independente, por modo de condução, com o mapa do telemóvel, direções e arranques animados.
- *   panels.js, themes.js  os painéis            hud.js, hud-draw.js, redline.js  o HUD do Redline com as nossas skins (hud_skins.js)
+ *   motores.js            os temas do BCS CLUSTER e do Cluster Themes    panels.js  o painel nosso    hud.js, hud-draw.js, redline.js  o HUD do Redline com as nossas skins (hud_skins.js)
  *   boots.js              os arranques          extras.js                        cronómetro, curva, força g, música, festas
  * O painel desenha-se só pelo cluster-render (robertnisipeanu/idrive-apps). Nada é enviado ao carro além de pedidos de leitura, e esses
  * só com as funções que os dizem nas definições. Começa com tudo desligado.
@@ -12,8 +12,9 @@ const { ClusterRender } = require('./cluster_render_client');
 const { Model, Needle, modeOf } = require('./model');
 const { Guard } = require('./guard');
 const { Data, find } = require('./data');
-const { PanelScene, HudGauge } = require('./scene');
-const { PANELS } = require('./panels');
+const { PanelScene, HudGauge, Layers } = require('./scene');
+const { PANELS, curtain } = require('./panels');
+const { LIST, Motores, Slots } = require('./motores');
 const { OURS } = require('./hud-draw');
 const Extras = require('./extras');
 const Redline = require('./redline');
@@ -23,18 +24,18 @@ const SOCKET = '/dev/shm/cluster-render/render.sock', BCS_SOCKET = '/dev/shm/bcs
 const DEMO = [[0, 0], [2, 0], [9, 50], [15, 50], [23, 105], [33, 120], [38, 120], [45, 50], [51, 0], [54, 0]], DEMO_S = 54;
 const RATIO = [0, 118, 72, 48, 36, 28, 23, 19, 15.5];      // rpm por km/h em cada mudança, só para a demonstração
 const MODE_KEYS = { ev: 'Ev', hy: 'Hy', sp: 'Sp', bc: 'Bc' };
-/* Os esquemas do próprio Redline; os três que imitam o HUD da BMW M ficam de fora. */
-const LAYOUTS = ['standard', 'minimal', 'wings', 'digital', 'vfd', 'vector', 'pill'];
+/* Os esquemas do próprio Redline, todos. */
+const LAYOUTS = ['standard', 'minimal', 'wings', 'digital', 'vfd', 'vector', 'arc', 'ramp', 'dial', 'pill'];
 const there = (f) => { try { fs.statSync(f); return true; } catch (e) { return false; } };
 const isNum = (v) => typeof v === 'number' && isFinite(v), BENCH = !!process.env.HUD_CLUSTER_SOCKET;
 
 /** O painel (null: o da BMW) e o HUD (null: o da BMW; 'none': só valores e direções) para o modo. */
 function chosen(get, mode) {
-    const m = MODE_KEYS[mode] || 'Hy', p = get('panel' + m), known = PANELS[p] ? p : null;
+    const m = MODE_KEYS[mode] || 'Hy', p = get('panel' + m), known = PANELS[p] || LIST[p] ? p : null;
     const panel = !get('panelOn') ? null : get('calib') ? 'grelha' : known;
     if (!get('hudOn')) return { panel, hud: null };
     const h = get('hud' + m);
-    return { panel, hud: h === 'off' ? null : h === 'same' ? (known ? PANELS[known].hud : 'none') : OURS[h] || LAYOUTS.indexOf(h) >= 0 ? h : 'none' };
+    return { panel, hud: h === 'off' ? null : h === 'same' ? (known ? (PANELS[known] || LIST[known]).hud : 'none') : OURS[h] || LAYOUTS.indexOf(h) >= 0 ? h : 'none' };
 }
 function options(get, now) {
     const num = (k, d) => { const v = Number(get(k)); return isFinite(v) ? v : d; };
@@ -82,7 +83,17 @@ function engine(ctx) {
         cr.on('layer', (ref, state, reason) => { if (state === 'error') { failed = String(reason); log.warn('camada ' + ref + ': ' + reason); } });
         cr.connect();
     }
-    function remove() { if (scene) { scene.drop(); scene = null; } shown = null; }
+    const ext = new Motores(ctx, { boost: () => rl.boost(), redline: () => rl.redline(), shift: () => { const p = rl.shiftPoint(rl.data().oil, rl.data().gear); return (p && p.rpm) || rl.redline() - 300; }, map: () => !!get('mapOn') && mapShowing(Date.now()), media: () => (demoNow ? { title: 'Título da música', artist: 'Artista', pos: Math.round(demoT), dur: DEMO_S } : media.view()) });
+    /* a cortina do arranque por cima de um tema de outro motor: fechada até ele estar pronto (4 s no máximo), depois abre em 3 s */
+    let veil = null;
+    function draw_(k) { if (!k) return; lift(); veil = new Layers(cr, 'panel'); veil.k = k; veil.b = 0; veil.t = 0; veil.effect('v', { x: 0, y: 0, w: 1920, h: 720 }, 95, curtain(k), true, 'overlay'); veil.u('v', 'u_b', [0, 0, 1, 0]); veil.u('v', 'u_e', [0, 0, 0, 0]); }
+    function lift() { if (veil) { veil.drop(); veil = null; } }
+    function open_(dt, accent) {
+        if (!veil) return;
+        veil.t += dt; if (veil.b > 0 || ext.ready() || veil.t > 4) veil.b += dt / 3;
+        const b = BENCH && process.env.MYDASH_INTRO ? Number(process.env.MYDASH_INTRO) : veil.b; if (b >= 1) { lift(); return; } veil.u('v', 'u_e', [0, b, 0, 0]); veil.u('v', 'u_ac', accent);
+    }
+    function remove(now) { if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
     /** O painel fora do ecrã: a BMW volta a mostrar o seu. */
     function clear() {
         remove();
@@ -93,7 +104,7 @@ function engine(ctx) {
     settings.onChange((k, v) => {
         if (/^(panel|hud|calib)/.test(k)) failed = '';
         // botões: fazem o que dizem e voltam a desligado
-        if (v === true && k === 'introPlay') { if (!moving()) model.restart(false); settings.set(k, false); }
+        if (v === true && k === 'introPlay') { if (!moving()) { model.restart(false); if (shown && LIST[shown] && cr) { if (LIST[shown].boot) draw_(LIST[shown].boot); else if (ext.b.scene) ext.b.scene.replay(); } } settings.set(k, false); }
         if (v === true && k === 'shiftTest') { if (!moving()) testT = 4; settings.set(k, false); }
         if (v === true && k === 'resetTrip') { const t = new Extras.Trip(); Object.assign(trip, t); curve.clear(); rl.resetPeak(); settings.set(k, false); }
         if (k === 'hudTour' && v === false) rl.hud.stopPlay();
@@ -148,7 +159,7 @@ function engine(ctx) {
             model.motion = { calm: 0.5, normal: 1, lively: 1.8 }[get('motion')] || 1;
             const v = model.step(dt), d = rl.data(), e = rl.extras(), boost = rl.boost();
             if (BENCH && process.env.MYDASH_INTRO) { v.intro = Number(process.env.MYDASH_INTRO); v.show = 0; }      // (simulador: fixar o arranque num instante)
-            gauge.tick(v, { color: get('hColor'), bright: (Number(get('hBright')) || 100) / 100 });
+            gauge.tick(v, { color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
 
             // contas da viagem, sempre a andar
             const flip = [get('gFlipLat') ? -1 : 1, get('gFlipLong') ? -1 : 1], gr = [(e.gLat || 0) * flip[0], (e.gLong || 0) * flip[1]], R = Number(get('gRange')) || 1.2, g = [gr[0] / R, gr[1] / R];
@@ -157,16 +168,22 @@ function engine(ctx) {
             if (isNum(e.torque)) curve.feed(d.rpm, e.torque);
 
             if (guard.drop() || failed || !want.panel) {
-                if (cr && !closeT) clear();
+                if (shown && LIST[shown] && !guard.drop() && !failed && !moving() && !ext.stop(false)) return;      // (despede-se com a sua animação)
+                if ((cr || shown) && !closeT) clear();
                 say(failed ? 'painel parado depois de uma falha: ' + failed : guard.drop() ? 'fora do ecrã: ' + guard.why() : 'painel da BMW' + (want.hud ? ', HUD: ' + want.hud : '')); return;
             }
             if (want.panel !== shown) {
                 if (guard.hold()) { if (!shown) { say('à espera: ' + guard.why()); return; } } else {
-                    connect(); remove(); scene = new PanelScene(cr, want.panel); shown = want.panel;
+                    connect(); remove(); if (!LIST[want.panel]) scene = new PanelScene(cr, want.panel); shown = want.panel; if (LIST[shown] && !instant) draw_(LIST[shown].boot);
                     model.restart(instant); say('painel: ' + shown + ', HUD: ' + (want.hud || 'BMW'));
                 }
             }
             if (cr && !cr.ready && !BENCH && !there(SOCKET)) say(there(BCS_SOCKET) ? 'o cluster-render está desligado pelo motor da BCS: desligue o BCS NAV e o BCS CLUSTER' : 'falta o cluster-render: instale-o pela loja');
+            if (LIST[shown]) {
+                const why = ext.tick({ id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now });
+                if (why) { failed = 'o cluster-render não desenhou: ' + why; log.warn(failed); }
+                open_(dt, v.pal.accent); return;
+            }
             const sp = rl.shiftPoint(d.oil, d.gear), stage = d.stage, x = {
                 gear: stage === 'P' || stage === 'R' || stage === 'N' ? stage : isNum(d.gear) && d.gear > 0 ? String(d.gear) : stage === 'D' ? 'D' : '',
                 boost: isNum(boost) ? boost : null, oil: isNum(d.oil) ? d.oil : null, coolant: isNum(d.coolant) ? d.coolant : null, gearbox: rl.gearboxTemp(), iat: isNum(e.iat) ? e.iat : null, torque: isNum(e.torque) ? e.torque : null,
@@ -177,7 +194,7 @@ function engine(ctx) {
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
     process.on('exit', () => { clearInterval(timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
-    return { status: () => said, moving };
+    return { status: () => said, moving, ct: () => ext.c.app };
 }
 
 if (require.main === module || !process.env.MYDASH_UNIT) {
@@ -186,7 +203,7 @@ if (require.main === module || !process.env.MYDASH_UNIT) {
         // "Ligar com o carro" desligado: nada até se abrir a app
         background(bg) { const wait = bg.app && String(bg.app.startReason) === 'AUTOSTART' && bg.settings.get('autoStart') === false; if (!wait) up = engine(bg); return up; },
         start(ctx) {
-            if (ctx.ui && ctx.canvas) require('./page').start(ctx, { status: () => (up ? up.status() : ''), moving: () => !!up && up.moving() });
+            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./page').start(ctx, { status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
             if (up) return;
             const go = () => { if (!up) up = engine(ctx); };
             if (ctx.app && String(ctx.app.startReason) === 'AUTOSTART' && ctx.settings.get('autoStart') === false && ctx.ui && ctx.ui.onVisible) ctx.ui.onVisible((n, on) => { if (on) go(); }); else go();

@@ -6,7 +6,7 @@
  * As leituras às centralinas são só de leitura (UDS 22 / OBD 01) e só enquanto a função que as usa está ligada.
  */
 const Car = require('./kit/car'), Engine = require('./kit/engine'), G = require('./kit/gauges'), TwinDme = require('./kit/twin_dme');
-const Hud = require('./hud'), GearboxTemp = require('./gearbox'), KnockWatch = require('./knock'), IatWatch = require('./iat'), FuelWatch = require('./fuel');
+const Draw = require('./hud-draw'), Hud = require('./hud'), GearboxTemp = require('./gearbox'), KnockWatch = require('./knock'), IatWatch = require('./iat'), FuelWatch = require('./fuel');
 const { DmeGear } = require('./dmegear'), Electrical = require('./electrical'), Tyres = require('./tyres'), LaunchScore = require('./launch');
 const Limiter = require('./limiter'), ShiftMap = require('./shiftmap'), Call = require('./call'), HudSignals = require('./hud-signals'), MirrorLamps = require('./mirrorlamps');
 const QuietLog = require('./quietlog');
@@ -22,9 +22,16 @@ function merge(sets) {
     return out;
 }
 
+/** As cores do HUD: a paleta escolhida, com as partes que o condutor mudou (hud-draw.js custom). */
+const PARTS = { hcText: ['text'], hcBar: ['low', 'bar'], hcMid: ['mid', 'warm'], hcRed: ['high', 'flash', 'limit', 'hot'], hcLine: ['line'], hcArrow: ['arrow'], hcPeak: ['peak'], hcCold: ['cold'] };
+function paletteOf(settings, style) {
+    const own = {}; Object.keys(PARTS).forEach((k) => { const c = Draw.COLOURS[settings.get(k)]; if (c) PARTS[k].forEach((p) => { own[p] = c; }); });
+    return Draw.custom(style === 'vfd' ? 'vfd' : settings.get('hudPalette') || 'colour', own);
+}
+
 /** As definições do My Dash vistas pelo Redline: o mesmo nome, menos o que aqui depende do modo de condução. */
 function facade(settings, src) {
-    const fixed = { hudComfortMode: 'same', hudHybridMode: 'same', hudMEnabled: false, hudGearFont: 'barlow' };
+    const fixed = { hudComfortMode: 'same', hudHybridMode: 'same', hudMEnabled: false };
     const listeners = [];
     settings.onChange((k, v) => listeners.forEach((fn) => fn(k === 'hudOn' || k === 'hudTest' ? 'hud' : k, v)));
     return {
@@ -32,6 +39,7 @@ function facade(settings, src) {
         get(k) {
             if (k === 'hud') return !settings.get('hudOn') ? 'off' : settings.get('hudTest') ? 'test' : 'on';
             if (k === 'hudStyle') return src.style();
+            if (k === 'hudPalette') return paletteOf(settings, src.style());
             return k in fixed ? fixed[k] : settings.get(k);
         },
         set(k, v) { if (k === 'hud') settings.set('hudOn', v !== 'off'); else if (!(k in fixed)) settings.set(k, v); },

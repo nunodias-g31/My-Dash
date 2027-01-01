@@ -95,7 +95,8 @@ const flashColour = (o, cue, h, red) => (!cue.limiter && o.lightStyle === 'f1' ?
 const A = { cx: 200, cy: 372, span: 27, l0: 352, l1: 368, b0: 325, b1: 343, rim: 3 };
 // the power meter: a 6 px ring inside the rpm band (b0) with a gap, a little shorter than it (clear of the readouts)
 const AM = { r0: 314, r1: 320, span: 25, dn: 4 };
-const AC = { amber: '#f2a81d', red: '#e3262a', rim: '#f4f4f4', fill: '#bcd6e8', unlit: '#5d6b74', warn: '#f2b81d', zone: '#e3262a' };
+const AC0 = { amber: '#f2a81d', red: '#e3262a', rim: '#f4f4f4', fill: '#bcd6e8', unlit: '#5d6b74', warn: '#f2b81d', zone: '#e3262a' };
+const AC = Object.assign({}, AC0);
 const aAng = (f) => -A.span + 2 * A.span * clamp(f, 0, 1);
 const aPt = (a, r) => [A.cx + r * Math.sin(a * Math.PI / 180), A.cy - r * Math.cos(a * Math.PI / 180)];
 function cbox(cv, cx, cy, a0, a1, r0, r1, c, w) {
@@ -210,7 +211,7 @@ function drawArc(cv, f, layer, h) {
     if (meter) ringMeter(cv, A.cx, A.cy, AM.r0, AM.r1, -AM.span, AM.span, AM.r0 - 3, AM.r1 + 2, meter.bar,
         { line: withAlpha(AC.rim, 0.6), tick: AC.rim, low: h.P.low, fill: AC.fill, warm: AC.amber }, layer);
     if (!fg) return;
-    const W = '#f4f4f4', P = h.P, items = (f.readouts || []).filter((it) => !it.bar);
+    const P = h.P, W = (P.own && P.own.text) || '#f4f4f4', items = (f.readouts || []).filter((it) => !it.bar);
     if (f.chip) ring(cv, A.cx, 102, 28, 70, f.chip, P);
     if (o.gear) cv.text(h.gearText(d), A.cx, 124, 62, cue.limiter && f.blink ? AC.red : W, { align: 'center', font: h.gearFont(o) });
     if (f.mode && o.gear) cv.text(f.mode, A.cx + 30, 86, 16, withAlpha(W, 0.85), { font: 'bold' });
@@ -247,7 +248,8 @@ function drawArc(cv, f, layer, h) {
 // (the climb a little short of 2,000 rpm, so the 2 sits under the flat clear of it, as on the G80)
 // rt: where the band starts under the rail's top edge (the rail 2.4 px, then a 0.9 px gap, as on the glass)
 const RP = { x0: 38, y0: 72, kx: 90, ky: 22, x1: 372, rt: 4.4, ft: 9, kr: 44 };
-const RC = { line: '#f4f1e6', fill: '#f4f1e6', yellow: '#ffd84a', red: '#ff4636', text: '#f4f1e6' };
+const RC0 = { line: '#f4f1e6', fill: '#f4f1e6', yellow: '#ffd84a', red: '#ff4636', text: '#f4f1e6' };
+const RC = Object.assign({}, RC0);
 // the lights over the flat part: 8 bars (the last twice as wide), leaning right by slant
 const RL = { x0: 121, x1: 372, y0: 3.5, y1: 18.5, gap: 3, slant: 10, n: 8 };
 /** The rail's path (points, their normals pointing under it, the length to each), worked out once. */
@@ -600,7 +602,7 @@ function drawRamp(cv, f, layer, h) {
                 seg(zs - 3.5, zs - 1.5, RC.yellow);
             }
         }
-        if (fg && isNum(f.peak) && f.peak > 0 && !(isNum(d.rpm) && d.rpm >= f.peak - 50)) rTick(cv, rS(Math.min(f.peak, max), max), D0, D1, 2.2, '#ffffff');
+        if (fg && isNum(f.peak) && f.peak > 0 && !(isNum(d.rpm) && d.rpm >= f.peak - 50)) rTick(cv, rS(Math.min(f.peak, max), max), D0, D1, 2.2, PEAK);
     }
     // the shift lights: hidden until the count-in, then lit left to right; unlit ones as outlines (Unlit: Dim)
     if (fg && ((o.lights && isNum(d.rpm) && (d.rpm >= cue.from || cue.shift)) || cue.limiter)) {
@@ -649,7 +651,8 @@ function drawRamp(cv, f, layer, h) {
 const D = { cx: 200, cy: 70, r0: 50, r1: 60, a0: -125, a1: 110 };
 // the power meter: a 6 px ring round the dial (r1) with a gap, up to the image's top edge
 const DM = { r0: 64, r1: 70 };
-const DC = { green: '#a6d64a', orange: '#ff8a2e', red: '#f0313a', text: '#ff8a2e', speed: '#ff5a2e' };
+const DC0 = { green: '#a6d64a', orange: '#ff8a2e', red: '#f0313a', text: '#ff8a2e', speed: '#ff5a2e' };
+const DC = Object.assign({}, DC0);
 function drawDial(cv, f, layer, h) {
     const o = f.opts, d = f.d, cue = f.cue, BG = layer !== 'fg', fg = layer !== 'bg', max = f.max, fl = flashOn(o, cue);
     const flashCol = flashColour(o, cue, h, DC.red);
@@ -678,7 +681,7 @@ function drawDial(cv, f, layer, h) {
             }
         }
         // (with the meter round the dial, the peak stops short of it)
-        if (fg && isNum(f.peak) && f.peak > 0 && !(isNum(d.rpm) && d.rpm >= f.peak - 50)) cv.arc(D.cx, D.cy, D.r0 - 3, meter ? D.r1 : D.r1 + 3, ang(f.peak) - 0.8, ang(f.peak) + 0.8, '#ffffff');
+        if (fg && isNum(f.peak) && f.peak > 0 && !(isNum(d.rpm) && d.rpm >= f.peak - 50)) cv.arc(D.cx, D.cy, D.r0 - 3, meter ? D.r1 : D.r1 + 3, ang(f.peak) - 0.8, ang(f.peak) + 0.8, PEAK);
     }
     // the power meter: a ring round the dial over its sweep (not in the list)
     if (meter) ringMeter(cv, D.cx, D.cy, DM.r0, DM.r1, D.a0, D.a1, DM.r0, DM.r1 + 3, meter.bar,
@@ -714,7 +717,8 @@ function drawDial(cv, f, layer, h) {
 // (the dots and the readouts stop where the panel's rounded right end starts closing in)
 const PL = { x: 4, y: 20, w: 392, h: 100, gx: 54, gy: 70, r0: 33, r1: 41, dx0: 112, dx1: 352, dy: 34, rad: 4.2,
     vx: 112, slots: [0, 96, 180], room: [90, 78, 78], ly: 58, vy: 64, vh: 28, cw: 14, ct: 3.6, cg: 4, mx0: 112, mx1: 352, my: 106, mh: 5 };
-const PC = { panel: '#2e3238', red: '#d42a26', ring: '#ffffff' };
+const PC0 = { panel: '#2e3238', red: '#d42a26', ring: '#ffffff' };
+const PC = Object.assign({}, PC0);
 /** Colour a..b at k (0..1), both '#rrggbb'. */
 function mixHex(a, b, k) {
     const c = (x, i) => parseInt(x.slice(1 + 2 * i, 3 + 2 * i), 16), t = clamp(k, 0, 1);
@@ -769,7 +773,7 @@ function drawPill(cv, f, layer, h) {
         }
         if (isNum(f.peak) && f.peak > 0 && !(isNum(d.rpm) && d.rpm >= f.peak - 50)) {
             const pa = 360 * clamp(f.peak / Math.max(1, f.redline), 0, 1);
-            cv.arc(PL.gx, PL.gy, PL.r0 - 2, PL.r1 + 2, pa - 1.5, pa + 1.5, '#ffffff');
+            cv.arc(PL.gx, PL.gy, PL.r0 - 2, PL.r1 + 2, pa - 1.5, pa + 1.5, PEAK);
         }
     }
     // the shift lights: small dots along the top, in the app's light fill (GT3 or left to right) and colours; in the
@@ -797,8 +801,18 @@ function drawPill(cv, f, layer, h) {
         segValue(cv, it.value, x, PL.vy, toneCol(it, P, P.text), h);
     });
 }
+/* As cores escolhidas pelo condutor (redline.js paletteOf), por cima das de cada esquema. */
+let PEAK = '#ffffff';
+function colours(P) {
+    const o = (P && P.own) || {}, put = (to, was, m) => { Object.assign(to, was); Object.keys(m).forEach((k) => { if (o[m[k]]) to[k] = o[m[k]]; }); };
+    put(AC, AC0, { amber: 'mid', warn: 'mid', red: 'high', zone: 'high', rim: 'line', fill: 'bar' });
+    put(RC, RC0, { line: 'line', fill: 'bar', yellow: 'mid', red: 'high', text: 'text' });
+    put(DC, DC0, { green: 'low', orange: 'mid', red: 'high', text: 'text', speed: 'text' });
+    put(PC, PC0, { red: 'bar', ring: 'line' });
+    PEAK = o.peak || '#ffffff';
+}
 function drawM(cv, f, layer, h) {
-    const st = f.opts.style;
+    const st = f.opts.style; colours(h.P);
     if (st === 'arc') drawArc(cv, f, layer, h); else if (st === 'ramp') drawRamp(cv, f, layer, h); else if (st === 'pill') drawPill(cv, f, layer, h); else drawDial(cv, f, layer, h);
 }
 module.exports = { drawM, RAMP_TEXT: RC.text };

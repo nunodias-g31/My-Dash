@@ -1,14 +1,21 @@
-My Dash - obra de terceiros
+My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTER. Não é um produto da BMW, da BCS, da Rockstar Games nem de nenhuma das pessoas abaixo.
 
 1. Redline e o kit, de cauliflowermossgrape (github.com/cauliflowermossgrape/idrive7-apps), licença MIT (LICENSE-idrive7-apps na raiz):
    hud.js, hud-draw.js, hud-m.js, hud-nav.js, hud-signals.js, hud-theme.js, hud-tyres.js, tyres.js, m-layout.js, nav.js, navlog.js, fuel.js,
    gearbox.js, knock.js, iat.js, dmegear.js, electrical.js, launch.js, limiter.js, shiftmap.js, files.js, mirrorlamps.js, call.js, quietlog.js;
-   redline.js segue o main.js dele. O que mudou está dito no topo de cada ficheiro.
-2. Cluster Themes, de bimmer-lab (github.com/bimmer-lab/apps), licença MIT, Copyright (c) 2026 bimmer-lab: sun.js, sem alterações. themes.js
-   refaz os temas com desenho próprio; dele vêm as ideias e as funções, não o código nem as imagens.
-3. cluster_render_client.js, de Robert Nisipeanu (github.com/robertnisipeanu/idrive-apps): Mozilla Public License 2.0.
-4. Fontes em tools/fonts e nas folhas font_*.js: SIL Open Font License 1.1, textos em tools/fonts. Letras do ecrã central: Ubuntu Sans,
+   redline.js segue o main.js dele. Alterado: skins do My Dash, modo por skin, cores por parte, fluidez e textos em português.
+2. BCS CLUSTER 1.48.1, de BCS Automotive Solutions (github.com/bcs-asia/bcs-apps, id7/apps/bcs_cluster_theme), GPL-3.0-or-later,
+   Copyright (C) 2026 BCS Automotive Solutions: bcs_*.js (menos bcs_start.js) e art_neon.pack. Alterado em 2027-01-01 por tools/import_bcs.js:
+   - fora: o emblema M e as suas animações e cores (marca da BMW AG, que a licença deles não cobre), o logótipo no rodapé do Neon Coast, os
+     temas BLACK UNIT 01 e PINK RACER ANYA e as suas imagens, e o que trata do ecrã central e da licença da app deles, que não foi copiado;
+   - textos em português, letras com acentos, pressão do turbo no ID7 M, sem exclusividade do painel, e o arranque do My Dash por cima.
+   O aviso deles está no fim deste ficheiro.
+3. Cluster Themes, de bimmer-lab (github.com/bimmer-lab/apps), licença MIT, Copyright (c) 2026 bimmer-lab: ct_*.js, ct_hud.pack e sun.js.
+   Alterado por tools/import_ct.js: os nomes dos ficheiros e, em M e M view, as três riscas com as cores da BMW M. O aviso deles está no fim.
+4. cluster_render_client.js, de Robert Nisipeanu (github.com/robertnisipeanu/idrive-apps): Mozilla Public License 2.0.
+5. Fontes de font_*.js: Barlow Condensed e Sora, SIL Open Font License 1.1 (textos em tools/fonts). Letras do ecrã central: Ubuntu Sans,
    Ubuntu Font Licence (kit/localization/fonts/pt).
+6. Costa Sul (panels.js), os arranques (boots.js) e as nove skins de HUD (hud_skins.js) são desenhos nossos.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
 "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
@@ -18,3 +25,396 @@ Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRES
 MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==================== BCS CLUSTER: NOTICE ====================
+BCS Cluster (bcs_cluster_theme): GPL-3.0-or-later, Copyright (C) 2026 BCS Automotive Solutions. Not affiliated with BMW.
+cluster_render_client.js: MPL-2.0, cluster_render_text.js: GPL-3.0-or-later, Copyright (C) 2026 Robert Nisipeanu.
+data.js: the signals' names and decoding follow Cockpit+ (Hyperionism/idrive7-cockpit-plus, GPL-3.0) and idrive7-apps (MIT).
+fonts_mroad.js: M ROAD's numerals, drawn by BCS (tools/make_mroad_font.py), GPL-3.0-or-later; no font file in it.
+media_tracker.js, image_decode.js, jpeg_decoder.js: as in BCS NAV (their notices are in the files).
+
+=== Chakra Petch (fonts_data.js: num, label) ===
+Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-LightItalic.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-Regular.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-Italic.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-Medium.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-MediumItalic.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-SemiBold.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-SemiBoldItalic.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-Bold.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-BoldItalic.ttf: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+=== Inter (fonts_data.js: text) ===
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+------------------------------------------------------------------------
+fonts_themes.js: glyphs of Barlow Semi Condensed (Copyright 2017 The Barlow Project Authors), Bodoni Moda (Copyright 2020
+The Bodoni Moda Project Authors), Jost (Copyright 2020 The Jost Project Authors) and Orbitron (Copyright 2018 The Orbitron
+Project Authors), as distance fields. All under the SIL Open Font License, Version 1.1 (its text is above).
+
+M Sport theme (fonts_msport.js): Russo One (Copyright 2011-2012 Jovanny Lemonad, Reserved Font Name "Russo") and Inter Tight
+(Copyright 2022 The Inter Project Authors), SIL Open Font License 1.1, as distance fields; Russo One made wider.
+
+M Sport theme (mark_msport.js, mark_start.js): the M emblem is a trade mark of BMW AG, supplied by the owner for the private development build. It is not
+covered by this app's licence and must have BMW's permission, or be removed, before any public release.
+
+ID7 M theme (fonts_id7m.js): Roboto (Copyright 2011 The Roboto Project Authors), Arimo (Copyright The Arimo Project Authors) and Noto Sans SC (Copyright 2014-2021 Adobe, with Reserved Font Name
+"Source"), SIL Open Font License 1.1, as distance fields; the wide numerals are BCS's own drawing. Its M emblem is mark_start.js's: the terms above.
+
+someip_schema.js: from bcs-nav-map (native/bcs-nav-map/patch/pmg_schema.js), Copyright (C) 2026 JustAnotherPU, GPL-3.0-or-later, unchanged but for its comment.
+
+BLACK UNIT 01 theme (fonts_black.js): Sofia Sans Extra Condensed (Copyright 2019 The Sofia Sans Project Authors, https://github.com/lettersoup/Sofia-Sans), SIL Open Font License 1.1, as distance
+fields. Its artwork (art_black_unit_01.pack) was made from the three plates the owner supplied for the private development build; the rights to them are the owner's to confirm before any public
+release. The dial is BCS's own drawing (tools/black_unit/bake.py).
+
+
+==================== Cluster Themes: NOTICE ====================
+Cluster Themes - third-party notices
+=====================================
+
+The app's own code is MIT, Copyright (c) 2026 bimmer-lab (LICENSE in the repository).
+Besides its own code, the app ships with:
+
+1. cauliflowermossgrape's MGU App Kit (kit/ in the package): MIT,
+   Copyright (c) 2026 cauliflowermossgrape. https://github.com/cauliflowermossgrape/idrive7-apps
+   The shift point, cold-engine guard and shift scoring (shift_score.js) and the shift lights
+   (shaders.js) are ported from that repository's Redline app (apps/redline), same licence.
+   The count-in shift lights (shift_cue.js) and the switch-off guard (vehicle_state.js) are ported from
+   the same Redline app, same licence.
+   Its licence is reproduced at the end of this file.
+
+2. cluster_render_client.js: Mozilla Public License 2.0, Copyright (C) 2026 Robert Nisipeanu.
+   Unmodified copy from https://github.com/robertnisipeanu/idrive-apps (native/cluster-render).
+   The MPL text: https://mozilla.org/MPL/2.0/
+
+3. The Barlow typeface (hud.pack, fonts/*): pre-rendered glyphs of Barlow, Barlow Semi Condensed and
+   Barlow Condensed, Copyright 2017 The Barlow Project Authors, under the SIL Open Font License 1.1, reproduced below.
+
+4. The Michroma typeface (hud.pack, fonts/m_*): pre-rendered glyphs, thickened, of Michroma,
+   Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font),
+   under the SIL Open Font License 1.1 (the same licence text as below).
+
+4a. The Orbitron typeface (hud.pack, fonts/m_*): pre-rendered glyphs of Orbitron,
+   Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name
+   "Orbitron", under the SIL Open Font License 1.1 (the same licence text as below).
+
+4b. The DSEG7 Classic typeface (hud.pack, fonts/d7_*): pre-rendered glyphs of DSEG7 Classic Bold,
+   Copyright (c) 2017, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG",
+   under the SIL Open Font License 1.1 (the same licence text as below).
+
+4c. The Outfit typeface (hud.pack, fonts/b_*): pre-rendered glyphs of Outfit, Copyright 2021 The Outfit Project Authors
+   (https://github.com/Outfitio/Outfit-Fonts), under the SIL Open Font License 1.1 (the same licence text as below).
+
+5. The pixel-diff text update in hud.js (changes(): only the rectangle that changed goes up the link) is
+   adapted from PenguinDukeYDAuto/idrive7-EVAHUD (shared/eva_canvas.js): MIT, Copyright (c) 2026 DukeAPenguin.
+   https://github.com/PenguinDukeYDAuto/idrive7-EVAHUD
+
+6. The atlas-text shader in shaders.js (atext: glyph codes in a uniform array picking cells of a glyph atlas
+   asset) is after js/showcase.js (TEXT_FS) of https://github.com/robertnisipeanu/idrive-apps (native/cluster-render):
+   Mozilla Public License 2.0, Copyright (C) 2026 Robert Nisipeanu.
+
+7. The M view theme (shaders.js mview, its map window opened without a rebuild in hud.js, and the scale geometry in
+   the layout mview.json) is ported from Asksket's f90 branch of a fork of this repository
+   (https://github.com/Asksket/apps), offered in issue #15: MIT, the same licence as this repository.
+8. The separate Hybrid and Electric theme slots are an idea from FDX100's KurdBimmer Themes (https://github.com/FDX100/KB, MIT), pointed out in issue #31. The code here is our own.
+
+----------------------------------------------------------------------------------------------
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name "Orbitron"
+Copyright (c) 2017, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG"
+Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+----------------------------------------------------------------------------------------------
+MGU App Kit licence (cauliflowermossgrape/idrive7-apps LICENSE)
+
+MIT License
+
+Copyright (c) 2026 cauliflowermossgrape
+Copyright (c) 2026 小白151 (GitHub: JackieZ123430), Chinese translation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

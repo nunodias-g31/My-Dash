@@ -6,7 +6,7 @@
 const { PANELS, MODE, pad2 } = require('./panels');
 const { SKINS, TEXT } = require('./hud_skins');
 const { SIGN, WARN, TEXT16, LABEL, FESTA } = require('./shaders');
-const { OURS, DIAL_C } = require('./hud-draw');
+const { OURS, DIAL_C, COLOURS } = require('./hud-draw');
 const { ZERO, MAXR, PALETTES, REGEN } = require('./model');
 const { FEST } = require('./extras');
 const { Canvas } = require('./kit/canvas');
@@ -29,9 +29,9 @@ const chars = (kind, s) => String(s).split('').map((c) => kind + c);
 
 class Layers {
     constructor(cr, target) { this.cr = cr; this.target = target; this.refs = {}; this.sent = {}; }
-    effect(k, r, z, fs, time) {
+    effect(k, r, z, fs, time, klass) {
         this[k + 'Fs'] = fs;
-        const ref = this.refs[k] = this.cr.effect(Object.assign({ target: this.target, klass: 'content', z, fs }, r, time ? { time: true } : {}));
+        const ref = this.refs[k] = this.cr.effect(Object.assign({ target: this.target, klass: klass || 'content', z, fs }, r, time ? { time: true } : {}));
         this[k + 'At'] = r;
         return ref;
     }
@@ -73,14 +73,15 @@ class Layers {
             const id = k + n;
             if (!this.refs[id]) {
                 const ref = this.effect(id, { x: r[0], y: r[1], w: r[2], h: r[3] }, 3, TEXT16);
-                this.cr.bind(ref, 'u_atlas', this.refs.sheet); this.cr.uniform(ref, 'u_size', [r[2], r[3]]); this.cr.uniform(ref, 'u_sheet', [F.W, F.H]); this.cr.uniform(ref, 'u_lab', LABEL);
+                this.cr.bind(ref, 'u_atlas', this.refs.sheet); this.cr.uniform(ref, 'u_size', [r[2], r[3]]); this.cr.uniform(ref, 'u_sheet', [F.W, F.H]); this.cr.uniform(ref, 'u_lab', LABEL); delete this.sent[id + 'u_lab'];
             }
             const d = [], s = [];
             for (let i = 0; i < 16; i++) {
                 const it = all[n * 16 + i], g = it && F.g[it[0]], c = it && it[4], z = it && it[3] || 1;
                 if (g) { d.push(Math.round(it[1] + g[4] * z) - r[0], Math.round(it[2] + g[5] * z) - r[1], g[2] * z, g[3] * z); s.push(g[0] + 2048 * (c || 0), g[1], g[2], g[3]); } else { d.push(0, 0, 0, 0); s.push(0, 0, 0, 0); }
             }
-            this.u(id, 'u_d', d, { type: 'vec4' }); this.u(id, 'u_s', s, { type: 'vec4' }); this.u(id, 'u_col', [0.96, 0.98, 1, alpha]); this.u(id, 'u_acc', accent);
+            this.u(id, 'u_d', d, { type: 'vec4' }); this.u(id, 'u_s', s, { type: 'vec4' }); const ink = this.ink || { v: [0.96, 0.98, 1], l: LABEL };
+            this.u(id, 'u_col', ink.v.concat([alpha])); this.u(id, 'u_lab', ink.l); this.u(id, 'u_acc', ink.a || accent);
         }
     }
     drop() { Object.keys(this.refs).filter((k) => k !== 'sheet').concat(this.refs.sheet ? ['sheet'] : []).forEach((k) => this.cr.drop(this.refs[k])); this.refs = {}; }
@@ -119,7 +120,7 @@ class PanelScene extends Layers {
 
     /** v: modelo; d: dados do carro; o: definições; x: o resto (mudança, turbo, pneus, cronómetro...: main.js). */
     draw(v, d, o, dt, x) {
-        const F = this.F, el = v.electric > 0.5, open = Math.min(1, v.width * 1.4), def = this.def, mph = o.mph, bright = o.bright * (o.night ? 0.66 : 1);
+        const F = this.F, el = v.electric > 0.5, open = Math.min(1, v.width * 1.4), def = this.def, mph = o.mph, bright = o.bright * (o.night ? (this.def.inkN ? 0.8 : 0.66) : 1);
         this.mapA += ((this.hosted && this.live ? 1 : 0) - this.mapA) * Math.min(1, dt * 5);
         const N = (n, f) => (typeof n === 'number' && isFinite(n) ? f(n) : null), str = (n, f) => { const r = N(n, f); return r === null ? DASH : String(r); }, w = (n) => Math.max(0, Math.min(1, n || 0));
         const deg = (c) => Math.round(o.fahrenheit ? c * 9 / 5 + 32 : c), T = (c) => str(c, (n) => deg(n) + '°'), km = (n) => Math.round(mph ? n * 0.621371 : n), bar = (b) => (o.press === 'psi' ? String(Math.round(b * 14.5038)) : o.press === 'kpa' ? String(Math.round(b * 100)) : b.toFixed(1));
@@ -137,7 +138,8 @@ class PanelScene extends Layers {
         }
         if (def.curve) this.u('art', 'u_h', x.curve.uniform({ kw: 200, nm: 500 }), { type: 'vec4' });
         if (def.g) { const t = []; for (let i = 0; i < 12; i++) { const q = (o.trail && x.trail[i]) || x.g; t.push(q[0], q[1]); } this.u('art', 'u_g', t, { type: 'vec4' }); this.u('art', 'u_gm', x.gMax.map((n) => Math.min(1, n))); }
-        this.u('art', 'u_d', [v.speedRaw, 0, o.redline / MAXR, slide]); this.u('art', 'u_ac', v.pal.accent);
+        this.ink = o.night && def.inkN ? def.inkN : def.ink;
+        this.u('art', 'u_d', [v.speedRaw, o.night ? 1 : 0, o.redline / MAXR, slide]); this.u('art', 'u_ac', v.pal.accent);
 
         const ty = x.tyres || { p: {}, tgt: {}, t: {} }, K = ['FL', 'FR', 'RL', 'RR'], GR = { 'SPOT ON': 'PERFEITA', EARLY: 'CEDO', LATE: 'TARDE', LIMITER: 'LIMITE', 'COLD REV': 'MOTOR FRIO' };
         const say = {
@@ -239,7 +241,8 @@ class HudGauge extends Layers {
     tick(v, o) {
         const f = this.f; if (!this.refs.gauge || !f) return;
         const rpm = (isFinite(f.d.rpm) ? f.d.rpm : 0) / MAXR, p = this.playing, cue = f.cue, flash = f.opts.lights && (cue.shift || cue.limiter) ? (f.blink ? 1 : -1) : 0;
-        const pal = o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
+        const hex = (c) => (COLOURS[c] ? [1, 3, 5].map((i) => parseInt(COLOURS[c].slice(i, i + 2), 16) / 255) : null), own = hex(o.bar), pal = own ? { c: [own.map((n) => n * 0.45), own, own.map((n) => n * 0.4 + 0.6)] } : o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
+        this.u('gauge', 'u_rd', hex(o.red) || [0.92, 0.22, 0.25]);
         this.u('gauge', 'u_v', p ? [0, Math.min(1, rpm), Math.min(1, rpm), 0] : [v.a, v.b, v.m, v.regen]); this.u('gauge', 'u_w', p ? [1, rpm, -1, 0] : [v.width, v.power, v.pulse, v.electric]);
         this.u('gauge', 'u_k', [ZERO, f.redline / MAXR, this.kind === 'dial' ? 1 : 0.62, v.phase]); this.u('gauge', 'u_al', [o.bright]);
         this.u('gauge', 'u_sh', [!p && v.electric > 0.5 ? 0 : flash, f.shift / MAXR, !p && v.electric > 0.5 ? 0 : (f.peak || 0) > f.d.rpm + 150 ? Math.min(1, f.peak / MAXR) : 0, 0]);
@@ -247,4 +250,4 @@ class HudGauge extends Layers {
     }
     drop() { if (this.cr && this.refs.gauge) this.cr.drop(this.refs.gauge); this.refs = {}; this.sent = {}; this.style = ''; this.f = null; }
 }
-module.exports = { PanelScene, HudGauge, row, flat };
+module.exports = { Layers, PanelScene, HudGauge, row, flat };
