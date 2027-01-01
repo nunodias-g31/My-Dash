@@ -11,9 +11,10 @@ My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTE
    - textos em português, letras com acentos, pressão do turbo no ID7 M, sem exclusividade do painel, e o arranque do My Dash por cima;
    - a bateria e a autonomia elétrica também chegam dos dados do My Dash e podem ser escolhidas (bcs_badges.js).
    film.js (o filme de arranque) segue a sequência do start.js deles, com outras cores, outros desenhos e sem o emblema M: GPL-3.0-or-later.
+   - em modo elétrico, a escala das rotações passa a kW.
    O aviso deles está no fim deste ficheiro.
 3. Cluster Themes, de bimmer-lab (github.com/bimmer-lab/apps), licença MIT, Copyright (c) 2026 bimmer-lab: ct_*.js, ct_hud.pack e sun.js.
-   Alterado por tools/import_ct.js: os nomes dos ficheiros e, em M e M view, as três riscas com as cores da BMW M; os dados do
+   Alterado por tools/import_ct.js: os nomes dos ficheiros e, em M e M view, as três riscas com as cores da BMW M, e a escala em kW em modo elétrico; os dados do
    híbrido vêm do My Dash. Só usamos cinco dos temas: M, M view, Vector, Sport e Retro 80s. O aviso deles está no fim.
 4. cluster_render_client.js, de Robert Nisipeanu (github.com/robertnisipeanu/idrive-apps): Mozilla Public License 2.0.
 5. Fontes de font_*.js: Barlow Condensed, Chakra Petch, Exo 2, Kanit, Manrope, Rajdhani,

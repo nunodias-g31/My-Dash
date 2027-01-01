@@ -140,6 +140,12 @@ const cu = new E.Curve(); cu.feed(4000, 350); assert.ok(Math.abs(cu.maxP - 146.6
 { const q = new Data({ info() {}, warn() {} }); assert.deepStrictEqual([q.battery, q.electric], [null, null]); q.energy({ energyDischargeHighVoltageStoragePresentDynamic: 680, energyDischargeHighVoltageStorageMaximalDynamic: 1000, electricRange: 34 }); assert.deepStrictEqual([q.battery, q.electric], [68, 34]);
     q.charge({ displayChargingConditionHighVoltageStorage: 71 }); q.eRange({ displayRangeElectricVehicle: 36 }); assert.deepStrictEqual([q.battery, q.electric], [71, 36]); }
 ['hudShowHvSoc', 'hudShowHvRange', 'hudHybridSeen', 'hvPowerShow'].forEach((k) => assert.strictEqual(def[k], true, k)); assert.strictEqual(def.hvShow, 'both');
+// a potência elétrica: kW pelo máximo das definições, medidos se os houver; a escala passa a kW com o motor parado e volta logo às rotações
+{ const { Electric, TRACK, stepFor } = require(path.join(APP, 'power')), { LIST } = require(path.join(APP, 'motores')), e = new Electric(), i = { signed: 0.5, measured: null, electric: true, mode: 'hy', max: 80, regenMax: 60, when: 'engine' }; let r;
+    assert.strictEqual(e.feed(i, 0.1).on, false); for (let n = 0; n < 12; n++) r = e.feed(i, 0.1); assert.deepStrictEqual([r.on, r.kw], [true, 40]); assert.strictEqual(e.feed(Object.assign({}, i, { signed: -0.5 }), 0.1).kw, -30);
+    assert.strictEqual(e.feed(Object.assign({}, i, { electric: false }), 0.1).on, false); ['mode', 'off'].forEach((when) => { const q = new Electric(); for (let n = 0; n < 20; n++) r = q.feed(Object.assign({}, i, { when }), 0.1); assert.strictEqual(r.on, false); });
+    for (let n = 0; n < 60; n++) r = e.feed(Object.assign({}, i, { measured: 25 }), 0.1); assert.ok(Math.abs(r.kw - 25) < 0.5); assert.deepStrictEqual([stepFor(7, 80), stepFor(8, 80), stepFor(7, 200)], [15, 10, 30]);
+    Object.keys(LIST).concat(PN).forEach((k) => { const t = TRACK[k]; assert.ok(t && (t.n || t.seg), 'sem faixa de potência: ' + k); t.t.forEach((q) => assert.ok(q.a || (q.p.length >= 2 && q.p.length <= 17), k)); }); }
 // as definições do Redline que o HUD lê existem todas
 const hudJs = fs.readFileSync(path.join(APP, 'hud.js'), 'utf8'), keys = spec.settings.map((q) => q.key), known = ['hud', 'hudStyle', 'hudComfortMode', 'hudComfortSetup', 'hudHybridMode', 'hudHybridSetup', 'hudMEnabled', 'hudGearFont', 'hudComfort'];
 (hudJs.match(/get\('(\w+)'\)/g) || []).map((q) => q.slice(5, -2)).forEach((k) => assert.ok(keys.indexOf(k) >= 0 || known.indexOf(k) >= 0, 'definição em falta: ' + k));

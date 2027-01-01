@@ -566,7 +566,7 @@ function drawRamp(cv, f, layer, h) {
             const lab = max <= 9000 ? 2000 : 3000;
             for (let r = 0; r <= max; r += lab) {
                 const p = rAtS(rS(r, max)), x = r === 0 ? p[0] : p[0], y = r === 0 ? p[1] + 8 + dn : RP.ky + D1 + 4 + dn;
-                sqText(cv, String(r / 1000), x, y, 10, RC.text, 'center');
+                sqText(cv, String(r / 1000 * (f.kwStep || 1)), x, y, 10, RC.text, 'center');
             }
         }
         if (fg && isNum(d.rpm) && d.rpm > 50) {

@@ -14,7 +14,7 @@ const { Guard } = require('./guard');
 const { Data, find } = require('./data');
 const { PanelScene, HudGauge, Layers } = require('./scene');
 const { PANELS, curtain } = require('./panels');
-const { LIST, Motores, Slots } = require('./motores'), { HybridBadge } = require('./hybrid_badge');
+const { LIST, Motores, Slots } = require('./motores'), { HybridBadge } = require('./hybrid_badge'), { Electric, PowerTrack, TRACK } = require('./power');
 const { OURS } = require('./hud-draw');
 const Extras = require('./extras');
 const Redline = require('./redline'), Film = require('./film');
@@ -51,6 +51,7 @@ function engine(ctx) {
     const guard = new Guard(() => (BENCH ? 1e6 : os.uptime()));      // (no simulador não há arranque)
     const media = new Extras.Media(log), drag = new Extras.Drag(ctx.dataDir, log), curve = new Extras.Curve(), trip = new Extras.Trip();
     const seen = {}, first = (what, raw) => { const k = what + JSON.stringify(raw); if (!seen[k] && Object.keys(seen).length < 40) { seen[k] = 1; log.info(what + ': ' + JSON.stringify(raw)); } };
+    const electric = new Electric(); let elNow = { on: false, kw: 0, max: 80, regenMax: 60 };
     let want = { panel: null, hud: null }, demoNow = null, sample = null, failed = '', shown = null, scene = null, cr = null, closeT = null, said = '', last = Date.now();
     const say = (s) => { if (s !== said) { said = s; log.info(s); } };
 
@@ -68,7 +69,7 @@ function engine(ctx) {
             },
         }]),
         style: () => want.hud || 'none', hidden: () => !want.hud || !!failed, hold: () => guard.hold(), demo: () => demoNow, turn: () => sample, gauge,
-        drive: () => ({ ev: 'hybrid', hy: 'hybrid', bc: 'hybrid' }[model.in.mode] || 'sport'), soc: () => data.battery, erange: () => data.electric, percent: () => model.p, wantsIntake: () => get('intakeOn') === true && !!shown,
+        drive: () => ({ ev: 'hybrid', hy: 'hybrid', bc: 'hybrid' }[model.in.mode] || 'sport'), soc: () => data.battery, erange: () => data.electric, percent: () => model.p, electric: () => elNow, wantsIntake: () => get('intakeOn') === true && !!shown,
     });
     const car = rl.car;
 
@@ -124,8 +125,16 @@ function engine(ctx) {
         veil.b = BENCH && process.env.MYDASH_INTRO ? Number(process.env.MYDASH_INTRO) : veil.b + dt / OPEN_S; if (veil.b >= 1) { lift(); return; }
         veil.open.u('v', 'u_e', [0, veil.b, 0, 0]); veil.open.u('v', 'u_ac', accent);
     }
-    let badge = null;
-    function remove(now) { if (badge) { badge.drop(); badge = null; } if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
+    let badge = null, rail = null;
+    /* a potência elétrica agora: a medida, se "Ler a potência da bateria" a der; senão a parte do máximo que o carro anuncia, vezes os kW das definições */
+    function power(v, e, dt) { return electric.feed({ signed: v.signed, measured: isNum(e.hvMeasured) ? e.hvMeasured : null, electric: v.electric > 0.5, mode: model.in.mode, max: Number(get('evMax')) || 80, regenMax: Number(get('evRegen')) || 60, when: get('evScale') || 'engine', now: !!demoNow }, dt); }
+    /* a faixa da potência junto do conta-rotações, igual em todos os motores */
+    function track(ev, top, on, fade) {
+        const mark = get('evTrack') !== false, number = get('evNumber') !== false;
+        if (!rail && on && (mark || number) && TRACK[shown]) rail = new PowerTrack(cr, shown);
+        if (rail) { rail.spread(ext.wide()); rail.draw(ev, top, on ? (Number(get('pBright')) || 100) / 100 * (fade === undefined ? 1 : fade) : 0, { mark: mark && !(ev.on && !LIST[shown]), number: number && !(ev.on && !LIST[shown]) }); }
+    }
+    function remove(now) { if (rail) { rail.drop(); rail = null; } if (badge) { badge.drop(); badge = null; } if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
     /** O painel fora do ecrã: a BMW volta a mostrar o seu. */
     function clear() {
         remove();
@@ -144,7 +153,7 @@ function engine(ctx) {
     });
 
     /* ---------- demonstração: uma volta de 54 s, só com o carro parado ---------- */
-    let demoT = 0, gear = 1, gearT = 0, demoWas = false;
+    let demoT = BENCH && Number(process.env.MYDASH_DEMO_T) || 0, gear = 1, gearT = 0, demoWas = false;
     function demo(dt) {
         demoT = (demoT + dt) % DEMO_S; gearT += dt;
         const at = (t) => { for (let i = 1; i < DEMO.length; i++) if (t <= DEMO[i][0]) { const a = DEMO[i - 1], b = DEMO[i], u = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u); } return 0; };
@@ -191,6 +200,7 @@ function engine(ctx) {
             hudWas = !!want.hud;
             model.motion = { calm: 0.5, normal: 1, lively: 1.8 }[get('motion')] || 1;
             const v = model.step(dt), d = rl.data(), e = rl.extras(), boost = rl.boost();
+            const el = elNow = power(v, e, dt);
             if (BENCH && process.env.MYDASH_INTRO) { v.intro = Number(process.env.MYDASH_INTRO); v.show = 0; }      // (simulador: fixar o arranque num instante)
             gauge.tick(v, { color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
 
@@ -216,9 +226,10 @@ function engine(ctx) {
             if (moving()) lift();
             if (LIST[shown]) {
                 // a bateria, a autonomia elétrica e a potência, lidas uma vez e iguais para todos os temas
-                const inf = demoOn ? DEMO_INFO(now) : data.view(now, 46), hv = { soc: inf.soc, far: inf.erange, gain: v.signed < -0.02 && v.electric > 0.5, pct: v.electric > 0.5 ? Math.round(v.signed * 100) : 0, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
+                const inf = demoOn ? DEMO_INFO(now) : data.view(now, 46), hv = { soc: inf.soc, far: inf.erange, gain: el.kw < -1, pct: Math.round(el.kw), max: el.max, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
                 if (shown[0] === 'c') { if (!badge && cr.ready) badge = new HybridBadge(cr); if (badge) badge.draw(hv, v.pal.accent, (Number(get('pBright')) || 100) / 100); }
-                const why = ext.tick({ hv, id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
+                track(el, ext.top(shown, el.max), cr.ready && ext.ready() && !(veil && (veil.film || veil.b < 0.9)));
+                const why = ext.tick({ hv, ev: el, id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
                 if (why) { failed = 'o cluster-render não desenhou: ' + why; log.warn(failed); }
                 return;
             }
@@ -229,7 +240,8 @@ function engine(ctx) {
                 tyres: e.tyres, g, gRaw: gr, gMax: trip.g, gBest: trip.best * R, trail: trip.trail, avg: trip.avg(), peakBoost: trip.peakBoost, point: sp && sp.rpm, last: rl.lastShift(), lights: rl.lights(), drag: drag.view(), curve, music: demoOn ? { title: 'Título da música', artist: 'Artista', share: demoT / DEMO_S } : media.view(),
             };
             scene.map(!!get('mapOn') && mapShowing(now));
-            scene.draw(v, demoOn ? DEMO_INFO(now) : data.view(now, Number(get('tank')) || 46), Object.assign(options(get, now), { redline: rl.redline() }), dt, x);
+            scene.draw(v, demoOn ? DEMO_INFO(now) : data.view(now, Number(get('tank')) || 46), Object.assign(options(get, now), { redline: rl.redline() }), dt, x, el);
+            track(el, el.max, v.show > 0.5, v.show);
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
     process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });

@@ -410,7 +410,7 @@ function build(s, S_, fx, text) {
     const F = fonts(s), line = (name, font, x, y, w, align, color, g, o) => { const { X, Y, z } = at(g), f = F[font], h = f.lineHeight, gap = Math.round({ pkbig: 19, pkgear: 13, pkfoot: 11, pkbar: 11, pkrange: 6, pkunit: 6, pkslim: 7 }[font] * z), W = Math.round(w * z), x0 = align === 'left' ? X(x) : align === 'right' ? X(x) - W + gap : X(x) - Math.round((W - gap) / 2);
         text(name, font, [x0, Y(y), W, h], color, align, Object.assign({ n: 12, at: 0.45, size: h }, o)); };
     { const f = F.pkrev, parts = {}, { X, Y, z } = at('rev'), r = [X(20), Y(74), Math.round(2000 * z), f.lineHeight]; for (let i = 0; i <= n; i++) parts['n' + i] = [X(REV.at[0] + (REV.at[1] - REV.at[0]) * i / n) - r[0] + Math.round(2 * z), f.lineHeight / 2, 'center'];
-        s.group('figs', 'pkrev', r, ink, parts, { n: 12, at: 0.45, size: f.lineHeight }); for (let i = 0; i <= n; i++) s._say('n' + i, i); }
+        s.group('figs', 'pkrev', r, ink, parts, { n: 40, at: 0.45, size: f.lineHeight }); for (let i = 0; i <= n; i++) s._say('n' + i, i); }
     line('speed', 'pkbig', 1224, 206, 600, 'right', ink, 'num', { n: 4 }); line('unit', 'pkunit', 1262, 324, 200, 'left', ink, 'num', { n: 4 });
     line('range', 'pkrange', 370, 318, 300, 'center', ink, 'left', { page: 'empty' });
     line('p_a', 'pkfoot', 290, 244, 440, 'center', ink, 'left', { page: 'trip power temps g' }); line('p_b', 'pkfoot', 290, 318, 440, 'center', ink, 'left', { page: 'trip power temps g' });

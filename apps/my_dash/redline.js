@@ -181,8 +181,10 @@ function start(ctx0, src) {
         // a carga que o carro anuncia serve, sem perguntar à bateria
         const s = src.soc ? src.soc() : null; if (s !== null) e.hvSoc = s;
         const far = src.erange ? src.erange() : null; if (far !== null) e.hvRange = far;
-        e.pct = src.percent ? src.percent() : null;
-        return d ? Object.assign(e, d.extras, { kmh: d.speed }) : e;
+        e.pct = src.percent ? src.percent() : null; if (d) Object.assign(e, d.extras, { kmh: d.speed });
+        // a potência elétrica: a medida na bateria, se for lida; senão a que o painel mostra (power.js)
+        const el = src.electric ? src.electric() : null; e.hvMeasured = !d && G.isNum(e.hvKw) ? e.hvKw : null; if (el && (d || e.hvMeasured === null)) e.hvKw = el.kw; if (el) e.hvBarKw = [el.regenMax, el.max];
+        return e;
     };
     const hvReads = { start: (w) => electrical.start(Object.assign({}, w, src.soc && src.soc() !== null ? { hvSoc: false, hv: !!w.hvKw } : {})), stop: () => electrical.stop() };
     hud = Hud.start(ctx, {
@@ -191,7 +193,7 @@ function start(ctx0, src) {
         ringing: () => call.ringing(), indicators: () => (demo() ? demo().indicators || indicators.value() : indicators.value()), mirrorLamps,
         peak: () => peakRpm, chip: () => (lastShift && graded(lastShift) && Date.now() - lastShift.at < 1500 ? { verdict: lastShift.verdict, at: lastShift.at } : null),
         mode: modeNow, launch: (now, mph) => launch.last(now, mph), driveMode: () => src.drive(), boost: boostNow, extras,
-        gauge: src.gauge, hidden: src.hidden, hold: src.hold,
+        electric: src.electric, gauge: src.gauge, hidden: src.hidden, hold: src.hold,
     });
     const blink = () => Math.floor(Date.now() / 100) % 2 === 0;
     return {

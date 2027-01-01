@@ -1552,6 +1552,7 @@ class HudApp {
         const rpm = isNum(this.rpmF) ? this.rpmF : d.rpm;
         // the count-in (setting "shiftCue"): "now" is the cue's early, latched flash (shift_cue.js), else the rpm at the point
         sp.now = this._countIn() ? this.cue.now.shift : isNum(rpm) && rpm >= sp.rpm;
+        if (this.kwOn) sp.now = false;
         sp.oilCold = isNum(d.oil) && d.oil < 80;
         return sp;
     }
@@ -1744,6 +1745,7 @@ class HudApp {
      *  redline, but always covering at least the last 500 rpm (the M40i's scale ends right at its 7000 redline),
      *  orange over the 700 rpm before the red. */
     _redMarks(max) {
+        if (this.kwOn) return [2, 2];
         const redFrom = Math.min(this.setting('redline'), max - 500) / max;
         return [redFrom, redFrom - 700 / max];
     }
@@ -1827,6 +1829,7 @@ class HudApp {
                 const kw = Math.max(0, d.torque) * rpm / 9549;
                 return String(Math.round(this._us('power') ? kw * 1.341 : kw));
             }
+            case 'kwUnit': return this.kwOn ? 'KW' : 'RPM';
             case 'eRange': return isNum(this.hvFar) ? String(Math.round(us ? this.hvFar * 0.621371 : this.hvFar)) : '--';
             case 'ePower': return isNum(this.hvPct) ? String(this.hvPct) : '--';
             case 'hvSoc': { const v = this._raw('hvSoc'); return isNum(v) ? String(Math.round(v)) : '--'; }
@@ -1849,7 +1852,7 @@ class HudApp {
             }
             case 'gBest': return this.gBest.total > 0 ? this.gBest.total.toFixed(2) : '--';
             case 'gMax': return this._gRange(null).toFixed(1);
-            case 'rpm': case 'rpm10': return isNum(this.rpmShown) ? String(this.rpmShown) : (tok === 'rpm' ? '--' : '----');
+            case 'rpm': case 'rpm10': if (this.kwOn) return '0'; return isNum(this.rpmShown) ? String(this.rpmShown) : (tok === 'rpm' ? '--' : '----');
             case 'shiftAt': return String(this._shift().rpm);
             case 'lastShift': return this.score.last ? String(this.score.last.rpm) : '--';
             case 'lastGears': { const l = this.score.last; return l && l.from !== '?' ? l.from + ' > ' + l.to : ''; }
@@ -1943,7 +1946,7 @@ class HudApp {
         return p ? [p.lat, p.lon] : [tz.FALLBACK.lat, tz.FALLBACK.lon];
     }
 
-    _resolve(template) { return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
+    _resolve(template) { if (String(template).charAt(0) === '~') { const p = String(template).slice(1).split('|'); return p[1] === undefined ? String(Number(p[0]) * (this.kwOn ? this.kwStep : 1)) : p[this.kwOn ? 1 : 0]; } return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
 
     /* ---------------- layers ---------------- */
 
@@ -2641,10 +2644,10 @@ class HudApp {
         if (!this.client.ready) return;
         // shift light: blink the whole bar at 8 Hz once the rpm reaches the redline
         const rpm = this._raw('rpm');
-        const flashing = isNum(rpm) && rpm >= this.setting('redline') - 150;
+        const flashing = !this.kwOn && isNum(rpm) && rpm >= this.setting('redline') - 150;
         this.flash = flashing ? Math.floor(now / 62.5) % 2 === 0 : false;
         // the count-in's latched flash: the shift bars and arcs flash with it at 5 Hz (shift_cue.js)
-        if (!flashing && this._countIn() && this.cue.now.shift) this.flash = this.cue.blink(now);
+        if (!flashing && !this.kwOn && this._countIn() && this.cue.now.shift) this.flash = this.cue.blink(now);
         this.widgets.forEach((x) => this._guard('widget ' + x.w.id, () => this._update(x, now, false)));
     }
 
@@ -2666,7 +2669,7 @@ class HudApp {
     /** BMW-like tach: a 120 ms filter, and a readout that moves in 50 rpm steps, only by 40 rpm or more. */
     _smoothRpm(now) {
         const test = this._testRpm(now);
-        const raw = isNum(test) ? test : this.car.data().rpm;
+        const raw = this.kwOn ? Math.max(0, this.kw) / this.kwStep * 1000 : isNum(test) ? test : this.car.data().rpm;
         const dt = this.lastTickT ? Math.min(500, now - this.lastTickT) : 0;
         this.lastTickT = now;
         if (!isNum(raw)) { this.rpmF = null; this.rpmShown = null; return; }
@@ -2676,6 +2679,12 @@ class HudApp {
 
     _update(x, now, force) {
         const w = x.w;
+        if (x.kwOn !== undefined ? x.kwOn !== this.kwOn : this.kwOn) {
+            const red = (max) => { const m = this._redMarks(max); x.c.uniform(x.ref, 'u_redFrom', [m[0]]); if (w.type !== 'vdash') x.c.uniform(x.ref, 'u_orange', [m[1]]); };
+            if (w.type === 'sdash') red(w.rpmMax || 8000); else if (w.type === 'mview') red(MVIEW_RPM); else if (w.type === 'vdash') red(VDASH_RPM); else if (w.type === 'mtach') red(w.max || 8000); else if (w.type === 'scale') this._paintScale(x);
+            else if (w.type === 'shiftbar') { const max = this._barMax(), r = this.setting('redline'), t = this.theme; x.c.uniform(x.ref, 'u_midAt', [this.kwOn ? 2 : t.bar.midAt === 'shift' ? (r - 1500) / max : t.bar.midAt]); x.c.uniform(x.ref, 'u_highAt', [this.kwOn ? 2 : (r - 500) / max]); }
+        }
+        x.kwOn = !!this.kwOn;
         if (w.type === 'atext') {
             if (!force && now - x.lastPaint < (w.rate || TEXT_MS)) return;
             const s = this._resolve(w.text);
@@ -3065,12 +3074,12 @@ class HudApp {
             .sort((a, b) => b.y - a.y)[0];
         if (bar && this._wings(bar)) { this._blit(x, null, Buffer.alloc(w.w * w.h * 4, 0)); return; }
         for (let i = 0; i < n; i++) {
-            const label = String(i);
+            const label = String(i * (this.kwOn ? this.kwStep : 1));
             const lw = textRaster.measure(label, w.font, 0);
             const cx = i / (n - 1) * w.w;
             const left = Math.round(Math.max(0, Math.min(w.w - lw, cx - lw / 2)));
             const one = textRaster.mask(w.w, w.h, label, { font: w.font, x: left });
-            const into = w.redFrom && i * 1000 >= red ? hot : m;
+            const into = w.redFrom && !this.kwOn && i * 1000 >= red ? hot : m;
             for (let k = 0; k < m.length; k++) if (one[k] > into[k]) into[k] = one[k];
         }
         const buf = textRaster.tint(m, w.w, w.h, { color: color(this.theme, w.color || 'dim'), font: w.font });

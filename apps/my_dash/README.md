@@ -13,7 +13,13 @@ Painéis de ecrã inteiro e HUD para o iDrive 7 (MGU), pensados para o G31 530e.
 Cerca de oito segundos: faixas de cor, o símbolo da skin em grande, cortes para preto, moldura de linhas, símbolo a brilhar e os mostradores a abrir. A sequência é a mesma em todas; cores, direção, fundo e símbolo são de cada skin. Escolhe-se *Completo*, *Curto* ou *Só abertura*. Ao mudar de modo de condução só corre a abertura; com o carro a andar é interrompido.
 
 ## Híbrido
-Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a autonomia elétrica. Nos nossos onze painéis estão sempre visíveis; nos temas do BCS CLUSTER e do Cluster Themes escolhe-se bateria e autonomia, só uma delas ou nenhuma, e no HUD liga-se cada valor à parte. A potência elétrica aparece nos nossos painéis em modo elétrico e, se ligada, nos cinco do Cluster Themes; nos do BCS CLUSTER não há. Um valor que o carro não diga não aparece. Nos esquemas normal, cápsula, digital e Arc do HUD, a nota da passagem tapa um ou ambos os valores por instantes.
+Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a autonomia elétrica. Nos nossos onze painéis estão sempre visíveis; nos temas do BCS CLUSTER e do Cluster Themes escolhe-se bateria e autonomia, só uma delas ou nenhuma, e no HUD liga-se cada valor à parte. Um valor que o carro não diga não aparece. Nos esquemas normal, cápsula, digital e Arc do HUD, a nota da passagem tapa um ou ambos os valores por instantes.
+
+## Potência elétrica e regeneração
+- Ao lado do conta-rotações de cada painel, uma faixa segue a curva dele: azul a puxar, verde a regenerar, com o valor em kW. No ID7 M, no M e na Pista, o ramo esquerdo é a regeneração e o direito a potência; no Híbrido é o próprio anel esquerdo; no Pocket Racer é cheia a puxar e às riscas a regenerar.
+- Com o motor a gasolina parado, o conta-rotações passa a kW: números, unidade e agulha, sem zona vermelha nem luzes de passagem. Pode limitar-se ao modo ELECTRIC ou desligar-se (*Painel: híbrido*).
+- Os kW são **estimados**: o carro anuncia uma parte do máximo, que se multiplica pelos valores de *Potência elétrica máxima* (80 kW, o do 530e) e *Regeneração máxima* (60 kW, suposição nossa a acertar no carro). Com *Potência da bateria (pergunta à bateria)* ligada no HUD, usa-se a potência medida.
+- No HUD, uma barra com zero ao meio mostra regeneração e potência em quase todos os esquemas. Em elétrico, a barra das rotações passa também a kW. *Só luzes* mostra apenas o número e *asas* só a barra, em elétrico.
 
 ## Painel
 - M Sport, M Road, ID7 M e Neon Coast têm páginas (mapa, música, força G, viagem, potência, temperaturas, pneus), trocadas com o botão BC do volante; o Pocket Racer tem as que cabem nele. Mostram a bateria e, se o carro os disser, o cruise control e as portas abertas.
@@ -35,7 +41,7 @@ As luzes de aviso, a letra P/R/N/D e o sinal de limite nos temas do BCS CLUSTER.
 Precisa de `cluster-render` 0.11.8, `idrive7-renderd` 2.1.15 e, para o mapa, *Maps on cluster*. O BCS NAV, o BCS CLUSTER, o Cluster Themes e o HUD do Redline têm de estar desligados. Primeira vez com o carro parado: *Demonstração*, depois *Ligar painel* e *Ligar HUD*.
 
 ## Desenvolver
-- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
+- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `power.js`, `kw.js`: potência junto do conta-rotações e escala em kW; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
 - Os ficheiros `bcs_*` e `ct_*` não se editam à mão: saem de `tools/import_bcs.js` e `tools/import_ct.js`, com as nossas alterações lá escritas.
 - `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`, `tools/bake_marks.py`; testes: `node kit/tools/test_my_dash.js`.
 

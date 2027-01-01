@@ -6,6 +6,7 @@
  * Só um está no ecrã de cada vez; os sinais do carro lêem-se a partir do primeiro uso.
  */
 const fs = require('fs'), path = require('path');
+const { stepFor } = require('./kw');
 
 const LIST = {
     b_msport: { name: 'M Sport', of: 'msport', hud: 'ramp' }, b_mroad: { name: 'M Road', of: 'mroad', hud: 'arc' }, b_id7: { name: 'ID7 M', of: 'id7_m', hud: 'arc' },
@@ -28,7 +29,7 @@ class Bcs {
         this.car = new CarData({
             steps: () => s.get('ccSteps'), keepSteps: (v) => s.set('ccSteps', v),
             onSpeed: () => { if (live()) { const n = this.car.now(this.units()); this.scene.speed(n.speed, n.speedNow, n.brake); } },
-            onRpm: () => { const t = Date.now(); if (live() && t - this.rpmAt >= 16) { this.rpmAt = t; this.scene.rpm(this.car.rpm); } },
+            onRpm: () => { const t = Date.now(); if (live() && !(this.ev && this.ev.on) && t - this.rpmAt >= 16) { this.rpmAt = t; this.scene.rpm(this.car.rpm); } },
             onG: () => { const t = Date.now(); if (!live() || t - this.gAt < 40) return; this.gAt = t; const f = [this.get('gFlipLat') ? -1 : 1, this.get('gFlipLong') ? -1 : 1]; this.scene.g(this.car.gLat * f[0], this.car.gLong * f[1]); },
             onBc: () => { if (live()) this.scene.next(); },
         });
@@ -44,6 +45,20 @@ class Bcs {
             nmPeak: this.nm, powerPeak: Math.round(this.top * pf), power: Math.round(kw * pf), powerUnit: { ps: 'cv', hp: 'hp', kw: 'kW' }[u.power], fuelL: 28, fuel: 0.62, cc: d.speed > 60 ? { on: true, what: 'acc', set: Math.round(90 * k) } : null, hv: { soc: 68, far: Math.round(34 * k), gain: e.hvKw < 0 }, clock: u.clock === '12' ? (h.getHours() % 12 || 12) + ':' + two(h.getMinutes()) : two(h.getHours()) + ':' + two(h.getMinutes()), half: '', outside: '+17.0',
             factory: false, use: ['5.4', 'L/100 km', 0.27], trip: '86', way: '86', brake: e.gLong < -0.12 || d.speed < 0.8, range: Math.round(412 * k), odo: 48210, farUnit: u.speed === 'mph' ? 'mi' : 'km', gLat: e.gLat, gLong: e.gLong, gOk: true, peak: this.gTop };
     }
+    /* os kW do fim da escala do conta-rotações (as marcas são as dos milhares) */
+    kwTop(max) { const n = Math.ceil((Math.round(this.o.redline() / 50) * 50 + 500) / 1000); return n * stepFor(n, max); }
+    /* só elétrico: os números, a unidade e a agulha em kW, sem zona vermelha nem luzes de passagem; a gasolina: tudo como era */
+    kwScale(d) {
+        const s = this.scene, ev = this.ev, on = !!ev.on; if (!s) return;
+        const n = Math.round(s.max / 1000), step = stepFor(n, ev.max), th = s.o.theme; if (on) d.rpm = Math.max(0, ev.kw) / step * 1000;
+        if (!s.built || !s.L || !s.L.tach) return;
+        const say = (i) => String(on ? i * step : i), part = (r) => Math.round(r / s.max * 1000) / 1000;
+        for (let i = 0; i <= n; i++) ['n', 'nL', 'nR'].forEach((k) => s._say(k + i, say(i)));
+        s._say('tach_unit', on ? 'kW' : 'rpm x 1000'); s._say('ru', on ? 'kW' : '1/min x1000'); s._say('x1000', on ? 'kW' : '1/min x1000');
+        ['shift', 'shift2', 'hex', 'hex2'].forEach((k) => { if (s.L[k] && th !== 'id7_m' && th !== 'pocket_racer') { s._uni(k, 'u_from', on ? 2 : part(s.o.shift * 0.745)); s._uni(k, 'u_to', on ? 3 : part(s.o.shift)); } });
+        if (th === 'id7_m') { if (this.zone === undefined || this.zoneOf !== s) { this.zoneOf = s; this.zone = s.skin.zoneOf(s); } ['railL', 'railR'].forEach((k) => { s._uni(k, 'u_red', on ? -2000 : this.zone[0]); s._uni(k, 'u_yel', on ? -2000 : this.zone[1]); }); } else ['marks', 'tach'].forEach((k) => { if (s.L[k] && !(k === 'tach' && th === 'mroad')) s._uni(k, 'u_red', on ? 2 : part(s.o.redline)); });
+        if (s.L.figH) s._uni('figH', 'u_color', on ? [1, 1, 1, 1] : s.L.figH.geo.color);
+    }
     tick(q) {
         this.listen(); this.demo = q.demo;
         const g = (k) => this.get(k), M = require('./bcs_themes'), red = Math.round(this.o.redline() / 50) * 50, th = LIST[q.id].of, pages = PAGES.filter((p) => g('tp_' + p) !== false).concat(g('assist') ? ['acc'] : []), page = g('tPage');
@@ -56,6 +71,7 @@ class Bcs {
         }
         const d = q.demo ? this.demoNow(q) : this.car.now(this.units());
         if (!q.demo) { const m = { ev: 'ELECTRIC', hy: 'HYBRID', bc: 'BATTERY' }[q.mode]; if (m) d.modeName = m; d.nm = q.electric ? 0 : d.nm; }
+        this.ev = q.ev; this.kwScale(d);
         const turbo = q.demo ? q.demo.boost : this.o.boost(); if (typeof turbo === 'number') d.boost = turbo;      // (o ID7 M deles não conhecia o sinal)
         // a bateria: a que o My Dash leu, se o tema não a reconheceu sozinho; o texto é o escolhido em "Híbrido"
         { const h = q.hv, kb = q.hv.mph ? 0.621371 : 1, soc = d.hv ? d.hv.soc : h.soc, far = d.hv && d.hv.far !== null ? d.hv.far : h.far === null ? null : Math.round(h.far * kb), px = th === 'pocket_racer', unit = h.mph ? 'mi' : 'km';
@@ -117,11 +133,15 @@ class Ct {
             this.app = new App(Object.assign({}, this.ctx, { settings, dataDir: dir, spec: Object.assign({}, this.ctx.spec, { config: this.spec.config }) })); this.app.start(); return '';
         }
         const turbo = demo ? q.demo.boost : this.o.boost(); if (typeof turbo === 'number') { this.app.boostFes = turbo; this.app.boostFesAt = q.now; }
-        { const a = this.app, h = q.hv; a.hvGiven = h.soc !== null; if (h.soc !== null) { a.hvSoc = h.soc; a.hvSocAt = q.now; } a.hvFar = h.far; a.hvPct = h.pct; }
+        { const a = this.app, h = q.hv; a.hvGiven = h.soc !== null; if (h.soc !== null) { a.hvSoc = h.soc; a.hvSocAt = q.now; } a.hvFar = h.far; a.hvPct = h.pct; a.kwOn = q.ev.on; a.kw = q.ev.kw; a.kwStep = stepFor(this.marks(id), q.ev.max); }
         if (demo !== this.demo) { this.demo = demo; this.emit('demo'); }
         if (id !== this.now) { this.now = id; this.emit('hudLayout'); }
         return '';
     }
+    marks(id) { return { m: 7, mview: 8, vector: 8, sport: 7 }[id] || Math.ceil(this.read('redline') / 1000); }
+    kwTop(max, id) { const n = this.marks(LIST[id].of); return n * stepFor(n, max); }
+    /* o mapa aberto no meio: as skins M afastam os ramos */
+    wide() { try { return !!this.app && this.app.setting('mapUp') === true; } catch (e) { return false; } }
     ready() { return !!this.app && !!this.app.targetState && this.app.targetState.state === 'shown'; }
     /* as rotações sobem e descem uma vez, como nos outros */
     sweep() { if (this.app) { try { this.app.testShift(); } catch (e) { /* sem carro */ } } }
@@ -152,6 +172,8 @@ class Motores {
         this.on = e; return e.tick(q);
     }
     ready() { return !!this.on && this.on.ready(); }
+    top(id, max) { return (id[0] === 'b' ? this.b : this.c).kwTop(max, id); }
+    wide() { return this.on === this.c && this.c.wide(); }
     sweep() { if (this.on === this.c) this.c.sweep(); }
     stop(now) { if (!this.on) return true; if (!this.on.stop(now)) return false; this.on = null; return true; }
 }

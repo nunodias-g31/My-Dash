@@ -35,7 +35,7 @@ class HybridBadge extends Layers {
         const soc = h.soc !== null && h.show !== 'range' && h.show !== 'off', far = h.far !== null && h.show !== 'soc' && h.show !== 'off', A = [];
         if (soc) A.push([[Math.round(h.soc) + '%']]); if (far) A.push([[Math.round(h.far * (h.mph ? 0.621371 : 1))], [h.mph ? 'mi' : 'km', 1]]);
         this.one('a', 318, soc || far, [h.soc === null ? -1 : h.soc / 100, 0, h.gain ? 1 : 0, 0], A, accent, al);
-        this.one('b', 1062, h.power && h.show !== 'off', [Math.max(-1, Math.min(1, h.pct / 100)), 1, h.gain ? 1 : 0, 0], [[[h.pct + '%'], ['POTÊNCIA', 1]]], accent, al);
+        this.one('b', 1062, h.power && h.show !== 'off', [Math.max(-1, Math.min(1, h.pct / (h.max || 80))), 1, h.gain ? 1 : 0, 0], [[[String(h.pct)], ['kW', 1], ['POTÊNCIA', 1]]], accent, al);
     }
 }
 module.exports = { HybridBadge };

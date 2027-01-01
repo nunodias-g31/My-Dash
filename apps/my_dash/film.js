@@ -3,7 +3,8 @@
 'use strict';
 /*
  * O filme de arranque, igual em todas as skins na ideia e no tempo, e diferente em tudo o resto. A sequência e as contas são as do start.js do
- * BCS CLUSTER (GPL-3.0-or-later); as marcas (marks.js), as cores, os cortes e os fundos são nossos. O emblema M e as cores dele não estão aqui.
+ * BCS CLUSTER (GPL-3.0-or-later); as marcas (marks.js), os cortes e os fundos são nossos. O emblema M não está aqui. M Sport e M Road varrem o ecrã a azul, azul-escuro e vermelho;
+ * junto do símbolo as três faixas ficam de uma só cor (plain), para não formarem a marca da BMW.
  *   0,0  três faixas varrem e abrem até ser tudo da cor da skin      1,7  a marca, gigante, desliza sobre a cor; dois clarões
  *   4,8  os cortes fecham até ao preto                               5,5  uma linha fina desenha uma moldura
  *   6,0  a marca com brilho, as faixas acendem uma a uma             7,7  END: a skin abre-se por baixo
@@ -25,8 +26,8 @@ const GROUND = {
 };
 /* a, b, c: as três faixas; deep: a cor cheia; shape: a marca gigante por cima dela; way, back: os de cima; w, h: a moldura da linha fina */
 const LOOK = {
-    b_msport: { a: [0.86, 0.93, 1.0], b: [0.05, 0.36, 1.0], c: [0.10, 0.80, 1.0], deep: [0.02, 0.15, 0.58], shape: [0.06, 0.26, 0.42], way: 'slant', ground: 'rule' },
-    b_mroad: { a: [0.10, 0.80, 1.0], b: [0.75, 0.80, 0.90], c: [1.0, 0.14, 0.14], deep: [0.03, 0.10, 0.38], shape: [0.06, 0.24, 0.40], way: 'chev', ground: '' },
+    b_msport: { a: [0.24, 0.66, 0.96], b: [0.04, 0.14, 0.46], c: [0.93, 0.10, 0.16], deep: [0.02, 0.10, 0.42], shape: [0.06, 0.26, 0.42], way: 'slant', ground: 'rule', plain: true },
+    b_mroad: { a: [0.93, 0.10, 0.16], b: [0.04, 0.14, 0.46], c: [0.24, 0.66, 0.96], deep: [0.03, 0.10, 0.38], shape: [0.06, 0.24, 0.40], way: 'chev', ground: '', plain: true },
     b_id7: { a: [0.80, 0.83, 0.88], b: [0.42, 0.45, 0.50], c: [0.92, 0.13, 0.10], deep: [0.034, 0.036, 0.042], shape: [0.13, 0.135, 0.15], way: 'bend', ground: 'sheen' },
     b_neon: { a: [0.20, 0.90, 1.0], b: [0.72, 0.30, 1.0], c: [1.0, 0.28, 0.70], deep: [0.20, 0.03, 0.42], shape: [0.32, 0.10, 0.30], way: 'wave', ground: 'dusk', far: [0.80, 0.14, 0.44] },
     b_pocket: { a: [0.78, 0.96, 0.22], b: [0.40, 0.62, 0.12], c: [0.90, 1.0, 0.55], deep: [0.035, 0.184, 0.043], shape: [0.36, 0.50, 0.10], way: 'step', ground: 'pix' },
@@ -85,7 +86,7 @@ void main() {
             c += ${v3(o.shape)} * go * (m * (0.75 + 0.35 * e.y) + st * (i > -1.5 ? 0.35 : 0.7));
             // os clarões: pelas faixas, cada uma na sua cor, e depois a marca
             float a = t - 4.18, b = exp(-abs(t - 4.52) * (t < 4.52 ? 30.0 : 13.0));
-            c += (i < -2.5 ? A : i < -1.5 ? B : C) * 1.05 * st * step(0.0, a) * exp(-pow((k + 3.0 - a * 11.0) * 1.3, 2.0));
+            c += ${o.plain ? 'vec3(0.62, 0.72, 0.86)' : '(i < -2.5 ? A : i < -1.5 ? B : C)'} * 1.05 * st * step(0.0, a) * exp(-pow((k + 3.0 - a * 11.0) * 1.3, 2.0));
             c = mix(c, mix(A, vec3(1.0), 0.6), m * b * step(4.35, t));
             float gx = 1010.0 + (t - 1.6) * 260.0; c += mix(A, vec3(1.0), 0.5) * band(s, gx, gx + 5.0) * on(1.55, 1.65) * (1.0 - on(1.85, 2.15));
         }
@@ -105,7 +106,7 @@ void main() {
             c = max(c, mix(A, vec3(1.0), 0.3) * 0.8 * hair * on(5.95, 6.12) * (1.0 - on(6.55, 6.95)));
             if (k > -3.0 && k < 0.0) {
                 float j = i + 3.0, y = e.y - 0.26 * j, a = smoothstep(-0.55, -0.10, y) * smoothstep(1.08, 0.62, y) * on(6.25 + 0.13 * j, 6.60 + 0.13 * j);
-                c = mix(c, (j < 0.5 ? A : j < 1.5 ? B : C) * (0.80 + 0.35 * f), a * sat(min(f, 1.0 - f) * 41.0 + 0.2));
+                c = mix(c, ${o.plain ? 'vec3(0.62, 0.72, 0.86)' : '(j < 0.5 ? A : j < 1.5 ? B : C)'} * (0.80 + 0.35 * f), a * sat(min(f, 1.0 - f) * 41.0 + 0.2));
             }
             float fill = aa(sd) * on(6.02, 6.12) * (1.0 - on(6.85, 7.25)), line = aa(abs(sd + 1.9) - 1.7) * on(6.70, 7.05);
             c = mix(c, vec3(0.95, 0.97, 1.0), fill); c = mix(c, mix(vec3(0.98), mix(A, vec3(0.6), 0.5), sat(e.y)), line);

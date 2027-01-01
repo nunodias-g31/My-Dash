@@ -527,7 +527,7 @@ function build(s, S, fx, text) {
         const F = FONT[font], size = Math.round(cap * F.line / F.cap * 100) / 100, left = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, h = Math.ceil(size / 2) * 2;
         text(name, font, [Math.round(left), Math.round(y - h / 2), w, h], color.concat(1), align, Object.assign({ size: size, wide: wide }, o));
     };
-    for (let i = 0; i <= n; i++) put('n' + i, 'msnum', 1322 + 281.5 * i / n, 566 - 449.5 * i / n, 25.5, 1.32, 84, 'center', PINK, { n: 2, figure: [Math.round(i / n * 1000) / 1000, Math.round(240 / s.max * 1000) / 1000], grow: 0.26, at: 0.3 + 0.5 * i / n, text: String(i) });
+    for (let i = 0; i <= n; i++) put('n' + i, 'msnum', 1337 + 281.5 * i / n, 566 - 449.5 * i / n, 25.5, 1.32, 112, 'center', PINK, { n: 4, figure: [Math.round(i / n * 1000) / 1000, Math.round(240 / s.max * 1000) / 1000], grow: 0.26, at: 0.3 + 0.5 * i / n, text: String(i) });
     put('tach_unit', 'mstext', 1478, 65, 22, 1.0, 200, 'center', WHITE, { n: 12, at: 0.8, text: 'rpm x 1000' });
     put('gear', 'msnum', 1066, 297.5, 95.5, 1.23, 330, 'right', WHITE, { n: 3, at: 0.35 });
     put('speed', 'msnum', 1025, 421, 46.5, 1.34, 330, 'right', WHITE, { n: 3, at: 0.35 });

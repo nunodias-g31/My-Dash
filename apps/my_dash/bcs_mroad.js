@@ -554,7 +554,7 @@ function build(s, S, fx, text) {
     const kmh = s.d && s.d.speedUnit === 'mph' ? LEFT.mph : LEFT.kmh, own = (v, w) => ({ n: 4, figure: [Math.round(v * 10000) / 10000, w], near: true, at: 0.3 + 0.5 * v });
     s.speedUnit = s.d ? s.d.speedUnit : 'km/h';
     kmh.forEach((v, i) => { const o = own((LEFT.y[0] - LEFT.y[i]) / SPAN, 0.125); put('s' + i, 'mrnum', String(v), 0, LEFT.x[i], LEFT.y[i], 25, 'right', 110, BLUE, Object.assign({ text: String(v), wide: 1.042 }, o)); spd(s.L['s' + i].ref); });
-    for (let i = 0; i <= n; i++) { const q = revAt(i, n); put('n' + i, 'mrnum', String(i), q[0], 0, q[1], 27.6, 'left', 46, RED, Object.assign({ text: String(i), wide: 0.963 }, own(i / n, 1 / n))); cr.link(s.L['n' + i].ref, 'u_rpm', s.V.rpm.ref); }
+    for (let i = 0; i <= n; i++) { const q = revAt(i, n); put('n' + i, 'mrnum', String(i), q[0], 0, q[1], 27.6, 'left', 92, RED, Object.assign({ text: String(i), wide: 0.963 }, own(i / n, 1 / n))); cr.link(s.L['n' + i].ref, 'u_rpm', s.V.rpm.ref); }
     put('spd_unit', 'mstext', 'mph', 312.2, 374.2, 31.4, 23.4, 'center', 90, c3(52, 197, 253), { n: 12, at: 0.8 });
     put('speed', 'mrnum', '76', 405.6, 579.5, 316.1, 65.8, 'right', 330, WHITE, { n: 4, at: 0.35 });
     put('unit', 'mstext', 'mph', 519.5, 581.5, 373.3, 23.4, 'right', 90, SKY, { n: 12, at: 0.45 });

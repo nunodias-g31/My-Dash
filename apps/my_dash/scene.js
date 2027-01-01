@@ -72,7 +72,7 @@ class Layers {
         for (let n = 0; n * 16 < all.length || this.refs[k + n]; n++) {
             const id = k + n;
             if (!this.refs[id]) {
-                const ref = this.effect(id, { x: r[0], y: r[1], w: r[2], h: r[3] }, 3, TEXT16);
+                const ref = this.effect(id, { x: r[0], y: r[1], w: r[2], h: r[3] }, this.tz || 3, TEXT16);
                 this.cr.bind(ref, 'u_atlas', this.refs.sheet); this.cr.uniform(ref, 'u_size', [r[2], r[3]]); this.cr.uniform(ref, 'u_sheet', [F.W, F.H]); this.cr.uniform(ref, 'u_lab', LABEL); delete this.sent[id + 'u_lab'];
             }
             const d = [], s = [];
@@ -119,7 +119,10 @@ class PanelScene extends Layers {
     reconnected() { this.cuts = {}; }
 
     /** v: modelo; d: dados do carro; o: definições; x: o resto (mudança, turbo, pneus, cronómetro...: main.js). */
-    draw(v, d, o, dt, x) {
+    draw(v, d, o, dt, x, ev) {
+        // em modo elétrico a escala é em kW (power.js); sem isso, o painel fica nas rotações
+        ev = ev || { on: v.electric > 0.5, kw: v.signed * 80, max: 80 };
+        v = Object.assign({}, v, { signed: Math.max(-1, Math.min(1, ev.kw / ev.max)), electric: ev.on ? v.electric : 0 });
         const F = this.F, el = v.electric > 0.5, open = Math.min(1, v.width * 1.4), def = this.def, mph = o.mph, bright = o.bright * (o.night ? (this.def.inkN ? 0.8 : 0.66) : 1);
         this.mapA += ((this.hosted && this.live ? 1 : 0) - this.mapA) * Math.min(1, dt * 5);
         const N = (n, f) => (typeof n === 'number' && isFinite(n) ? f(n) : null), str = (n, f) => { const r = N(n, f); return r === null ? DASH : String(r); }, w = (n) => Math.max(0, Math.min(1, n || 0));
@@ -144,7 +147,7 @@ class PanelScene extends Layers {
         const ty = x.tyres || { p: {}, tgt: {}, t: {} }, K = ['FL', 'FR', 'RL', 'RR'], GR = { 'SPOT ON': 'PERFEITA', EARLY: 'CEDO', LATE: 'TARDE', LIMITER: 'LIMITE', 'COLD REV': 'MOTOR FRIO' };
         const say = {
             speed: str(v.speed, km), kmh: v.speedRaw, mph, electric: el, sport: v.mode === 'sp', mode: MODE[v.mode] || 'HYBRID', modeS: v.mode === 'bc' ? 'BATERIA' : MODE[v.mode] || 'HYBRID', status: v.status.toUpperCase(), accent: v.recup ? REGEN : v.pal.accent,
-            value: el ? (v.recup ? '-' : '') + Math.round(Math.abs(v.signed) * 100) + '%' : (Math.floor(v.rpm / 100) / 10).toFixed(1), valueName: el ? 'POTÊNCIA' : 'RPM x1000', rpmK: (Math.floor(v.rpm / 100) / 10).toFixed(1), pct: Math.round(Math.abs(v.signed) * 100) + '%',
+            value: el ? String(Math.round(ev.kw)) : (Math.floor(v.rpm / 100) / 10).toFixed(1), valueName: el ? 'POTÊNCIA kW' : 'RPM x1000', rpmK: (Math.floor(v.rpm / 100) / 10).toFixed(1), pct: Math.round(Math.abs(v.signed) * 100) + '%',
             soc: str(d.soc, (n) => Math.round(n) + '%'), fuel: str(d.fuel, (n) => Math.round(n * 100) + '%'), range: str(d.range, km), erange: str(d.erange, km), temp: str(d.outside, (n) => (deg(n) > 0 ? '+' : '') + deg(n) + '°'),
             clock: d.clock ? (o.h12 ? String(d.clock.h % 12 || 12) : pad2(d.clock.h)) + ':' + pad2(d.clock.m) : DASH, oil: T(x.oil), coolant: T(x.coolant), gearbox: T(x.gearbox), intake: T(x.iat), gear: x.gear || DASH[0],
             boost: str(x.boost, bar), torque: el ? '0' : str(x.torque, (n) => Math.round(n / 5) * 5), power: el ? '0' : str(kw, (n) => Math.round(n * pf)), uPow: { ps: 'cv', hp: 'hp', kw: 'kW' }[o.power] || 'cv', uPowL: 'POTÊNCIA',
@@ -181,8 +184,8 @@ class PanelScene extends Layers {
             },
             /** Os números à volta do instrumento: 0..7 (x1000) ou 0..100. */
             scale: (cx, cy, r, sweep) => {
-                const n = el ? 5 : 7, out = [];
-                for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * sweep; out.push(paint(row(F, chars('N', el ? i * 20 : i), cx + Math.sin(a) * r, cy - Math.cos(a) * r + 10, 0.5), 1)); }
+                const n = el ? 4 : 7, out = [];
+                for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * sweep; out.push(paint(row(F, chars('N', el ? Math.round(i * ev.max / 4) : i), cx + Math.sin(a) * r, cy - Math.cos(a) * r + 10, 0.5), 1)); }
                 t.put('esc', [Math.round(cx - r - 40), Math.round(cy - r - 40), 2 * r + 80, 2 * r + 80], out);
             },
         };

@@ -579,4 +579,6 @@ const NEED = ['ground', 'art', 'railL', 'railR', 'tach', 'tachR', 'numL', 'numR'
 const AFTER = { gone: [7.40, 7.70], slow: 1 };
 /* the M start animation, black instead of blue (start.js) */
 const START = undefined;
-module.exports = { START, AFTER, NEED, VALUES: ['shine'], SHINE, SHINE_MS, STOP_FS, FADES: true, build, draw, shift, place, left, scaleOf, FIT, SOFT, FONTS, FONT, BAKED, TEX, SHEET, FACET, HEAD, WORDS, wordsOf, POD, EDGE, AXIS, edge, yAt, atY, levelAt, inkOf, SIGN, LINE, GEAR, LAMPS, FOOT, W, H, ALBUM, part };
+/* My Dash: onde a zona vermelha e a amarela começam, para as repor ao voltar às rotações (motores.js) */
+const zoneOf = (s) => [s.o.redline, s.o.redline - ZONE].map((v) => r3(along(MARKS, v / s.max * 8)));
+module.exports = { zoneOf, START, AFTER, NEED, VALUES: ['shine'], SHINE, SHINE_MS, STOP_FS, FADES: true, build, draw, shift, place, left, scaleOf, FIT, SOFT, FONTS, FONT, BAKED, TEX, SHEET, FACET, HEAD, WORDS, wordsOf, POD, EDGE, AXIS, edge, yAt, atY, levelAt, inkOf, SIGN, LINE, GEAR, LAMPS, FOOT, W, H, ALBUM, part };

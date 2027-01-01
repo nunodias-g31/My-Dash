@@ -488,7 +488,7 @@ function optsFrom(settings, drive) {
 /** A hybrid readout's switch: on only when switched on and the car has a high-voltage battery. */
 function hybridOn(settings, key) { return settings.get('hudHybridSeen') === true && settings.get(key) === true; }
 /** The electrical readouts that need UDS reads (electrical.js start()): { hv, v12 }. */
-function electricalWants(o) { return { hv: !!(o.hvSoc || o.hvPower || o.hvBar), hvSoc: !!o.hvSoc, hvKw: !!(o.hvPower || o.hvBar), v12: !!o.volt12 }; }
+function electricalWants(o) { return { hv: !!(o.hvSoc || o.hvPower), hvSoc: !!o.hvSoc, hvKw: !!o.hvPower, v12: !!o.volt12 }; }
 
 // Legacy MDrive ControlDisplayMode, as used by controlDisplayMSystems.
 function mSetupEngineModeOf(raw) {
@@ -588,6 +588,7 @@ const MAX_READOUTS = 4;
 // the recovery / power bar's ends, kW: regen to 40, drive to 80 (a 330e's e-motor gives about 80 with XtraBoost);
 // not yet checked on a car: the log of BMW's own power meter (powerlog.js) will tell
 const HV_BAR_KW = [40, 80];
+const { stepFor } = require('./kw');
 // the layouts that draw the power bar along their own gauge (hud-m.js; hud-draw.js under the bar), outside the
 // readouts row (Minimal and Split wings have no readouts, and so no power bar)
 const METER_STYLES = Object.keys(Draw.OURS).concat(['ramp', 'arc', 'dial', 'standard', 'vector', 'digital', 'vfd', 'pill']);
@@ -686,12 +687,12 @@ function electricalItems(o, x) {
     const out = [];
     if (o.hvSoc && isNum(x.hvSoc)) out.push({ label: 'HV CHARGE', value: Math.round(clamp(x.hvSoc, 0, 100)) + '%', tone: x.hvSoc < 10 ? 'warm' : 'text', hv: true });
     if (o.hvRange && isNum(x.hvRange)) out.push({ label: o.mph ? 'MI ELÉT.' : 'KM ELÉT.', value: String(Math.round(x.hvRange * (o.mph ? 0.621371 : 1))), tone: 'text', hv: true });
-    if (o.pct && isNum(x.pct) && x.engineOff) out.push({ label: 'POTÊNCIA', value: Math.round(x.pct * 100) + '%', tone: 'text' });
+    if (o.pct && isNum(x.pct) && (x.engineOff || o.style === 'minimal' || !(o.hvBar && isNum(x.hvKw))) && !(x.engineOff && (o.style === 'digital' || o.style === 'vfd'))) out.push({ label: 'KW ELÉT.', value: String(isNum(x.hvKw) ? Math.round(x.hvKw) : Math.round(x.pct * 100) + '%'), tone: 'text', hv: o.style === 'minimal' });
+    // (My Dash: logo a seguir à carga e à autonomia, com os máximos das definições)
+    if (o.hvBar && isNum(x.hvKw)) { const k = Math.round(x.hvKw), m = x.hvBarKw || HV_BAR_KW; out.push({ label: 'KW ELÉT.', value: (k > 0 ? '+' : '') + k, tone: 'text', bar: { v: x.hvKw, lo: -m[0], hi: m[1] }, wide: true }); }
     if (o.soc12 && isNum(x.soc12)) out.push({ label: '12V CHARGE', value: Math.round(x.soc12) + '%', tone: x.soc12 < 40 ? 'hot' : x.soc12 < 60 ? 'warm' : 'text' });
     if (o.volt12 && isNum(x.v12)) out.push({ label: '12V', value: x.v12.toFixed(1), tone: x.v12 < 11.5 || x.v12 > 15 ? 'hot' : x.v12 < 12 ? 'warm' : 'text' });
     if (o.hvPower && isNum(x.hvKw)) { const k = Math.round(x.hvKw); out.push({ label: 'HV KW', value: (k > 0 ? '+' : '') + k, tone: 'text' }); }
-    // the recovery / power bar (hud-draw.js): regen left of zero, drive right, two columns wide when there's room
-    if (o.hvBar && isNum(x.hvKw)) { const k = Math.round(x.hvKw); out.push({ label: 'POWER', value: (k > 0 ? '+' : '') + k, tone: 'text', bar: { v: x.hvKw, lo: -HV_BAR_KW[0], hi: HV_BAR_KW[1] }, wide: true }); }
     if (o.hvTemp && isNum(x.hvTemp)) out.push({ label: 'HV TEMP', value: Math.round(o.fahrenheit ? x.hvTemp * 9 / 5 + 32 : x.hvTemp) + '°', tone: x.hvTemp < 5 ? 'cold' : x.hvTemp > 45 ? 'hot' : 'text' });
     if (o.hvVolt && isNum(x.hvVolt)) out.push({ label: 'HV VOLTS', value: String(Math.round(x.hvVolt)), tone: 'text' });
     return out;
@@ -1244,6 +1245,12 @@ function start(ctx, src) {
         if (flashInfo && flashInfo.fall === null && cue.fallSince !== null) flashInfo.fall = cue.fallSince;
         blink = cue.shift || cue.limiter ? Math.floor(now / BLINK_MS) % 2 === 0 : true;
         const gb = src.gearbox ? src.gearbox.value() : null;
+        // só elétrico (My Dash): a barra e os números em kW, na mesma escala do painel; sem luzes de passagem, zona vermelha nem pico
+        const el = src.electric ? src.electric() : null;
+        if (el && el.on) {
+            const top = src.maxRpm(), step = stepFor(Math.round(top / 1000), el.max);
+            return { d: Object.assign({}, d, { rpm: Math.max(0, el.kw) / step * 1000 }), kwStep: step, kw: Math.round(el.kw), shift: top, cold: false, redline: top, max: top, blink: true, cue: { from: 1e6, at: 1e6 + 1, shift: false, limiter: false, rate: 0, fallSince: null }, down: 0, peak: 0, chip: null, shake: null, readouts: readouts(d, gb, sp, o), mode: null, opts: o };
+        }
         const mode = src.mode ? src.mode() : null;
         return {
             d: isNum(show) && show !== d.rpm ? Object.assign({}, d, { rpm: show }) : d, shift: sp.rpm, cold: !!sp.cold, redline: redline, max: src.maxRpm(), blink: blink, cue: cue,

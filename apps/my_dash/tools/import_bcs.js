@@ -48,6 +48,12 @@ const FONTS = {}, FONT_FILE`, n);
         s = s.replace(/en: \{[\s\S]*?\},\n    zh:/, (m) => m.replace("since: 'Values since', factory: 'factory', trip: 'trip start', individual: 'personal reset', door: 'Door open', bonnet: 'Bonnet open', boot: 'Boot open', g: ['G-force', 'Total', 'Side', 'Ahead', 'Peak'], power: ['Power', 'Power', 'Torque', 'Peak power', 'Peak torque']",
             "since: 'Valores desde', factory: 'fábrica', trip: 'o arranque', individual: 'a reposição', door: 'Porta aberta', bonnet: 'Capô aberto', boot: 'Mala aberta', g: ['Força G', 'Total', 'Lateral', 'Frente', 'Máximo'], power: ['Potência', 'Potência', 'Binário', 'Pot. máx.', 'Bin. máx.']"));
     }
+    if (n === 'id7_m') s = must(s, 'module.exports = { START,', "/* My Dash: onde a zona vermelha e a amarela começam, para as repor ao voltar às rotações (motores.js) */\nconst zoneOf = (s) => [s.o.redline, s.o.redline - ZONE].map((v) => r3(along(MARKS, v / s.max * 8)));\nmodule.exports = { zoneOf, START,", n);
+    // a escala das rotações passa a kW em modo elétrico (motores.js): lugar para números de dois e três algarismos
+    if (n === 'msport') s = must(s, "put('n' + i, 'msnum', 1322 + 281.5", "put('n' + i, 'msnum', 1337 + 281.5", n), s = must(s, "25.5, 1.32, 84, 'center', PINK, { n: 2, ", "25.5, 1.32, 112, 'center', PINK, { n: 4, ", n);
+    if (n === 'mroad') s = must(s, "27.6, 'left', 46, RED", "27.6, 'left', 92, RED", n);
+    if (n === 'neon') { s = must(s, "face('figR', R, low, n > 8 ? 25 : 28, 12)", "face('figR', R, low, n > 8 ? 25 : 28, 40)", n); }
+    if (n === 'pocket') s = must(s, "s.group('figs', 'pkrev', r, ink, parts, { n: 12,", "s.group('figs', 'pkrev', r, ink, parts, { n: 40,", n);
     if (n === 'badges') s = must(s, "hv: h ? (a.how", "hv: h ? h.text !== undefined ? h.text : (a.how", n);      // (o texto da bateria: motores.js)
     if (n === 'neon') s = must(s, 'if (u_mark > 0.5 && z.x > 0.0', 'if (false && z.x > 0.0', n);      // (o logótipo deles ao fundo: nas cores M)
     if (n === 'id7_m') { s = s.split("'Values since'").join("'Valores desde'").split("'Values'").join("'Valores'").split("'Door open'").join("'Porta aberta'"); }

@@ -76,7 +76,7 @@ const PANELS = {
     float x = (d - R) / 15.0, bev = 0.55 + 0.45 * cos((x + 0.35) * 1.9), in_ = aa(abs(d - R) - 15.0) * on, lit = step(f, lv); vec3 col = mix(u_ac, RED, hot(f));
     c = mix(c, vec3(0.105, 0.118, 0.138) * bev, in_); c = mix(c, col * (0.22 + 0.78 * pow(clamp(f / max(lv, 0.02), 0.0, 1.0), 2.2)) * bev + 0.45 * vec3(1.0) * exp(-pow((f - lv) * 34.0, 2.0)), in_ * lit);
     c += col * 0.42 * lit * on * gl(abs(d - R) - 15.0, 13.0) * smoothstep(0.0, 1.0, f / max(lv, 0.02)); c = mix(c, vec3(1.0), ln((f - lv) * 4.7124 * d, 1.3) * step(abs(d - R), 20.0) * on);
-    float n = mix(35.0, 50.0, u_a.w), j = floor(f * n + 0.5), big = step(mod(j, mix(5.0, 10.0, u_a.w)), 0.5), t = ln((f - j / n) * 4.7124 * d, 0.35 + 0.5 * big) * step(R - 30.0 - 9.0 * big, d) * step(d, R - 22.0) * step(-0.005, f) * step(f, 1.005);
+    float n = mix(35.0, 40.0, step(0.5, u_a.w)), j = floor(f * n + 0.5), big = step(mod(j, mix(5.0, 10.0, step(0.5, u_a.w))), 0.5), t = ln((f - j / n) * 4.7124 * d, 0.35 + 0.5 * big) * step(R - 30.0 - 9.0 * big, d) * step(d, R - 22.0) * step(-0.005, f) * step(f, 1.005);
     c = mix(c, mix(W * 0.75, RED, hot(j / n + 0.001)), t);
     float fb = atan(q.x, q.y) / 1.40 + 0.5; c = mix(c, mix(vec3(0.05), RG, step(1.0 - fb, rg)), aa(abs(d - R) - 3.0) * step(0.0, fb) * step(fb, 1.0));
     float m = box(p, u_map, 22.0); c = glass(c, m, (p.y - u_map.y) / u_map.w); c = still(c, p, m);
@@ -98,7 +98,7 @@ const PANELS = {
         c = mix(c, vec3(0.009, 0.011, 0.015), aa(d - R - 6.0)); c += u_ac * 0.05 * exp(-d / 120.0) * step(d, R);
         float sw = clamp(1.0 - (v - f) / 0.30, 0.0, 1.0) * step(f, v) * on; vec3 col = A ? u_ac : mix(u_ac, RED, hot(v));
         c += col * sw * sw * 0.55 * smoothstep(R - 95.0, R - 6.0, d) * step(d, R - 4.0); c = mix(c, mix(vec3(0.17, 0.19, 0.22), W, 0.10), ln(d - R, 0.8)); c = mix(c, col, ln(d - R, 1.8) * step(f, v) * on); c += col * 0.35 * step(f, v) * on * gl(abs(d - R) - 2.0, 9.0);
-        float n = A ? 48.0 : 35.0, sub = A ? 4.0 : 5.0; if (!A && u_a.w > 0.5) { n = 50.0; sub = 10.0; } float j = floor(f * n + 0.5), big = step(mod(j, sub), 0.5), near = exp(-abs(j / n - v) * 7.0);
+        float n = A ? 48.0 : 35.0, sub = A ? 4.0 : 5.0; if (!A && u_a.w > 0.5) { n = 40.0; sub = 10.0; } float j = floor(f * n + 0.5), big = step(mod(j, sub), 0.5), near = exp(-abs(j / n - v) * 7.0);
         c = mix(c, A ? W : mix(W, RED, hot(j / n + 0.001)), ln((f - j / n) * 4.5 * d, 0.2 + 0.8 * big) * step(R - 17.0 - 9.0 * big, d) * step(d, R - 9.0) * step(-0.005, f) * step(f, 1.005) * (0.30 + 0.70 * max(near, 0.55 * big)));
         float an = (v - 0.5) * 4.5; vec2 nd = vec2(sin(an), -cos(an)); float al = dot(q, nd), ac = abs(dot(q, vec2(-nd.y, nd.x))); c = mix(c, vec3(1.0), aa(ac - mix(1.0, 3.6, (al - 130.0) / 100.0)) * step(134.0, al) * step(al, R - 3.0)); c += col * 0.8 * exp(-ac / 6.0) * step(134.0, al) * step(al, R) * smoothstep(134.0, R, al);
         md = min(md, smoothstep(0.0, 1.0, (d - R - 6.0) / 2.0));
@@ -179,7 +179,7 @@ const PANELS = {
     hibrido: { name: 'Híbrido', font: 'hibrido', map: [770, 205, 380, 380], hud: 'orbita', sign: [560, 232],
         fs: fs(`
     vec2 q = p - vec2(960.0, 395.0); float d = length(q), R = 226.0, a = atan(abs(q.x), -q.y), f = 1.0 - (a - 0.20) / 2.74, L_ = step(q.x, 0.0), in_ = step(0.0, f) * step(f, 1.0); vec3 E = vec3(0.10, 0.80, 1.0), G = vec3(1.0, 0.36, 0.10);
-    float v = L_ > 0.5 ? max(max(0.0, u_a.y), rg) * u_a.w : u_a.z * (1.0 - u_a.w); vec3 col = L_ > 0.5 ? (rg > 0.01 ? RG : E) : mix(G, RED, step(u_d.z, f)); float on = step(f, v) * step(0.004, v);
+    rg = max(0.0, -u_a.y); float v = L_ > 0.5 ? abs(u_a.y) : u_a.z * (1.0 - u_a.w); vec3 col = L_ > 0.5 ? (rg > 0.01 ? RG : E) : mix(G, RED, step(u_d.z, f)); float on = step(f, v) * step(0.004, v);
     c += (E * u_a.w * exp(-length((p - vec2(560.0, 395.0)) / vec2(1.6, 1.0)) / 190.0) + G * (1.0 - u_a.w) * exp(-length((p - vec2(1360.0, 395.0)) / vec2(1.6, 1.0)) / 190.0)) * 0.10;
     float x = (d - R) / 17.0, bev = 0.45 + 0.55 * sqrt(max(0.0, 1.0 - x * x * 0.92)), ring = aa(abs(d - R) - 17.0) * in_; c = mix(c, vec3(0.105, 0.118, 0.138) * bev, ring);
     float flow = 0.80 + 0.20 * sin(f * 60.0 - u_time * (rg > 0.01 ? -7.0 : 7.0)); c = mix(c, col * bev * flow * (0.35 + 0.65 * f / max(v, 0.02)) + 0.40 * exp(-pow((f - v) * 26.0, 2.0)), ring * on); c += col * on * in_ * 0.38 * gl(abs(d - R) - 17.0, 15.0);
@@ -203,7 +203,7 @@ const PANELS = {
     float r = (1.0 - u_a.w); c = mix(c, RED * 0.8, r * ln(p.y - 598.0, 0.3) * step(u_d.z, k) * step(k, 1.0));
     done(p, c, 130.0, 150.0);`),
         text(v, t) {
-            t.put('vel', [96, 200, 760, 326], [t.v('B', v.speed, 104, 452, -8), t.l('km/h', 122, 510)]); t.put('modo', [110, 530, 800, 50], [t.l(v.mode, 122, 566, 0, 1), t.l(v.status, 330, 566)]); t.put('val', [1500, 530, 320, 50], [t.r('S', v.value, 1690, 572), t.l(v.valueName, 1700, 566)]);
+            t.put('vel', [96, 200, 760, 326], [t.v('B', v.speed, 104, 452, -8), t.l('km/h', 122, 510)]); t.put('modo', [110, 530, 800, 50], [t.l(v.mode, 122, 566, 0, 1), t.l(v.status, 330, 566)]); t.put('val', [1500, 530, 320, 50], [t.r('S', v.value, 1690, 572), t.l(v.electric ? 'kW' : v.valueName, 1700, 566)]);
             t.info('esq', L, [['COMBUSTÍVEL', v.fuel, 0, 122], ['AUTONOMIA', v.range, 1, 310]]); t.info('pe', C, [['BATERIA', v.soc, 0, 640], ['ELÉTRICA', v.erange, 1, 940], ['ÓLEO', v.oil, 0, 1120]]); t.info('pd', R, [['EXTERIOR', v.temp, 0, 1500], ['HORAS', v.clock, 0, 1700]]);
         } },
     /* 8. Blade: lâminas que crescem com a potência. */
@@ -243,7 +243,7 @@ const PANELS = {
         fs: fs(`
     c = still(c, p, box(p, u_map, 0.0) + 40.0); vec2 b = p - vec2(960.0, 1380.0); float d = length(b), R = 800.0, f = atan(b.x, -b.y) / 0.95 + 0.5, a = max(lv, rg), in_ = step(0.0, f) * step(f, 1.0), on = step(f, a), e = abs(d - R); vec3 col = rg > 0.01 ? RG : mix(u_ac, RED, hot(f));
     float shade = smoothstep(R + 50.0, R + 6.0, d) * smoothstep(0.62, 0.52, abs(f - 0.5)); c = mix(c, vec3(0.005, 0.006, 0.009), shade); c = mix(c, vec3(0.075, 0.084, 0.098), aa(e - 5.0) * in_); c = mix(c, col * (0.30 + 0.70 * f / max(a, 0.02)) + 0.4 * exp(-pow((f - a) * 40.0, 2.0)), aa(e - 5.0) * in_ * on); c += col * on * in_ * 0.36 * gl(e - 5.0, 12.0) * f / max(a, 0.02);
-    float n = 35.0, j = floor(f * n + 0.5); c = mix(c, mix(W * 0.5, RED, hot(j / n + 0.001)), ln((f - j / n) * 0.95 * d, 0.3) * step(d, R - 12.0) * step(R - 20.0 - 6.0 * step(mod(j, 5.0), 0.5), d) * step(-0.002, f) * step(f, 1.002));
+    float n = mix(35.0, 40.0, step(0.5, u_a.w)), j = floor(f * n + 0.5); c = mix(c, mix(W * 0.5, RED, hot(j / n + 0.001)), ln((f - j / n) * 0.95 * d, 0.3) * step(d, R - 12.0) * step(R - 20.0 - 6.0 * step(mod(j, 5.0), 0.5), d) * step(-0.002, f) * step(f, 1.002));
     c = bar(c, p, vec3(1500.0, 330.0, 240.0), u_b.x, u_ac); c = bar(c, p, vec3(1500.0, 450.0, 240.0), u_b.y, W * 0.8);
     c += (hash(floor(p)) - 0.5) / 190.0; float m = u_b.w * smoothstep(300.0, 640.0, p.x) * smoothstep(1620.0, 1330.0, p.x) * smoothstep(60.0, 150.0, p.y) * (1.0 - shade), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
     gl_FragColor = last(p, c, 1.0 - max(m, g));`),
@@ -277,7 +277,7 @@ const PANELS = {
     c *= 1.0 - 0.52 * exp(-pow(length((p - vec2(1540.0, 330.0)) / vec2(330.0, 170.0)), 3.0));
     // o tubo de néon das rotações, ou da potência
     vec3 P = rg > 0.01 ? vec3(0.30, 1.0, 0.60) : mix(mix(vec3(1.0, 0.24, 0.62), vec3(0.16, 1.0, 0.92), E), RED, hot((p.x - 1210.0) / 620.0)); float kx = (p.x - 1210.0) / 620.0, sl = p.y - 500.0 + 0.0, on = 1.0 - smoothstep(a - 0.002, a + 0.002, kx), tb = box(p, vec4(1204.0, 490.0, 632.0, 22.0), 11.0); c = mix(c, vec3(0.05, 0.02, 0.07), aa(tb) * 0.82); c += 0.5 * ln(tb, 0.4);
-    float ins = step(0.0, kx) * step(kx, 1.0), gp = aa(1.6 - abs(fract(kx * (E > 0.5 ? 10.0 : 14.0) + 0.5) - 0.5) * 620.0 / 14.0); c = mix(c, P * 0.75 + 0.55 * exp(-sl * 0.0 - pow((p.y - 501.0) / 3.5, 2.0)), ins * on * gp * aa(abs(p.y - 501.0) - 7.0)); c += P * 0.30 * ins * on * gl(abs(p.y - 501.0) - 7.0, 14.0);
+    float ins = step(0.0, kx) * step(kx, 1.0), gp = aa(1.6 - abs(fract(kx * (E > 0.5 ? 16.0 : 14.0) + 0.5) - 0.5) * 620.0 / 14.0); c = mix(c, P * 0.75 + 0.55 * exp(-sl * 0.0 - pow((p.y - 501.0) / 3.5, 2.0)), ins * on * gp * aa(abs(p.y - 501.0) - 7.0)); c += P * 0.30 * ins * on * gl(abs(p.y - 501.0) - 7.0, 14.0);
     // o mapa e as duas barras por baixo dele
     float mp = box(p, u_map, 16.0); c *= 1.0 - 0.4 * exp(-max(mp, 0.0) / 14.0) * step(0.0, mp); c = mix(c, c * 0.25 + vec3(0.02, 0.01, 0.04), aa(mp)); c = mix(c, vec3(1.0), ln(mp + 1.0, 1.0) * 0.85); c = still(c, p, mp + 3.0);
     float b1 = box(p, vec4(112.0, 528.0, 229.0, 14.0), 4.0), b2 = box(p, vec4(353.0, 528.0, 229.0, 14.0), 4.0); c = mix(c, vec3(0.03, 0.02, 0.05), aa(min(b1, b2))); c = mix(c, vec3(0.24, 0.95, 0.82), aa(b1 + 2.5) * step(p.x, 112.0 + 229.0 * u_b.x)); c = mix(c, vec3(1.0, 0.62, 0.26), aa(b2 + 2.5) * step(p.x, 353.0 + 229.0 * u_b.y));

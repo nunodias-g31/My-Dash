@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -2550,6 +2550,100 @@
       }
     },
     {
+      "key": "evTrack",
+      "label": "Faixa de potência e regeneração junto do conta-rotações",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evNumber",
+      "label": "Valor em kW junto da faixa",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evScale",
+      "label": "Escala do conta-rotações em kW",
+      "type": "choice",
+      "default": "engine",
+      "options": [
+        [
+          "engine",
+          "Com o motor a gasolina parado"
+        ],
+        [
+          "mode",
+          "Só no modo ELECTRIC"
+        ],
+        [
+          "off",
+          "Nunca"
+        ]
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evMax",
+      "label": "Potência elétrica máxima",
+      "type": "number",
+      "default": 80,
+      "unit": "kW",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        160,
+        200
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evRegen",
+      "label": "Regeneração máxima",
+      "type": "number",
+      "default": 60,
+      "unit": "kW",
+      "steps": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        100,
+        120
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
       "key": "smartTemps",
       "label": "Cor nas temperaturas frias e a aquecer",
       "type": "bool",
@@ -4011,7 +4105,7 @@
     },
     {
       "key": "hudShowPct",
-      "label": "Potência elétrica (%)",
+      "label": "Potência elétrica, só o número (sem a barra)",
       "type": "bool",
       "default": true,
       "group": "HUD: valores (até 4)",
@@ -4227,9 +4321,9 @@
     },
     {
       "key": "hudShowHvBar",
-      "label": "Barra de recuperação (pergunta à bateria)",
+      "label": "Barra de potência e regeneração, em kW",
       "type": "bool",
-      "default": false,
+      "default": true,
       "group": "HUD: valores (até 4)",
       "when": {
         "hudOn": [

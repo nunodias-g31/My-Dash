@@ -3,7 +3,7 @@ Chaves: B enorme, M grande, S valores, N escalas (um carácter); W: etiquetas in
 import base64, json, os, zlib
 from PIL import Image, ImageDraw, ImageFont
 D = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(D, '..')
-WORDS = ['km/h', 'km', 'POTÊNCIA', 'RPM x1000', 'BATERIA', 'COMBUSTÍVEL', 'ELÉTRICA', 'AUTONOMIA', 'EXTERIOR', 'ÓLEO', 'HORAS', 'FORÇA G', 'VELOCIDADE',
+WORDS = ['km/h', 'km', 'POTÊNCIA', 'POTÊNCIA kW', 'RPM x1000', 'BATERIA', 'COMBUSTÍVEL', 'ELÉTRICA', 'AUTONOMIA', 'EXTERIOR', 'ÓLEO', 'HORAS', 'FORÇA G', 'VELOCIDADE',
          'ELECTRIC', 'HYBRID', 'SPORT', 'BATTERY CONTROL', 'ELÉTRICO', 'A RECUPERAR', 'MOTOR A GASOLINA', 'PRONTO',
          'mph', 'mi', 'TURBO', 'BINÁRIO', 'ÁGUA', 'CAIXA', 'ADMISSÃO', 'MÉDIA', 'PONTO', 'PASSAGEM', 'PERFEITA', 'CEDO', 'TARDE', 'LIMITE', 'MOTOR FRIO', 'MELHOR', 'PICO', 'TEMPO',
          'PNEU FE', 'PNEU FD', 'PNEU TE', 'PNEU TD', 'bar', 'psi', 'Nm', 'cv', 'hp', 'kW', 'g', 's', 'V', '12 V', 'A PREPARAR', 'A CONTAR', 'FEITO', '0-100 km/h', '0-60 mph', 'A TOCAR', 'FELIZ NATAL', 'FELIZ ANO NOVO', 'BOAS FESTAS', 'SANTOS POPULARES',
@@ -29,18 +29,19 @@ def render(text, font, track):
     for i, c in enumerate(text): d.text((x, base), c, font=font, fill=255, anchor='ls'); x += font.getlength(c) + track
     box = im.getbbox() or (20, base - 1, 21, base)
     return im.crop(box), box[0] - 20, box[1] - base, x - 20 - (track if len(text) > 1 else 0)
+F['kw'] = ('sora-400-normal', 'sora-400-normal', 'sora-400-normal', 0, 0, 27, 0, 22, 0)        # só o valor junto do conta-rotações (power.js): pouca memória
 for name, (fb, fv, fl, b, m, s, n, w, tr) in F.items():
     f = lambda k, size: ImageFont.truetype(os.path.join(D, 'fonts', k + '.ttf'), size)
     items = []
-    for kind, font, chars in (('B', f(fb, b), '0123456789-PRNDSM.'), ('M', f(fv, m), '0123456789:%-+.°PRNDSM'), ('S', f(fv, s), '0123456789:%-+.°PRNDSM'), ('N', f(fv, n), '0123456789-.°')):
+    for kind, font, chars in (('B', f(fb, b), '0123456789-PRNDSM.'), ('M', f(fv, m), '0123456789:%-+.°PRNDSM'), ('S', f(fv, s), '0123456789:%-+.°PRNDSM'), ('N', f(fv, n), '0123456789-.°')) if name != 'kw' else (('S', f(fv, s), '0123456789-'),):
         wide = max(font.getlength(c) for c in '0123456789')
         for c in chars:
             im, dx, dy, adv = render(c, font, 0)
             if c.isdigit(): full = wide if c != '1' or kind == 'N' else adv + (wide - adv) * 0.4; dx += (full - adv) / 2; adv = full
             items.append((kind + c, im, round(dx), dy, adv))
-    for t in WORDS: items.append((t,) + render(t, f(fl, w), 0 if t in ('km', 'km/h', 'mph', 'mi', 'bar', 'psi', 'Nm', 'cv', 'hp', 'kW', 'g', 's', 'V', '530e', 'G31 530e', 'BMW 530e') else tr))
+    for t in (WORDS if name != 'kw' else ['kW']): items.append((t,) + render(t, f(fl, w), 0 if t in ('km', 'km/h', 'mph', 'mi', 'bar', 'psi', 'Nm', 'cv', 'hp', 'kW', 'g', 's', 'V', '530e', 'G31 530e', 'BMW 530e') else tr))
     items.sort(key=lambda i: -i[1].height)
-    W, pad, x, y, rowh, g, put = 1024, 3, 3, 3, 0, {}, []
+    W, pad, x, y, rowh, g, put = 1024 if name != 'kw' else 256, 3, 3, 3, 0, {}, []
     for k, im, dx, dy, adv in items:
         if x + im.width + pad > W: x = pad; y += rowh + pad; rowh = 0
         put.append((im, x, y)); g[k] = [x, y, im.width, im.height, dx, dy, round(adv, 1)]; x += im.width + pad; rowh = max(rowh, im.height)

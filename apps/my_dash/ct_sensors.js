@@ -51,7 +51,7 @@ const LIST = [
     // plug-in hybrids (330e, X5 45e ...): the high-voltage battery's charge, read from its battery unit (hud.js HV_SOC)
     { id: 'hvSoc', name: 'Hybrid battery (plug-in hybrids)', cat: 'Fuel', head: 'BATTERY', tok: 'hvSoc', unit: () => '%' },
     { id: 'eRange', name: 'Electric range', cat: 'Fuel', head: 'E-RANGE', tok: 'eRange', unit: (us) => (us ? 'MI' : 'KM') },
-    { id: 'ePower', name: 'Electric power', cat: 'Fuel', head: 'E-POWER', tok: 'ePower', unit: () => '%' },
+    { id: 'ePower', name: 'Electric power', cat: 'Fuel', head: 'E-POWER', tok: 'ePower', unit: () => 'kW' },
     { id: 'tyrePFL', name: 'Tyre pressure, front left', cat: 'Tyres', head: 'FL', tok: 'tyreP:FL', unit: P },
     { id: 'tyrePFR', name: 'Tyre pressure, front right', cat: 'Tyres', head: 'FR', tok: 'tyreP:FR', unit: P },
     { id: 'tyrePRL', name: 'Tyre pressure, rear left', cat: 'Tyres', head: 'RL', tok: 'tyreP:RL', unit: P },
