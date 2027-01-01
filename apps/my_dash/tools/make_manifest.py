@@ -48,6 +48,8 @@ flag('hudOn', 'HUD: ligar', False)
 WHEN = H
 for k, n, p in MODES: choice('hud' + k, 'HUD em ' + n, 'same', [('off', 'HUD da BMW'), ('none', 'Só valores e direções'), ('same', 'A condizer com o painel')] + HD, hidden=True)
 
+GROUP, WHEN = 'Ecrã central', None
+choice('theme', 'Cores do menu', 'md_pulso', [('md_pulso', 'My Dash'), ('md_racing', 'Racing'), ('md_eletrico', 'Elétrico'), ('md_cobre', 'Cobre'), ('md_neon', 'Neon'), ('md_titanio', 'Titânio'), ('md_painel', 'Como o painel')])
 GROUP, WHEN = 'Arranque', None
 flag('autoStart', 'Ligar com o carro', True)
 flag('intro', 'Animação de arranque', True)
@@ -108,7 +110,7 @@ rl('lights', 'Cores das luzes', {'m': 'Verde, amarelo, vermelho', 'f1': 'Corrida
 rl('lightMode', 'As luzes contam', {'shift': 'Até ao ponto de passagem', 'rev': 'Rotações simples'}); rl('lightStart', 'Rotações simples a partir de')
 rl('downCue', 'Setas de redução', {'slowing': 'A travar', 'always': 'Sempre', 'off': 'Desligadas'}); rl('downTarget', 'As setas mostram', {'all': 'Todas as possíveis', 'best': 'A melhor'})
 rl('coldGuard', 'Proteger o motor frio'); rl('coldLimit', 'Limite com motor frio', {'0': 'Automático'}); rl('warmOil', 'Óleo quente a partir de'); rl('peakHold', 'Manter o pico', {'0': 'Até apagar'})
-rl('learn', 'Aprender com a condução'); rl('learnRedline', 'Aprender a zona vermelha no limitador')
+rl('learn', 'Aprender com a condução'); rl('learnRedline', 'Aprender a zona vermelha no limitador'); rl('labMinTorque', 'Tempos da caixa: contar a partir de')
 flag('shiftTest', 'Testar as luzes (parado)', False); flag('forget', 'Apagar o que foi aprendido', False)
 
 GROUP, WHEN = 'HUD: direções', H
@@ -171,8 +173,8 @@ for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
 app = dict(id='my_dash', title='My Dash', description='21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.9.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
-           config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_SETTINGS', 'Definições']])], settings=S)
+           version='0.10.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+           config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_PREV', 'Página anterior'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]
 json.dump(app, open(os.path.join(D, 'app.json'), 'w', encoding='utf8', newline='\n'), ensure_ascii=False, indent=2)

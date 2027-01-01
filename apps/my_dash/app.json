@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -236,6 +236,10 @@
         [
           "BTN_PAGE",
           "Página seguinte"
+        ],
+        [
+          "BTN_PREV",
+          "Página anterior"
         ],
         [
           "BTN_SETTINGS",
@@ -1072,6 +1076,43 @@
           true
         ]
       }
+    },
+    {
+      "key": "theme",
+      "label": "Cores do menu",
+      "type": "choice",
+      "default": "md_pulso",
+      "options": [
+        [
+          "md_pulso",
+          "My Dash"
+        ],
+        [
+          "md_racing",
+          "Racing"
+        ],
+        [
+          "md_eletrico",
+          "Elétrico"
+        ],
+        [
+          "md_cobre",
+          "Cobre"
+        ],
+        [
+          "md_neon",
+          "Neon"
+        ],
+        [
+          "md_titanio",
+          "Titânio"
+        ],
+        [
+          "md_painel",
+          "Como o painel"
+        ]
+      ],
+      "group": "Ecrã central"
     },
     {
       "key": "autoStart",
@@ -3116,6 +3157,21 @@
       "label": "Aprender a zona vermelha no limitador",
       "type": "bool",
       "default": true,
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "labMinTorque",
+      "label": "Tempos da caixa: contar a partir de",
+      "type": "number",
+      "default": 150,
+      "unit": "Nm",
+      "steps": [
+        80,
+        100,
+        150,
+        200,
+        300
+      ],
       "group": "Passagem de caixa"
     },
     {

@@ -9,7 +9,7 @@ const Car = require('./kit/car'), Engine = require('./kit/engine'), G = require(
 const Draw = require('./hud-draw'), Hud = require('./hud'), GearboxTemp = require('./gearbox'), KnockWatch = require('./knock'), IatWatch = require('./iat'), FuelWatch = require('./fuel');
 const { DmeGear } = require('./dmegear'), Electrical = require('./electrical'), Tyres = require('./tyres'), LaunchScore = require('./launch');
 const Limiter = require('./limiter'), ShiftMap = require('./shiftmap'), Call = require('./call'), HudSignals = require('./hud-signals'), MirrorLamps = require('./mirrorlamps');
-const QuietLog = require('./quietlog');
+const QuietLog = require('./quietlog'), Lab = require('./lab');
 const PROGRAMS = { S_MINUS_PROGRAMM: 'S', M_MINUS_PROGRAMM: 'M', 1: 'S', 2: 'M' }, G0 = 9.80665, KOMBI = 'de.bmw.infotainment.KombiIF';
 
 /** Junta vários conjuntos de sinais: um campo pedido por dois chama os dois. */
@@ -115,6 +115,8 @@ function start(ctx0, src) {
 
     /* ---------- passagens ---------- */
     const recent = [], cueState = {}, modeNow = () => (demo() ? 'M' : gearMode);
+    let shifts = [], topRpm = 0, topSpeed = 0, hits = 0, atLimit = false, lastDemo = false;
+    const lab = new Lab(ctx, { shiftMap, mode: () => src.drive(), gearbox: () => gearbox.value(), gLong: () => fresh(extra.gLong, 500), minTorque: () => settings.get('labMinTorque') });
     let peakRpm = 0, peakT = 0, lastGear = null, slowingUntil = 0, lastRpm = null, lastRpmT = 0, cue = null;
     function downshift(source) {
         const P = source || settings, mode = P.get('downCue') || 'slowing', d = data(), gm = modeNow();
@@ -133,18 +135,22 @@ function start(ctx0, src) {
         const rpm = Math.max.apply(null, recent.filter((r) => t - r[0] < 600).map((r) => r[1]));
         if (!(rpm > 2500)) return;
         const sp = shiftPoint(data().oil, from), gm = modeNow();
-        lastShift = { at: Date.now(), from, to, rpm: Math.round(rpm), target: sp.rpm, verdict: gradeOf(rpm, sp, gm) };
+        lastShift = { at: Date.now(), from, to, rpm: Math.round(rpm), target: sp.rpm, verdict: gradeOf(rpm, sp, gm) }; shifts.unshift(lastShift); shifts.length = Math.min(shifts.length, 40);
         if (hud && learning() && !demo()) hud.upshift(rpm);
     }
+    function clearShifts() { shifts = []; lastShift = null; topRpm = topSpeed = hits = 0; }
     function feed(d, t) {
         if (!G.isNum(d.rpm)) { Hud.shiftCue(cueState, null, t, 0, 0, 0); cue = null; return; }
         recent.push([t, d.rpm, d.speed]); while (recent.length && t - recent[0][0] > 1200) recent.shift();
         cue = Hud.shiftCue(cueState, d.rpm, t, shiftPoint(d.oil, d.gear).rpm, redline(), hud ? hud.lead() : 200, d.gear, undefined, Hud.revOf(settings));
         const back = recent.find((r) => t - r[0] <= 500), now = Date.now(), hold = settings.get('peakHold') * 1000;
         if (back && G.isNum(back[2]) && G.isNum(d.speed) && t - back[0] >= 300 && (back[2] - d.speed) * 1000 / (t - back[0]) >= 6) slowingUntil = now + 800;
+        if (!!demo() !== lastDemo) { lastDemo = !!demo(); clearShifts(); }      // (a demonstração não fica no registo)
+        topRpm = Math.max(topRpm, d.rpm); if (G.isNum(d.speed)) topSpeed = Math.max(topSpeed, d.speed); { const lim = d.rpm >= redline() - 60; if (lim && !atLimit) hits++; atLimit = lim; }
         if (d.rpm >= peakRpm || (hold > 0 && now - peakT > hold)) { peakRpm = d.rpm; peakT = now; }
         if (!demo() && !car.data().demo) {
             if (G.isNum(d.speed)) launch.feed(t, d.speed);
+            lab.feed(d, t, now - torque.t < 300 ? torque.v : null);
             if (learning()) shiftMap.feed(t, { rpm: d.rpm, speed: d.speed, gear: d.gear, torque: now - torque.t < 300 ? torque.v : null });
             if (d.rpm !== lastRpm) { lastRpm = d.rpm; lastRpmT = now; }
             const pr = Engine.PROFILES[engine.profile()].redline;
@@ -196,7 +202,14 @@ function start(ctx0, src) {
         electric: src.electric, gauge: src.gauge, hidden: src.hidden, hold: src.hold,
     });
     const blink = () => Math.floor(Date.now() / 100) % 2 === 0;
+    /* para o menu (menu.js): as mesmas contas, sem as repetir */
+    const menu = {
+        data, demo: () => !!demo(), redline, maxRpm, shiftPoint, normalShift, cue: () => cue, peak: () => peakRpm, downshift: () => downshift(), intake: () => iat.value(), electric: () => (src.electric ? src.electric() : null),
+        shifts: () => shifts, graded, top: () => ({ rpm: topRpm, speed: topSpeed, hits }), clear: () => { clearShifts(); peakRpm = 0; }, hud, shiftMap, limiter, launch, learning, lab, tyres: () => tyres.value(), tyresSeen: () => tyres.seen(), indicators: () => indicators.value(),
+        redlineFrom: () => (settings.get('redline') > 0 ? 'escolhida à mão' : settings.get('learnRedline') !== false && limiter.value() ? 'aprendida' : 'do tipo de motor'), lead: () => hud.learned(), forget: (k) => { if (k === 'map' || k === 'all') shiftMap.forget(); if (k === 'redline' || k === 'all') limiter.forget(); if (k === 'lead' || k === 'all') hud.resetLead(); if (k === 'all') launch.forget(); },
+    };
     return {
+        menu,
         car, hud, data, redline, maxRpm, shiftPoint, feed, boost: boostNow, extras, log,
         blind: () => { const d = demo(), i = d ? d.indicators || indicators.value() : indicators.value(); return { left: (i && i.blindL) || null, right: (i && i.blindR) || null }; }, gearboxTemp: () => gearbox.value(), lastShift: () => (lastShift && graded(lastShift) ? lastShift : null), resetPeak: () => { peakRpm = 0; },
         /** Para as luzes: { count 0..1, flash (aceso agora), on (a piscar) }. */

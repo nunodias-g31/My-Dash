@@ -66,9 +66,12 @@ function caseLike(word, text) {
     if (/^[a-z]/.test(word) && text.length > 1 && text[1] !== text[1].toUpperCase()) return text.charAt(0).toLowerCase() + text.slice(1);
     return text;
 }
+/* An app written in another language than English (My Dash): its own words for the kit's sentences, where the kit has no catalog. */
+let own = null;
+function ownWords(map, rules) { own = (s) => (Object.prototype.hasOwnProperty.call(map, s) ? map[s] : rules ? rules(s) : s); }
 function t(value) {
     const s = String(value == null ? '' : value);
-    if (language === 'en') return s;
+    if (language === 'en') return own ? own(s) : s;
     if (!/[A-Za-z]/.test(s)) return s; // numeric telemetry / already translated labels: hot path
     if (s.trim() === 'rpm') return s; // preserve the physical unit; uppercase RPM headings may translate
     if (cache.has(s)) return cache.get(s);
@@ -99,4 +102,4 @@ function t(value) {
     cache.set(s, out);
     return out;
 }
-module.exports = { t, plural, PLURAL_RULES, get dict() { return dict; }, getLanguage, setHmiLanguage, followsHmi: !!locale.hmiStrings };
+module.exports = { t, ownWords, plural, PLURAL_RULES, get dict() { return dict; }, getLanguage, setHmiLanguage, followsHmi: !!locale.hmiStrings };

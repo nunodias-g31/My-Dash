@@ -23,7 +23,7 @@ Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a auto
 
 ## Painel
 - M Sport, M Road, ID7 M e Neon Coast têm páginas (mapa, música, força G, viagem, potência, temperaturas, pneus), trocadas com o botão BC do volante; o Pocket Racer tem as que cabem nele. Mostram a bateria e, se o carro os disser, o cruise control e as portas abertas.
-- Os do Cluster Themes têm valores à escolha em *Conteúdo*. Os textos deles ficam em inglês.
+- Os do Cluster Themes têm valores à escolha em *Painel > Valores*. Os textos deles ficam em inglês.
 
 ## HUD
 - Luzes de passagem que se adaptam à subida das rotações, ponto aprendido por mudança, nota de cada passagem, setas de redução, proteção do motor frio, pico, limitador, tempo de arranque, direções, piscas, Auto Hold, ângulo morto, pneus e até quatro valores.
@@ -33,6 +33,12 @@ Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a auto
 ## O que ficou de fora
 - Do BCS CLUSTER: o emblema M e as suas animações (marca da BMW), BLACK UNIT 01 e PINK RACER ANYA (direitos das imagens por confirmar), os HUD deles e a licença de seis meses da app deles.
 - Do Redline: o M Mode (só existe nos carros M), as páginas do ecrã central e um conjunto completo de opções por modo (aqui muda a skin; o resto é comum).
+
+## O menu
+O menu no ecrã central tem a disposição do Redline, com as nossas cores:
+- **Rotações, Passagens, Aprendido, Tempos, Força, Kickdown, Frio e quente**: as páginas do Redline. Nas Rotações, a potência elétrica e a regeneração estão sempre por baixo da escala, e a escala passa a kW quando só há tração elétrica.
+- **Painel, HUD, Assistentes**: o estúdio do Redline. À esquerda a pré-visualização, à direita as skins, em cima o modo de condução, em baixo os subseparadores com os controlos. As nossas nove skins de HUD aparecem como imagem; as dez do Redline mexem e mostram as suas cores e valores.
+- **Definições > Ecrã central > Cores do menu**: My Dash, Racing, Elétrico, Cobre, Neon, Titânio ou *Como o painel*, que segue a skin do painel.
 
 ## Assistentes da BMW
 - **Um só módulo** (`assist.js`) lê limite de velocidade, proibição de ultrapassar, ACC, cruise control, limitador, velocidade programada, distância e carro à frente, ângulo morto e Check Control, para todas as skins do painel e do HUD.
@@ -47,8 +53,8 @@ Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a auto
 Precisa de `cluster-render` 0.11.8, `idrive7-renderd` 2.1.15 e, para o mapa, *Maps on cluster*. O BCS NAV, o BCS CLUSTER, o Cluster Themes e o HUD do Redline têm de estar desligados. Primeira vez com o carro parado: *Demonstração*, depois *Ligar painel* e *Ligar HUD*.
 
 ## Desenvolver
-- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `assist.js`, `assist_draw.js`: assistentes; `power.js`, `kw.js`: potência junto do conta-rotações e escala em kW; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
+- `motores.js`: liga os temas `bcs_*` e `ct_*`; `panels.js`, `scene.js`: os nossos; `film.js`, `marks.js`, `boots.js`: arranque; `hybrid_badge.js`: híbrido nos temas `ct_*`; `assist.js`, `assist_draw.js`: assistentes; `menu.js`, `menu_skins.js`, `menu_pt.js`, `previews.pack`: o menu; `lab.js`, `shiftlab.js`, `kickdown.js`, `shiftdemo.js`, `shiftpages.js`: tempos da caixa (do Redline); `power.js`, `kw.js`: potência junto do conta-rotações e escala em kW; `hud*.js`, `redline.js`: HUD; `page.js`: ecrã central.
 - Os ficheiros `bcs_*` e `ct_*` não se editam à mão: saem de `tools/import_bcs.js` e `tools/import_ct.js`, com as nossas alterações lá escritas.
-- `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`, `tools/bake_marks.py`; testes: `node kit/tools/test_my_dash.js`.
+- `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`, `tools/make_previews.py`, `tools/bake_marks.py`; testes: `node kit/tools/test_my_dash.js`.
 
 Créditos e licenças em `NOTICE`.

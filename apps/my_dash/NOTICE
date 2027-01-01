@@ -4,6 +4,7 @@ My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTE
    hud.js, hud-draw.js, hud-m.js, hud-nav.js, hud-signals.js, hud-theme.js, hud-tyres.js, tyres.js, m-layout.js, nav.js, navlog.js, fuel.js,
    gearbox.js, knock.js, iat.js, dmegear.js, electrical.js, launch.js, limiter.js, shiftmap.js, files.js, mirrorlamps.js, call.js, quietlog.js;
    redline.js segue o main.js dele. Alterado: skins do My Dash, modo por skin, cores por parte, fluidez e textos em português.
+   Também dele: o menu (menu.js segue a disposição e reescreve as páginas do main.js do Redline), shiftlab.js, kickdown.js e shiftdemo.js (sem alterações) e shiftpages.js (traduzido).
 2. BCS CLUSTER 1.48.1, de BCS Automotive Solutions (github.com/bcs-asia/bcs-apps, id7/apps/bcs_cluster_theme), GPL-3.0-or-later,
    Copyright (C) 2026 BCS Automotive Solutions: bcs_*.js (menos bcs_start.js) e art_neon.pack. Alterado em 2027-01-01 por tools/import_bcs.js:
    - fora: o emblema M e as suas animações e cores (marca da BMW AG, que a licença deles não cobre), o logótipo no rodapé do Neon Coast, os

@@ -271,7 +271,7 @@ function engine(ctx) {
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
     process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
-    return { preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, ct: () => ext.c.app };
+    return { drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, ct: () => ext.c.app };
 }
 
 if (require.main === module || !process.env.MYDASH_UNIT) {
@@ -280,7 +280,7 @@ if (require.main === module || !process.env.MYDASH_UNIT) {
         // "Ligar com o carro" desligado: nada até se abrir a app
         background(bg) { const wait = bg.app && String(bg.app.startReason) === 'AUTOSTART' && bg.settings.get('autoStart') === false; if (!wait) up = engine(bg); return up; },
         start(ctx) {
-            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./page').start(ctx, { status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), preview: () => { if (up) up.preview(); }, slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
+            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./menu').start(ctx, { drive: () => (up && up.drive ? up.drive() : null), mode: () => (up && up.mode ? up.mode() : null), status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), preview: () => { if (up) up.preview(); }, slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
             if (up) return;
             const go = () => { if (!up) up = engine(ctx); };
             if (ctx.app && String(ctx.app.startReason) === 'AUTOSTART' && ctx.settings.get('autoStart') === false && ctx.ui && ctx.ui.onVisible) ctx.ui.onVisible((n, on) => { if (on) go(); }); else go();
