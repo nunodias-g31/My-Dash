@@ -60,6 +60,36 @@ def probe(path, entries):
                                      check=True, capture_output=True, text=True, encoding='utf-8').stdout)
 
 
+def audio_packet_signature(rows, stream):
+    """Compare AAC sample bytes and timing from the decode timeline.
+
+    Fragmented MP4 and ordinary MP4 can expose different packet-duration
+    hints (N/A at the beginning, a full AAC frame at the end). The actual
+    sample intervals follow consecutive DTS values and the stream's end.
+    """
+    if not rows:
+        raise AssertionError('no AAC packets')
+    dts = [int(row['dts']) for row in rows]
+    start = int(stream['start_pts'])
+    end = start + int(stream['duration_ts'])
+    result = []
+    for i, row in enumerate(rows):
+        duration = (dts[i + 1] if i + 1 < len(rows) else end) - dts[i]
+        if duration <= 0:
+            raise AssertionError('non-positive AAC packet duration')
+        result.append((dts[i] - dts[0], duration, int(row['size']), row['data_hash']))
+    return stream['time_base'], start - dts[0], result
+
+
+def audio_packets(path):
+    out = subprocess.run([FFPROBE, '-v', 'error', '-select_streams', 'a:0',
+                          '-show_packets', '-show_streams', '-show_data_hash', 'sha256',
+                          '-show_entries', 'packet=dts,duration,size,data_hash:stream=start_pts,duration_ts,time_base',
+                          '-of', 'json', path],
+                         check=True, capture_output=True, text=True, encoding='utf-8').stdout
+    data = json.loads(out)
+    return audio_packet_signature(data['packets'], data['streams'][0])
+
 def decoded(path):
     """the decoded audio's MD5 (ffmpeg's md5 muxer)"""
     return subprocess.run([FF, '-v', 'error', '-i', path, '-map', '0:a:0', '-f', 'md5', '-'],
@@ -165,7 +195,7 @@ class Pipeline:
     def check_audio(self, src_m4a, out_m4a):
         a = atoms(out_m4a)
         self.assertLess(a.index('moov'), a.index('mdat'), a)
-        self.assertEqual(packets(out_m4a, 'a:0'), packets(src_m4a, 'a:0'))  # every sample, same size+duration
+        self.assertEqual(audio_packets(out_m4a), audio_packets(src_m4a))  # every sample: duration, size, bytes
         r = subprocess.run([FF, '-v', 'error', '-i', out_m4a, '-f', 'null', '-'], capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stderr), (0, ''))
 
@@ -179,6 +209,24 @@ class Pipeline:
         self.assertAlmostEqual(dur, ms / 1000, delta=0.05)
         r = subprocess.run([FF, '-v', 'error', '-i', head, '-f', 'null', '-'], capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stderr), (0, ''))
+
+
+class AudioPacketTiming(unittest.TestCase):
+    def test_fragment_duration_from_decode_timeline(self):
+        rows = [{'dts': 0, 'size': 338, 'data_hash': 'sha256:first'},
+                {'dts': 1024, 'duration': 1024, 'size': 408, 'data_hash': 'sha256:second'}]
+        stream = {'start_pts': 0, 'duration_ts': 2022, 'time_base': '1/44100'}
+        expected = ('1/44100', 0, [(0, 1024, 338, 'sha256:first'),
+                                    (1024, 998, 408, 'sha256:second')])
+        self.assertEqual(audio_packet_signature(rows, stream), expected)
+        rows[0]['duration'] = 'N/A'
+        rows[1]['duration'] = 998
+        self.assertEqual(audio_packet_signature(rows, stream), expected)
+        self.assertNotEqual(audio_packet_signature(rows, dict(stream, duration_ts=2048)), expected)
+        rows[1]['data_hash'] = 'sha256:changed'
+        self.assertNotEqual(audio_packet_signature(rows, stream), expected)
+        with self.assertRaisesRegex(AssertionError, 'non-positive'):
+            audio_packet_signature(rows, dict(stream, duration_ts=1024))
 
 
 class Offline(unittest.TestCase, Pipeline):
