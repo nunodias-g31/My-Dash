@@ -1,0 +1,5947 @@
+{
+  "id": "my_dash",
+  "title": "My Dash",
+  "description": "22 dashboard skins and 20 independent HUD layouts for the BMW G31 530e plug-in hybrid (iDrive 7). Hybrid data, optional navigation and driver-assistance display. Experimental; simulator tested only.",
+  "version": "0.15.0",
+  "license": "GPL-3.0-or-later",
+  "vendor": "custom",
+  "loggingId": "OAM7",
+  "iconGlyph": "gauge",
+  "autostart": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "cluster-render": "0.11.8",
+    "idrive7-renderd": "2.1.15",
+    "my-dash-d": "0.15.0"
+  },
+  "config": {
+    "target": "panel"
+  },
+  "signals": {
+    "de.bmw.body.Light": {
+      "_optional": "the HUD's turn signal arrows",
+      "StatusFunctionsIndicators": "s",
+      "StatusFunctionsIndicators2": "s",
+      "Indicators": "s",
+      "IndicatorSteeringColumn": "s"
+    },
+    "de.bmw.chassis.VehicleStabilizationManagement": {
+      "_optional": "the HUD's Auto Hold sign",
+      "StandStillFunction": "s"
+    },
+    "de.bmw.dass.driverassistanceapplications.LateralCollisionAvoidance": {
+      "_optional": "the HUD's blind spot warnings",
+      "lateralCollisionAvoidanceQualifiers": "s",
+      "_broadcasts": [
+        "requestWarningSteeringWheelExteriorMirror"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs",
+      "statusBattery2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "engine torque (per-gear shift points), boost and the driving mode (HUD)",
+      "statusActualValueTorque2": "rs",
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "statusVehicleDynamicEngine": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "statusVehiclePartType": "rs",
+      "highVoltageStorageInfoToExternal": "s"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "g-force on the HUD, and the turn signal's beat where the car has no lamp message",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs",
+      "statusIndicate": "s",
+      "statusBeltContacts2": "rs",
+      "statusSeatOccupancy": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "outside temperature on the HUD",
+      "ExteriorTemperature": "s",
+      "UnitBN2020": "rs"
+    },
+    "de.bmw.infotainment.connectivity.telephony.ConnectivityAggregator": {
+      "_optional": "a call ringing: the HUD tach steps aside for BMW's call card",
+      "aggregatedCallState": "rs"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "the car switched off: the HUD back to Cluster functions",
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    },
+    "de.bmw.powertrain.Powertrain": {
+      "_optional": "the gear the cluster shows (a manual's only one, issue #301)",
+      "dataDisplayGearboxSecure": "s"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_optional": "the gear in the cluster's display data (a G8x manual's, issue #301)",
+      "functionalLibraryData": "rs"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "M Setup engine mode for the HUD, and the gearbox programme for shift grades and learning",
+      "dataDisplayGearbox": "s",
+      "controlDisplayMSystems": "rs"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "gearbox oil temperature on the HUD when the gearbox unit doesn't answer",
+      "basicDataSet": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "hybrid battery temperature on the HUD (plug-in hybrids); the car's power meter logged raw (scale learning)",
+      "statusBatteryTemperature": "rs",
+      "statusPowerRelativHybrid": "rs",
+      "statusChargeOfBatteryHybrid": "rs",
+      "displayPowerDrive": "s",
+      "displayPowerDrive2": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment": {
+      "_optional": "the car's recuperation display, logged raw (scale learning)",
+      "statusPowerRelativRecuperation": "rs"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic": {
+      "_optional": "the car's own fuel use, logged raw (scale learning)",
+      "currentConsumption": "rs",
+      "averageConsumption": "rs",
+      "_instances": "1",
+      "bcDataAll": "rs"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "combustível, autonomias, horas, avisos",
+      "statusDisplayElectricalPowerDistribution": "rs",
+      "statusRangeTankStatus": "rs",
+      "displayRangeElectricVehicle": "rs",
+      "statusShowTimeDate": "rs",
+      "statusMenuCCMessage": "rs",
+      "statusKombiSelection": "rs",
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "rs",
+      "timeDateUTC": "rs"
+    },
+    "de.bmw.infotainment.lsc.LSCDataSink": {
+      "_optional": "hybrid battery voltage on the HUD (plug-in hybrids)",
+      "statusHighVoltageStorage": "s"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "tyre pressures, targets and temperatures on the HUD",
+      "statusTyrePressure": "rs",
+      "statusTargetTyrePressure": "rs",
+      "statusTyreTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "_optional": "the car's pressure and temperature units for the tyres; else told from the values",
+      "statusNewCurrentUnitsStatusExt": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "directions on the HUD (route state, BMW navigation's turns, lanes) and the navigation probe (redline-nav.log)",
+      "_instances": "Main_Instance",
+      "guidanceState": "rs",
+      "guidingProvider": "rs",
+      "conclusiveDart": "rs",
+      "currentLaneGuiding": "rs",
+      "nextIntersection": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
+      "_optional": "directions on the HUD: the phone's turns (CarPlay, Android Auto)",
+      "_instances": "Main_Instance",
+      "_methods": [
+        "queryContent"
+      ]
+    },
+    "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
+      "_optional": "directions on the HUD: the phone's lanes",
+      "_instances": "Main_Instance",
+      "currentLaneGuiding": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "directions on the HUD: whether CarPlay is guiding",
+      "_instances": "CarPlayManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    },
+    "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
+      "_optional": "directions on the HUD: whether Android Auto is guiding",
+      "_instances": "AndroidAutoProjectedManagerInst1",
+      "projectedGuidanceActive": "rs",
+      "projectedGuidanceMetadataAvailable": "rs"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "newCCMessage": "s",
+      "_optional": "um aviso novo"
+    },
+    "de.bmw.infotainment.displaydata.DisplayDataServer2": {
+      "functionalLibraryData": "rs",
+      "_optional": "ACC, limitador e velocidade programada"
+    },
+    "de.bmw.dass.TrafficSignRecognition": {
+      "presentClassLimitSpeed": "rs",
+      "recognitionNoPassing": "rs",
+      "_broadcasts": [
+        "TrafficSignRecognition"
+      ],
+      "_optional": "o limite de velocidade"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "trackProgress": "rs",
+      "_optional": "a música a tocar, no painel Vector",
+      "mainMenuMetadata": "rs",
+      "coverArt": "rs"
+    },
+    "com.harman.infotainment.systeminfrastructure.autotime.autotime.AutoTime": {
+      "_optional": "temas: leitura opcional",
+      "_instances": "Inst1",
+      "current": "rs"
+    },
+    "de.bmw.infotainment.resetlogic.ResetLogic3": {
+      "_optional": "temas: leitura opcional",
+      "_instances": "1",
+      "bcDataAll": "rs"
+    },
+    "de.bmw.body.DoorsWindowsRoofMirrors": {
+      "_optional": "temas: leitura opcional",
+      "CentralLockingSystemAndPanelStatus": "s"
+    },
+    "de.bmw.infotainment.fasus.FASuS": {
+      "_optional": "temas: leitura opcional",
+      "displayDriverAssistenceSystemLongitudinalGuidance": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "My Dash",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "Página seguinte"
+        ],
+        [
+          "BTN_PREV",
+          "Página anterior"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Definições"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "panelOn",
+      "label": "Painel: ligar",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "panelEv",
+      "label": "Painel em Electric",
+      "type": "choice",
+      "default": "b_mroad",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "b_msport",
+          "M Sport"
+        ],
+        [
+          "b_mroad",
+          "M Road"
+        ],
+        [
+          "b_id7",
+          "ID7 M"
+        ],
+        [
+          "b_neon",
+          "Neon Coast"
+        ],
+        [
+          "b_pocket",
+          "Pocket Racer"
+        ],
+        [
+          "costa",
+          "Costa Sul"
+        ],
+        [
+          "c_m",
+          "M"
+        ],
+        [
+          "c_mview",
+          "M view"
+        ],
+        [
+          "c_vector",
+          "Vector"
+        ],
+        [
+          "c_sport",
+          "Sport"
+        ],
+        [
+          "c_retro",
+          "Retro 80s"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "panelHy",
+      "label": "Painel em Hybrid",
+      "type": "choice",
+      "default": "b_id7",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "b_msport",
+          "M Sport"
+        ],
+        [
+          "b_mroad",
+          "M Road"
+        ],
+        [
+          "b_id7",
+          "ID7 M"
+        ],
+        [
+          "b_neon",
+          "Neon Coast"
+        ],
+        [
+          "b_pocket",
+          "Pocket Racer"
+        ],
+        [
+          "costa",
+          "Costa Sul"
+        ],
+        [
+          "c_m",
+          "M"
+        ],
+        [
+          "c_mview",
+          "M view"
+        ],
+        [
+          "c_vector",
+          "Vector"
+        ],
+        [
+          "c_sport",
+          "Sport"
+        ],
+        [
+          "c_retro",
+          "Retro 80s"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "panelSp",
+      "label": "Painel em Sport",
+      "type": "choice",
+      "default": "b_msport",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "b_msport",
+          "M Sport"
+        ],
+        [
+          "b_mroad",
+          "M Road"
+        ],
+        [
+          "b_id7",
+          "ID7 M"
+        ],
+        [
+          "b_neon",
+          "Neon Coast"
+        ],
+        [
+          "b_pocket",
+          "Pocket Racer"
+        ],
+        [
+          "costa",
+          "Costa Sul"
+        ],
+        [
+          "c_m",
+          "M"
+        ],
+        [
+          "c_mview",
+          "M view"
+        ],
+        [
+          "c_vector",
+          "Vector"
+        ],
+        [
+          "c_sport",
+          "Sport"
+        ],
+        [
+          "c_retro",
+          "Retro 80s"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "panelBc",
+      "label": "Painel em Battery Control",
+      "type": "choice",
+      "default": "rota",
+      "options": [
+        [
+          "off",
+          "Painel da BMW"
+        ],
+        [
+          "b_msport",
+          "M Sport"
+        ],
+        [
+          "b_mroad",
+          "M Road"
+        ],
+        [
+          "b_id7",
+          "ID7 M"
+        ],
+        [
+          "b_neon",
+          "Neon Coast"
+        ],
+        [
+          "b_pocket",
+          "Pocket Racer"
+        ],
+        [
+          "costa",
+          "Costa Sul"
+        ],
+        [
+          "c_m",
+          "M"
+        ],
+        [
+          "c_mview",
+          "M view"
+        ],
+        [
+          "c_vector",
+          "Vector"
+        ],
+        [
+          "c_sport",
+          "Sport"
+        ],
+        [
+          "c_retro",
+          "Retro 80s"
+        ],
+        [
+          "apex",
+          "Apex"
+        ],
+        [
+          "gt",
+          "GT"
+        ],
+        [
+          "telemetria",
+          "Telemetria"
+        ],
+        [
+          "pista",
+          "Pista"
+        ],
+        [
+          "carbono",
+          "Carbono"
+        ],
+        [
+          "hibrido",
+          "Híbrido"
+        ],
+        [
+          "stealth",
+          "Stealth"
+        ],
+        [
+          "blade",
+          "Blade"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "rota",
+          "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudOn",
+      "label": "HUD: ligar",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "hudEv",
+      "label": "HUD em Electric",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valores e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "mare",
+          "Maré"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
+        ],
+        [
+          "standard",
+          "Redline: normal"
+        ],
+        [
+          "minimal",
+          "Redline: só luzes"
+        ],
+        [
+          "wings",
+          "Redline: asas"
+        ],
+        [
+          "digital",
+          "Redline: digital"
+        ],
+        [
+          "vfd",
+          "Redline: VFD"
+        ],
+        [
+          "vector",
+          "Redline: contornos"
+        ],
+        [
+          "arc",
+          "Redline: Arc"
+        ],
+        [
+          "ramp",
+          "Redline: Ramp"
+        ],
+        [
+          "dial",
+          "Redline: Dial"
+        ],
+        [
+          "pill",
+          "Redline: cápsula"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudHy",
+      "label": "HUD em Hybrid",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valores e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "mare",
+          "Maré"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
+        ],
+        [
+          "standard",
+          "Redline: normal"
+        ],
+        [
+          "minimal",
+          "Redline: só luzes"
+        ],
+        [
+          "wings",
+          "Redline: asas"
+        ],
+        [
+          "digital",
+          "Redline: digital"
+        ],
+        [
+          "vfd",
+          "Redline: VFD"
+        ],
+        [
+          "vector",
+          "Redline: contornos"
+        ],
+        [
+          "arc",
+          "Redline: Arc"
+        ],
+        [
+          "ramp",
+          "Redline: Ramp"
+        ],
+        [
+          "dial",
+          "Redline: Dial"
+        ],
+        [
+          "pill",
+          "Redline: cápsula"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudSp",
+      "label": "HUD em Sport",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valores e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "mare",
+          "Maré"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
+        ],
+        [
+          "standard",
+          "Redline: normal"
+        ],
+        [
+          "minimal",
+          "Redline: só luzes"
+        ],
+        [
+          "wings",
+          "Redline: asas"
+        ],
+        [
+          "digital",
+          "Redline: digital"
+        ],
+        [
+          "vfd",
+          "Redline: VFD"
+        ],
+        [
+          "vector",
+          "Redline: contornos"
+        ],
+        [
+          "arc",
+          "Redline: Arc"
+        ],
+        [
+          "ramp",
+          "Redline: Ramp"
+        ],
+        [
+          "dial",
+          "Redline: Dial"
+        ],
+        [
+          "pill",
+          "Redline: cápsula"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudBc",
+      "label": "HUD em Battery Control",
+      "type": "choice",
+      "default": "same",
+      "options": [
+        [
+          "off",
+          "HUD da BMW"
+        ],
+        [
+          "none",
+          "Só valores e direções"
+        ],
+        [
+          "same",
+          "A condizer com o painel"
+        ],
+        [
+          "led",
+          "LED"
+        ],
+        [
+          "laminas",
+          "Lâminas"
+        ],
+        [
+          "barra",
+          "Barra"
+        ],
+        [
+          "escala",
+          "Escala"
+        ],
+        [
+          "linha",
+          "Linha"
+        ],
+        [
+          "mare",
+          "Maré"
+        ],
+        [
+          "ponteiro",
+          "Ponteiro"
+        ],
+        [
+          "orbita",
+          "Órbita"
+        ],
+        [
+          "arco",
+          "Arco"
+        ],
+        [
+          "turbina",
+          "Turbina"
+        ],
+        [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
+        ],
+        [
+          "standard",
+          "Redline: normal"
+        ],
+        [
+          "minimal",
+          "Redline: só luzes"
+        ],
+        [
+          "wings",
+          "Redline: asas"
+        ],
+        [
+          "digital",
+          "Redline: digital"
+        ],
+        [
+          "vfd",
+          "Redline: VFD"
+        ],
+        [
+          "vector",
+          "Redline: contornos"
+        ],
+        [
+          "arc",
+          "Redline: Arc"
+        ],
+        [
+          "ramp",
+          "Redline: Ramp"
+        ],
+        [
+          "dial",
+          "Redline: Dial"
+        ],
+        [
+          "pill",
+          "Redline: cápsula"
+        ]
+      ],
+      "hidden": true,
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "lang",
+      "label": "Língua / Language",
+      "type": "choice",
+      "default": "pt",
+      "options": [
+        [
+          "pt",
+          "Português"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
+    },
+    {
+      "key": "theme",
+      "label": "Cores do menu",
+      "type": "choice",
+      "default": "md_pulso",
+      "options": [
+        [
+          "md_pulso",
+          "My Dash"
+        ],
+        [
+          "md_racing",
+          "Racing"
+        ],
+        [
+          "md_eletrico",
+          "Elétrico"
+        ],
+        [
+          "md_cobre",
+          "Cobre"
+        ],
+        [
+          "md_neon",
+          "Neon"
+        ],
+        [
+          "md_titanio",
+          "Titânio"
+        ],
+        [
+          "md_painel",
+          "Como o painel"
+        ]
+      ],
+      "group": "Ecrã central"
+    },
+    {
+      "key": "autoStart",
+      "label": "Ligar com o carro",
+      "type": "bool",
+      "default": true,
+      "group": "Arranque"
+    },
+    {
+      "key": "intro",
+      "label": "Animação de arranque",
+      "type": "bool",
+      "default": true,
+      "group": "Arranque"
+    },
+    {
+      "key": "introLen",
+      "label": "Filme de arranque",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Completo (8 s)"
+        ],
+        [
+          "short",
+          "Curto (4 s)"
+        ],
+        [
+          "open",
+          "Só a abertura do painel"
+        ]
+      ],
+      "group": "Arranque"
+    },
+    {
+      "key": "introPlay",
+      "label": "Ver o arranque agora (parado)",
+      "type": "bool",
+      "default": false,
+      "group": "Arranque"
+    },
+    {
+      "key": "mapOn",
+      "label": "Mapa do telemóvel no painel",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "sign",
+      "label": "Limite de velocidade",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "pBright",
+      "label": "Brilho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "night",
+      "label": "Cores de noite",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Depois do pôr do sol"
+        ],
+        [
+          "on",
+          "Sempre"
+        ],
+        [
+          "off",
+          "Nunca"
+        ]
+      ],
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "badge",
+      "label": "Emblema",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        [
+          "none",
+          "Nenhum"
+        ],
+        [
+          "530e",
+          "530e"
+        ],
+        [
+          "G31 530e",
+          "G31 530e"
+        ],
+        [
+          "BMW 530e",
+          "BMW 530e"
+        ],
+        [
+          "MY DASH",
+          "MY DASH"
+        ]
+      ],
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "holiday",
+      "label": "Edições festivas",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Pela data"
+        ],
+        [
+          "off",
+          "Nunca"
+        ],
+        [
+          "natal",
+          "Natal"
+        ],
+        [
+          "anonovo",
+          "Ano Novo"
+        ],
+        [
+          "pascoa",
+          "Páscoa"
+        ],
+        [
+          "santos",
+          "Santos Populares"
+        ],
+        [
+          "halloween",
+          "Halloween"
+        ]
+      ],
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "motion",
+      "label": "Movimento",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "calm",
+          "Calmo"
+        ],
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "lively",
+          "Vivo"
+        ]
+      ],
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "keepStrip",
+      "label": "Deixar livre a faixa de baixo da BMW",
+      "type": "bool",
+      "default": false,
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "calib",
+      "label": "Grelha de calibração",
+      "type": "bool",
+      "default": false,
+      "group": "Painel: aspeto",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tTop",
+      "label": "Velocidade máxima na escala",
+      "type": "number",
+      "default": 260,
+      "unit": "km/h",
+      "steps": [
+        260,
+        300,
+        330
+      ],
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tSky",
+      "label": "Neon Coast: céu",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Do dia à noite"
+        ],
+        [
+          "sunset",
+          "Pôr do sol"
+        ],
+        [
+          "night",
+          "Noite"
+        ]
+      ],
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tMotion",
+      "label": "Cenário em movimento",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tPage",
+      "label": "Página",
+      "type": "choice",
+      "default": "nav",
+      "options": [
+        [
+          "nav",
+          "Mapa"
+        ],
+        [
+          "media",
+          "Música"
+        ],
+        [
+          "g",
+          "Força G"
+        ],
+        [
+          "trip",
+          "Viagem"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "temps",
+          "Temperaturas"
+        ],
+        [
+          "tyres",
+          "Pneus"
+        ],
+        [
+          "empty",
+          "Vazio"
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_nav",
+      "label": "Página Mapa",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_media",
+      "label": "Página Música",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_g",
+      "label": "Página Força G",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_trip",
+      "label": "Página Viagem",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_power",
+      "label": "Página Potência",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_temps",
+      "label": "Página Temperaturas",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_tyres",
+      "label": "Página Pneus",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "tp_empty",
+      "label": "Página Vazio",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "ccSteps",
+      "label": "ccSteps",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Painel: temas M, Neon e Pocket",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot1",
+      "label": "Valor 1",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot2",
+      "label": "Valor 2",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot3",
+      "label": "Valor 3",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot4",
+      "label": "Valor 4",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot5",
+      "label": "Valor 5",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot6",
+      "label": "Valor 6",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot7",
+      "label": "Valor 7",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "slot8",
+      "label": "Valor 8",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "O do painel"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "erange",
+          "Autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Bateria"
+        ],
+        [
+          "fuel",
+          "Combustível"
+        ],
+        [
+          "temp",
+          "Temperatura exterior"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "oil",
+          "Óleo"
+        ],
+        [
+          "coolant",
+          "Água"
+        ],
+        [
+          "gearbox",
+          "Óleo da caixa"
+        ],
+        [
+          "intake",
+          "Ar de admissão"
+        ],
+        [
+          "boost",
+          "Turbo"
+        ],
+        [
+          "torque",
+          "Binário"
+        ],
+        [
+          "power",
+          "Potência"
+        ],
+        [
+          "rpm",
+          "Rotações"
+        ],
+        [
+          "g",
+          "Força g"
+        ],
+        [
+          "gbest",
+          "Força g máxima"
+        ],
+        [
+          "avg",
+          "Velocidade média"
+        ],
+        [
+          "peak",
+          "Pico do turbo"
+        ],
+        [
+          "point",
+          "Ponto de passagem"
+        ],
+        [
+          "last",
+          "Última passagem"
+        ],
+        [
+          "best",
+          "Melhor 0-100"
+        ],
+        [
+          "fl",
+          "Pneu frente esq."
+        ],
+        [
+          "fr",
+          "Pneu frente dir."
+        ],
+        [
+          "rl",
+          "Pneu trás esq."
+        ],
+        [
+          "rr",
+          "Pneu trás dir."
+        ]
+      ],
+      "hidden": true,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "intakeOn",
+      "label": "Ler o ar de admissão (pergunta ao motor)",
+      "type": "bool",
+      "default": false,
+      "group": "Painel: valores",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hvShow",
+      "label": "Bateria (temas BCS e Cluster Themes)",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "both",
+          "Carga e autonomia elétrica"
+        ],
+        [
+          "soc",
+          "Só a carga"
+        ],
+        [
+          "range",
+          "Só a autonomia elétrica"
+        ],
+        [
+          "off",
+          "Não mostrar"
+        ]
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hvPowerShow",
+      "label": "Potência elétrica (M, M view, Vector, Sport, Retro)",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evTrack",
+      "label": "Faixa de potência e regeneração junto do conta-rotações",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evNumber",
+      "label": "Valor em kW junto da faixa",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evScale",
+      "label": "Escala do conta-rotações em kW",
+      "type": "choice",
+      "default": "engine",
+      "options": [
+        [
+          "engine",
+          "Com o motor a gasolina parado"
+        ],
+        [
+          "mode",
+          "Só no modo ELECTRIC"
+        ],
+        [
+          "off",
+          "Nunca"
+        ]
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evMax",
+      "label": "Potência elétrica máxima",
+      "type": "number",
+      "default": 80,
+      "unit": "kW",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        160,
+        200
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "evRegen",
+      "label": "Regeneração máxima",
+      "type": "number",
+      "default": 60,
+      "unit": "kW",
+      "steps": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        100,
+        120
+      ],
+      "group": "Painel: híbrido",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asPanel",
+      "label": "Ícones no painel",
+      "type": "bool",
+      "default": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asHud",
+      "label": "Ícones no HUD",
+      "type": "bool",
+      "default": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asWin",
+      "label": "Imagem da BMW ao centro (faixas, carro à frente, pedidos)",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Com a condução assistida ativa"
+        ],
+        [
+          "alert",
+          "Só em avisos"
+        ]
+      ],
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcTaps",
+      "label": "Botão BC: 5 toques mudam de painel",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcHold",
+      "label": "Botão BC: 5 segundos mudam de HUD",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "fitP",
+      "label": "fitP",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "fitV",
+      "label": "fitV",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bmwOk",
+      "label": "bmwOk",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcP",
+      "label": "bcP",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcH",
+      "label": "bcH",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asP",
+      "label": "asP",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "asH",
+      "label": "asH",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "smartTemps",
+      "label": "Cor nas temperaturas frias e a aquecer",
+      "type": "bool",
+      "default": true,
+      "group": "Painel: avisos",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "warnOil",
+      "label": "Aviso do óleo",
+      "type": "number",
+      "default": 130,
+      "unit": "°C",
+      "steps": [
+        0,
+        110,
+        115,
+        120,
+        125,
+        130,
+        135,
+        140,
+        145,
+        150
+      ],
+      "labels": {
+        "0": "Desligado"
+      },
+      "group": "Painel: avisos",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "warnCoolant",
+      "label": "Aviso da água",
+      "type": "number",
+      "default": 115,
+      "unit": "°C",
+      "steps": [
+        0,
+        100,
+        105,
+        110,
+        115,
+        120,
+        125
+      ],
+      "labels": {
+        "0": "Desligado"
+      },
+      "group": "Painel: avisos",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "warnBoost",
+      "label": "Aviso do turbo",
+      "type": "number",
+      "default": 0,
+      "unit": "bar",
+      "steps": [
+        0,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0
+      ],
+      "labels": {
+        "0": "Desligado"
+      },
+      "group": "Painel: avisos",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "gRange",
+      "label": "Escala da força g",
+      "type": "number",
+      "default": 1.2,
+      "unit": "g",
+      "steps": [
+        0.8,
+        1.0,
+        1.2,
+        1.5,
+        2.0
+      ],
+      "group": "Força g e viagem"
+    },
+    {
+      "key": "gTrail",
+      "label": "Rasto da força g",
+      "type": "number",
+      "default": 2,
+      "unit": "s",
+      "steps": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "labels": {
+        "0": "Desligado"
+      },
+      "group": "Força g e viagem"
+    },
+    {
+      "key": "gFlipLat",
+      "label": "Trocar esquerda e direita",
+      "type": "bool",
+      "default": false,
+      "group": "Força g e viagem"
+    },
+    {
+      "key": "gFlipLong",
+      "label": "Travagem em cima",
+      "type": "bool",
+      "default": false,
+      "group": "Força g e viagem"
+    },
+    {
+      "key": "resetTrip",
+      "label": "Apagar máximos e média",
+      "type": "bool",
+      "default": false,
+      "group": "Força g e viagem"
+    },
+    {
+      "key": "shiftMode",
+      "label": "Ponto de passagem",
+      "type": "choice",
+      "default": "learned",
+      "options": [
+        [
+          "learned",
+          "Aprendido, por mudança"
+        ],
+        [
+          "fixed",
+          "Fixo, antes da zona vermelha"
+        ]
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "redline",
+      "label": "Zona vermelha",
+      "type": "number",
+      "default": 6000,
+      "unit": "rpm",
+      "steps": [
+        0,
+        5000,
+        5500,
+        5800,
+        6000,
+        6200,
+        6500,
+        6800,
+        7000
+      ],
+      "labels": {
+        "0": "Automática"
+      },
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "shiftBefore",
+      "label": "Passar antes da zona vermelha",
+      "type": "number",
+      "default": 300,
+      "unit": "rpm",
+      "steps": [
+        0,
+        100,
+        200,
+        300,
+        500,
+        800,
+        1000
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "minShift",
+      "label": "Ponto mínimo",
+      "type": "number",
+      "default": 0,
+      "unit": "rpm",
+      "steps": [
+        0,
+        4000,
+        4500,
+        5000,
+        5500,
+        5800,
+        6000,
+        6200,
+        6500
+      ],
+      "labels": {
+        "0": "Nenhum"
+      },
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "hudLead",
+      "label": "Luzes adiantadas (tempo de reação)",
+      "type": "number",
+      "default": -1,
+      "unit": "ms",
+      "steps": [
+        -1,
+        0,
+        100,
+        150,
+        200,
+        250,
+        300,
+        400
+      ],
+      "labels": {
+        "-1": "Aprendido"
+      },
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "lights",
+      "label": "Cores das luzes",
+      "type": "choice",
+      "default": "m",
+      "options": [
+        [
+          "m",
+          "Verde, amarelo, vermelho"
+        ],
+        [
+          "f1",
+          "Corrida"
+        ],
+        [
+          "mono",
+          "Uma cor"
+        ]
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "lightMode",
+      "label": "As luzes contam",
+      "type": "choice",
+      "default": "shift",
+      "options": [
+        [
+          "shift",
+          "Até ao ponto de passagem"
+        ],
+        [
+          "rev",
+          "Rotações simples"
+        ]
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "lightStart",
+      "label": "Rotações simples a partir de",
+      "type": "number",
+      "default": 4000,
+      "unit": "rpm",
+      "steps": [
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500,
+        5000,
+        5500,
+        6000
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "downCue",
+      "label": "Setas de redução",
+      "type": "choice",
+      "default": "slowing",
+      "options": [
+        [
+          "slowing",
+          "A travar"
+        ],
+        [
+          "always",
+          "Sempre"
+        ],
+        [
+          "off",
+          "Desligadas"
+        ]
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "downTarget",
+      "label": "As setas mostram",
+      "type": "choice",
+      "default": "all",
+      "options": [
+        [
+          "all",
+          "Todas as possíveis"
+        ],
+        [
+          "best",
+          "A melhor"
+        ]
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "coldGuard",
+      "label": "Proteger o motor frio",
+      "type": "bool",
+      "default": true,
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "coldLimit",
+      "label": "Limite com motor frio",
+      "type": "number",
+      "default": 0,
+      "unit": "rpm",
+      "steps": [
+        0,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500,
+        5000,
+        5500
+      ],
+      "labels": {
+        "0": "Automático"
+      },
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "warmOil",
+      "label": "Óleo quente a partir de",
+      "type": "number",
+      "default": 80,
+      "unit": "°C",
+      "steps": [
+        60,
+        70,
+        80,
+        90
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "peakHold",
+      "label": "Manter o pico",
+      "type": "number",
+      "default": 15,
+      "unit": "s",
+      "steps": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60
+      ],
+      "labels": {
+        "0": "Até apagar"
+      },
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "learn",
+      "label": "Aprender com a condução",
+      "type": "bool",
+      "default": true,
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "learnRedline",
+      "label": "Aprender a zona vermelha no limitador",
+      "type": "bool",
+      "default": true,
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "labMinTorque",
+      "label": "Tempos da caixa: contar a partir de",
+      "type": "number",
+      "default": 150,
+      "unit": "Nm",
+      "steps": [
+        80,
+        100,
+        150,
+        200,
+        300
+      ],
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "shiftTest",
+      "label": "Testar as luzes (parado)",
+      "type": "bool",
+      "default": false,
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "forget",
+      "label": "Apagar o que foi aprendido",
+      "type": "bool",
+      "default": false,
+      "group": "Passagem de caixa"
+    },
+    {
+      "key": "hudNav",
+      "label": "Direções",
+      "type": "choice",
+      "default": "route",
+      "options": [
+        [
+          "route",
+          "Durante toda a rota"
+        ],
+        [
+          "near",
+          "Só perto da manobra"
+        ],
+        [
+          "off",
+          "Desligadas"
+        ]
+      ],
+      "group": "HUD: direções",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudNavSize",
+      "label": "Tamanho",
+      "type": "number",
+      "default": 110,
+      "unit": "%",
+      "steps": [
+        50,
+        70,
+        90,
+        110,
+        130,
+        150,
+        170,
+        190
+      ],
+      "group": "HUD: direções",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudNavX",
+      "label": "Na horizontal",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -360,
+        -280,
+        -200,
+        -120,
+        -40,
+        0,
+        40
+      ],
+      "group": "HUD: direções",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudNavY",
+      "label": "Na vertical",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -160,
+        -100,
+        -60,
+        -20,
+        0,
+        20
+      ],
+      "group": "HUD: direções",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudWithMap",
+      "label": "Com o mapa do Cluster functions no HUD",
+      "type": "choice",
+      "default": "redline",
+      "options": [
+        [
+          "redline",
+          "Fica o nosso HUD"
+        ],
+        [
+          "route",
+          "Mapa durante uma rota"
+        ],
+        [
+          "map",
+          "Fica sempre o mapa"
+        ]
+      ],
+      "group": "HUD: direções",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcText",
+      "label": "Números",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcBar",
+      "label": "Rotações",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcMid",
+      "label": "Aviso de passagem",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcRed",
+      "label": "Zona vermelha",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcLine",
+      "label": "Escala",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcArrow",
+      "label": "Setas de redução",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcPeak",
+      "label": "Pico",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hcCold",
+      "label": "Frio",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "creme",
+          "Creme"
+        ],
+        [
+          "gelo",
+          "Gelo"
+        ],
+        [
+          "cinza",
+          "Cinzento"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "ciano",
+          "Ciano"
+        ],
+        [
+          "turquesa",
+          "Turquesa"
+        ],
+        [
+          "verde",
+          "Verde"
+        ],
+        [
+          "lima",
+          "Lima"
+        ],
+        [
+          "amarelo",
+          "Amarelo"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "rosa",
+          "Rosa"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "hidden": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudGlide",
+      "label": "Fluidez",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "direct",
+          "Imediata"
+        ],
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "soft",
+          "Suave"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudGearFont",
+      "label": "Letra da mudança",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "A do esquema"
+        ],
+        [
+          "ubuntu",
+          "Ubuntu"
+        ],
+        [
+          "barlow",
+          "Barlow"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hColor",
+      "label": "Cor do mostrador",
+      "type": "choice",
+      "default": "skin",
+      "options": [
+        [
+          "skin",
+          "A da skin"
+        ],
+        [
+          "auto",
+          "Conforme o modo"
+        ],
+        [
+          "azul",
+          "Azul"
+        ],
+        [
+          "agua",
+          "Verde-água"
+        ],
+        [
+          "laranja",
+          "Laranja"
+        ],
+        [
+          "branco",
+          "Branco"
+        ],
+        [
+          "ambar",
+          "Âmbar"
+        ],
+        [
+          "vermelho",
+          "Vermelho"
+        ],
+        [
+          "violeta",
+          "Violeta"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudPalette",
+      "label": "Cor dos valores",
+      "type": "choice",
+      "default": "skin",
+      "options": [
+        [
+          "skin",
+          "As da skin"
+        ],
+        [
+          "colour",
+          "Branco"
+        ],
+        [
+          "agua",
+          "Verde-água"
+        ],
+        [
+          "amber",
+          "Âmbar"
+        ],
+        [
+          "ice",
+          "Gelo"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hBright",
+      "label": "Brilho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudLabels",
+      "label": "Etiquetas",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "normal",
+          "Normais"
+        ],
+        [
+          "clear",
+          "Maiores"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudRpmFormat",
+      "label": "Rotações",
+      "type": "choice",
+      "default": "10",
+      "options": [
+        [
+          "10",
+          "Exatas"
+        ],
+        [
+          "50",
+          "Estáveis"
+        ],
+        [
+          "k",
+          "Em milhares"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudUnlit",
+      "label": "Partes apagadas",
+      "type": "choice",
+      "default": "dim",
+      "options": [
+        [
+          "dim",
+          "Ténues"
+        ],
+        [
+          "hidden",
+          "Escondidas"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudLightStyle",
+      "label": "Luzes de passagem",
+      "type": "choice",
+      "default": "gt3",
+      "options": [
+        [
+          "gt3",
+          "De fora para dentro"
+        ],
+        [
+          "bar",
+          "Da esquerda para a direita"
+        ],
+        [
+          "off",
+          "Desligadas"
+        ]
+      ],
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowBar",
+      "label": "Barra de rotações (esquemas do Redline)",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowGear",
+      "label": "Mudança",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowMode",
+      "label": "Modo da caixa (D, S, M)",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: aspeto",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowPct",
+      "label": "Potência elétrica, só o número (sem a barra)",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvSoc",
+      "label": "Bateria",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvRange",
+      "label": "Autonomia elétrica",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowRpm",
+      "label": "Rotações",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowSpeed",
+      "label": "Velocidade",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudBoost",
+      "label": "Turbo",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowTorque",
+      "label": "Binário",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowPower",
+      "label": "Potência do motor",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowG",
+      "label": "Força g",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowOil",
+      "label": "Óleo",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowWater",
+      "label": "Água",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowOutside",
+      "label": "Temperatura exterior",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowTyres",
+      "label": "Pneus",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowLimit",
+      "label": "Limite com motor frio",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowBattSoc",
+      "label": "Carga da bateria de 12 V",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvTemp",
+      "label": "Temperatura da bateria híbrida",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvVolt",
+      "label": "Tensão da bateria híbrida",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvPower",
+      "label": "Potência da bateria (pergunta à bateria)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowHvBar",
+      "label": "Barra de potência e regeneração, em kW",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowBattVolt",
+      "label": "Tensão de 12 V (pergunta ao motor)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowGearbox",
+      "label": "Óleo da caixa (pergunta à caixa)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowIat",
+      "label": "Ar de admissão (pergunta ao motor)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowFuel",
+      "label": "Consumo (pergunta ao motor)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShowKnock",
+      "label": "Atraso da ignição (pergunta ao motor)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudTempsMode",
+      "label": "Temperaturas",
+      "type": "choice",
+      "default": "smart",
+      "options": [
+        [
+          "smart",
+          "Só frias ou quentes"
+        ],
+        [
+          "always",
+          "Sempre"
+        ]
+      ],
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudLayoutPick",
+      "label": "Valores com o motor parado",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Os elétricos, sozinhos"
+        ],
+        [
+          "engine",
+          "Os do motor"
+        ],
+        [
+          "electric",
+          "Sempre os elétricos"
+        ]
+      ],
+      "group": "HUD: valores (até 4)",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudChip",
+      "label": "Nota de cada passagem",
+      "type": "choice",
+      "default": "burst",
+      "options": [
+        [
+          "burst",
+          "Com efeito"
+        ],
+        [
+          "simple",
+          "Simples"
+        ],
+        [
+          "off",
+          "Desligada"
+        ]
+      ],
+      "group": "HUD: alertas",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudLaunch",
+      "label": "Tempo de arranque 0-100",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: alertas",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudPeak",
+      "label": "Marca do pico",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: alertas",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudShake",
+      "label": "Tremer no limitador",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: alertas",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudKnockWarn",
+      "label": "Aviso de detonação (pergunta ao motor)",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: alertas",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndicators",
+      "label": "Mostrar",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndMiddle",
+      "label": "Entre as setas",
+      "type": "choice",
+      "default": "hold",
+      "options": [
+        [
+          "hold",
+          "Auto Hold"
+        ],
+        [
+          "clock",
+          "Horas"
+        ],
+        [
+          "clocktemp",
+          "Horas e temperatura ao lado"
+        ],
+        [
+          "clockunder",
+          "Horas e temperatura por baixo"
+        ],
+        [
+          "clockrange",
+          "Horas e autonomia"
+        ],
+        [
+          "range",
+          "Autonomia"
+        ],
+        [
+          "frost",
+          "Floco de gelo"
+        ],
+        [
+          "off",
+          "Nada"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndColour",
+      "label": "Cor",
+      "type": "choice",
+      "default": "green",
+      "options": [
+        [
+          "green",
+          "Verde"
+        ],
+        [
+          "white",
+          "Branco"
+        ],
+        [
+          "amber",
+          "Âmbar"
+        ],
+        [
+          "blue",
+          "Azul"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndIdle",
+      "label": "A outra seta",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Apagada"
+        ],
+        [
+          "grey",
+          "Cinzenta"
+        ],
+        [
+          "white",
+          "Branca"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndGap",
+      "label": "Espaço entre setas",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "close",
+          "Curto"
+        ],
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "wide",
+          "Largo"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndClockColour",
+      "label": "Cor das horas",
+      "type": "choice",
+      "default": "white",
+      "options": [
+        [
+          "white",
+          "Branco"
+        ],
+        [
+          "grey",
+          "Cinzento"
+        ],
+        [
+          "arrows",
+          "A das setas"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndClockSize",
+      "label": "Tamanho das horas",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "small",
+          "Pequeno"
+        ],
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "large",
+          "Grande"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndShift",
+      "label": "Adiantar o piscar",
+      "type": "number",
+      "default": 0,
+      "unit": "ms",
+      "steps": [
+        -160,
+        -80,
+        -40,
+        0,
+        40,
+        80,
+        120,
+        200,
+        300
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndSize",
+      "label": "Tamanho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndX",
+      "label": "Na horizontal",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -400,
+        -320,
+        -240,
+        -160,
+        -80,
+        0,
+        80,
+        160,
+        240,
+        320,
+        400
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndY",
+      "label": "Na vertical",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -300,
+        -240,
+        -180,
+        -120,
+        -60,
+        0,
+        60,
+        120,
+        180,
+        240,
+        300
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndBlind",
+      "label": "Aviso de ângulo morto",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndBlindLook",
+      "label": "Ângulo morto: forma",
+      "type": "choice",
+      "default": "bar",
+      "options": [
+        [
+          "bar",
+          "Barra"
+        ],
+        [
+          "triangle",
+          "Triângulo"
+        ]
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndBlindSize",
+      "label": "Ângulo morto: tamanho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndBlindGap",
+      "label": "Ângulo morto: distância",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140,
+        160
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudIndBlindY",
+      "label": "Ângulo morto: altura",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -100,
+        -80,
+        -60,
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "group": "HUD: piscas e Auto Hold",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudTyreWidget",
+      "label": "Desenho dos pneus",
+      "type": "choice",
+      "default": "low",
+      "options": [
+        [
+          "low",
+          "Se um estiver baixo"
+        ],
+        [
+          "warm",
+          "Baixo ou a aquecer"
+        ],
+        [
+          "always",
+          "Sempre"
+        ],
+        [
+          "off",
+          "Nunca"
+        ]
+      ],
+      "group": "HUD: pneus",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudTyreCar",
+      "label": "O carro",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: pneus",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudTyreTarget",
+      "label": "Pressão recomendada",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: pneus",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudTyreTemp",
+      "label": "Temperaturas",
+      "type": "bool",
+      "default": true,
+      "group": "HUD: pneus",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hbSize",
+      "label": "HUD da BCS: tamanho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hbTop",
+      "label": "HUD da BCS: onde começa o vidro",
+      "type": "number",
+      "default": 140,
+      "unit": "px",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200,
+        220
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hbUp",
+      "label": "HUD da BCS: mais acima",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudSize",
+      "label": "Tamanho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        40,
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudX",
+      "label": "Na horizontal",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -120,
+        -80,
+        -40,
+        0,
+        40,
+        80,
+        120,
+        160,
+        200,
+        240,
+        280
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudY",
+      "label": "Na vertical",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -120,
+        -60,
+        -30,
+        0,
+        30,
+        60,
+        120,
+        180
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudRoApart",
+      "label": "Valores em sítio próprio",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudRoSize",
+      "label": "Valores: tamanho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudRoX",
+      "label": "Valores: na horizontal",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -400,
+        -320,
+        -240,
+        -160,
+        -80,
+        0,
+        80,
+        160,
+        240,
+        320,
+        400
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudRoY",
+      "label": "Valores: na vertical",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        -300,
+        -240,
+        -180,
+        -120,
+        -60,
+        0,
+        60,
+        120,
+        180,
+        240,
+        300
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudTest",
+      "label": "Imagem de teste no HUD",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudFps",
+      "label": "Imagens por segundo",
+      "type": "number",
+      "default": 60,
+      "unit": "fps",
+      "steps": [
+        10,
+        20,
+        30,
+        45,
+        60
+      ],
+      "group": "HUD: desempenho",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudReadoutRate",
+      "label": "Atualizar valores",
+      "type": "number",
+      "default": 4,
+      "unit": "/s",
+      "steps": [
+        4,
+        10,
+        20
+      ],
+      "group": "HUD: desempenho",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hvPowerRate",
+      "label": "Ler a potência da bateria",
+      "type": "number",
+      "default": 2,
+      "unit": "/s",
+      "steps": [
+        1,
+        2,
+        4
+      ],
+      "group": "HUD: desempenho",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hudHandBack",
+      "label": "Devolver o HUD ao Cluster functions ao desligar",
+      "type": "bool",
+      "default": false,
+      "group": "HUD: desempenho",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "speedUnit",
+      "label": "Velocidade",
+      "type": "choice",
+      "default": "kmh",
+      "options": [
+        [
+          "kmh",
+          "km/h"
+        ],
+        [
+          "mph",
+          "mph"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudTempUnit",
+      "label": "Temperatura",
+      "type": "choice",
+      "default": "c",
+      "options": [
+        [
+          "c",
+          "°C"
+        ],
+        [
+          "f",
+          "°F"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudBoostUnit",
+      "label": "Pressão no painel e turbo",
+      "type": "choice",
+      "default": "bar",
+      "options": [
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudTyreUnit",
+      "label": "Pneus no HUD",
+      "type": "choice",
+      "default": "bar",
+      "options": [
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudPowerUnit",
+      "label": "Potência",
+      "type": "choice",
+      "default": "ps",
+      "options": [
+        [
+          "hp",
+          "hp"
+        ],
+        [
+          "ps",
+          "cv"
+        ],
+        [
+          "kw",
+          "kW"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudTorqueUnit",
+      "label": "Binário no HUD",
+      "type": "choice",
+      "default": "nm",
+      "options": [
+        [
+          "nm",
+          "Nm"
+        ],
+        [
+          "lbft",
+          "lb-ft"
+        ],
+        [
+          "kgm",
+          "kgm"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudFuelUnit",
+      "label": "Consumo",
+      "type": "choice",
+      "default": "l100",
+      "options": [
+        [
+          "l100",
+          "l/100 km"
+        ],
+        [
+          "mpguk",
+          "mpg (RU)"
+        ],
+        [
+          "mpgus",
+          "mpg (EUA)"
+        ],
+        [
+          "kml",
+          "km/l"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "hudClockUnit",
+      "label": "Horas",
+      "type": "choice",
+      "default": "24",
+      "options": [
+        [
+          "24",
+          "24 h"
+        ],
+        [
+          "12",
+          "12 h"
+        ]
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "tank",
+      "label": "Depósito",
+      "type": "number",
+      "default": 46,
+      "unit": "l",
+      "steps": [
+        40,
+        46,
+        52,
+        60,
+        66,
+        68
+      ],
+      "group": "Unidades"
+    },
+    {
+      "key": "demoDrive",
+      "label": "Volta de demonstração",
+      "type": "bool",
+      "default": false,
+      "group": "Demonstração (só parado)"
+    },
+    {
+      "key": "demoMode",
+      "label": "Modo da demonstração",
+      "type": "choice",
+      "default": "hy",
+      "options": [
+        [
+          "ev",
+          "Electric"
+        ],
+        [
+          "hy",
+          "Hybrid"
+        ],
+        [
+          "sp",
+          "Sport"
+        ],
+        [
+          "bc",
+          "Battery Control"
+        ]
+      ],
+      "group": "Demonstração (só parado)"
+    },
+    {
+      "key": "hudTour",
+      "label": "HUD: mostrar todos os alertas",
+      "type": "bool",
+      "default": false,
+      "group": "Demonstração (só parado)"
+    },
+    {
+      "key": "engine",
+      "label": "Engine",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (from the car)"
+        ],
+        [
+          "diesel",
+          "Diesel"
+        ],
+        [
+          "petrol",
+          "Petrol"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "rpmScale",
+      "label": "Rev scale up to",
+      "type": "number",
+      "unit": "rpm",
+      "default": 0,
+      "labels": {
+        "0": "Auto"
+      },
+      "steps": [
+        0,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000
+      ],
+      "hidden": true
+    },
+    {
+      "key": "hudHybridSeen",
+      "label": "This car has a hybrid battery (found by the app)",
+      "type": "bool",
+      "default": true,
+      "hidden": true
+    },
+    {
+      "key": "hudTyresSeen",
+      "label": "This car sends tyre pressures (found by the app)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "hudBlindSeen",
+      "label": "This car has the blind spot warning (found by the app)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "gearFromEngine",
+      "label": "gearFromEngine",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    }
+  ]
+}

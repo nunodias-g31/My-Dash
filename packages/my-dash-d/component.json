@@ -1,0 +1,1074 @@
+{
+  "id": "my-dash-d",
+  "kind": "tool",
+  "version": "0.15.0",
+  "license": "GPL-3.0-or-later",
+  "title": "My Dash service",
+  "description": "The car side of My Dash: its dashboards and HUD skins drawn by a service of the head unit, so they do not slow down or stop when the app is left. Listens to the car only, draws through cluster-render, controlled by the My Dash app over /run/my-dash-d/ctl.sock",
+  "files": [
+    {
+      "path": "LICENSE",
+      "mode": "0644",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "from": "files/LICENSE"
+    },
+    {
+      "path": "app/NOTICE",
+      "mode": "0644",
+      "sha256": "74378288feccf9b918bf0e4c086708ffbc9af2fa27777a499f65dd8925de8968",
+      "from": "files/app/NOTICE"
+    },
+    {
+      "path": "app/app.json",
+      "mode": "0644",
+      "sha256": "14583c8528b63b0f3adef0ba40b0cb716231179d44a5dcb610aee274b6621da4",
+      "from": "files/app/app.json"
+    },
+    {
+      "path": "app/art_neon.pack",
+      "mode": "0644",
+      "sha256": "9a1afdc4efb9981a84d32b678c9375837aa85d91a0776b23c89090b25ae5bd93",
+      "from": "files/app/art_neon.pack"
+    },
+    {
+      "path": "app/assist.js",
+      "mode": "0644",
+      "sha256": "3e12f662ffe70efbf78686fe5c2da7722b5d67f42069c24d36581343aefbc609",
+      "from": "files/app/assist.js"
+    },
+    {
+      "path": "app/assist_draw.js",
+      "mode": "0644",
+      "sha256": "579f0eaf6855f8c72ad2668609b93d9472e9eb951aee8f37dc7303548acc1ef5",
+      "from": "files/app/assist_draw.js"
+    },
+    {
+      "path": "app/bc.js",
+      "mode": "0644",
+      "sha256": "e178473525a67d3d6a91c8f5b938f6169b2e0d57210d72b57bbf46a9f9748b21",
+      "from": "files/app/bc.js"
+    },
+    {
+      "path": "app/bcs_acc.js",
+      "mode": "0644",
+      "sha256": "f0873648529646eb10feabc54d53b9ff89a61c09bdd1645288762873c1a510d0",
+      "from": "files/app/bcs_acc.js"
+    },
+    {
+      "path": "app/bcs_art_id7_m.js",
+      "mode": "0644",
+      "sha256": "e1e229f0d40e94db7c45ef8a089fed1dc35c3bcb1677d098110a82bde2228e3c",
+      "from": "files/app/bcs_art_id7_m.js"
+    },
+    {
+      "path": "app/bcs_art_mroad.js",
+      "mode": "0644",
+      "sha256": "8648eb436dfa9835a6e6dbf1052ee07f75188efd11fd984aaf1c6a586bdadec0",
+      "from": "files/app/bcs_art_mroad.js"
+    },
+    {
+      "path": "app/bcs_art_msport.js",
+      "mode": "0644",
+      "sha256": "9810a69383bbdde26c1a8efefe21d092786e1bc2558d7be997ed0bce68efde77",
+      "from": "files/app/bcs_art_msport.js"
+    },
+    {
+      "path": "app/bcs_art_neon.js",
+      "mode": "0644",
+      "sha256": "19eceb9f0f34a47de1b1bdbca09c2c8c325915289de520f0f0ae98a2218885d7",
+      "from": "files/app/bcs_art_neon.js"
+    },
+    {
+      "path": "app/bcs_art_pocket.js",
+      "mode": "0644",
+      "sha256": "69072fa09826a0d492719387d5cf740368494701046311a54f02582492145bdf",
+      "from": "files/app/bcs_art_pocket.js"
+    },
+    {
+      "path": "app/bcs_badges.js",
+      "mode": "0644",
+      "sha256": "a20c59f956748e3b3dc37757b3d36e3e5336a69cd56610aa7e5e15cce462f286",
+      "from": "files/app/bcs_badges.js"
+    },
+    {
+      "path": "app/bcs_bmw_speed.js",
+      "mode": "0644",
+      "sha256": "5c245df04ce4743ac8d29f42c2f826e07fa07a93fe4cbbfdc94e6c5e5bd6abd4",
+      "from": "files/app/bcs_bmw_speed.js"
+    },
+    {
+      "path": "app/bcs_car.js",
+      "mode": "0644",
+      "sha256": "1faf5c16b62414b65ab6156502b1be6e6ce7482df35a662c2ec2921445d6ba19",
+      "from": "files/app/bcs_car.js"
+    },
+    {
+      "path": "app/bcs_car_link.js",
+      "mode": "0644",
+      "sha256": "efb3fd897bee489c3edaf330938eaeac869c60b6d884494e7e71853c133aa30a",
+      "from": "files/app/bcs_car_link.js"
+    },
+    {
+      "path": "app/bcs_cluster_render_text.js",
+      "mode": "0644",
+      "sha256": "207fc4a115b5cd273248d181234dcf2fe9537461afa93d52abee52ade07f3e8c",
+      "from": "files/app/bcs_cluster_render_text.js"
+    },
+    {
+      "path": "app/bcs_cruise.js",
+      "mode": "0644",
+      "sha256": "237161a2dd672701a6a8a1ccd79126df50e3466c90bbcb8b37d66de872395ace",
+      "from": "files/app/bcs_cruise.js"
+    },
+    {
+      "path": "app/bcs_data.js",
+      "mode": "0644",
+      "sha256": "3e78f925d04d9791c0c01e19a33e9da2d3bc3e2415a11bf18bded815210e8bb2",
+      "from": "files/app/bcs_data.js"
+    },
+    {
+      "path": "app/bcs_fonts_black.js",
+      "mode": "0644",
+      "sha256": "8a92926d65fe0e3de809f191fefaa317bc45cfa0f486a242af2cd50cc15848b6",
+      "from": "files/app/bcs_fonts_black.js"
+    },
+    {
+      "path": "app/bcs_fonts_data.js",
+      "mode": "0644",
+      "sha256": "cab024c2ba741034e084a2ff0e6fa9426ffb7fe740abbbd7daadc34a5cda390e",
+      "from": "files/app/bcs_fonts_data.js"
+    },
+    {
+      "path": "app/bcs_fonts_id7m.js",
+      "mode": "0644",
+      "sha256": "67ce9cc952960e9180c2d3bbeed758539292e6028d50ed958a1a0680d679b911",
+      "from": "files/app/bcs_fonts_id7m.js"
+    },
+    {
+      "path": "app/bcs_fonts_mroad.js",
+      "mode": "0644",
+      "sha256": "10e0428774658dc6d9918af5229dbd54f6c8c6d5578eed9fd70be4fae1cdde59",
+      "from": "files/app/bcs_fonts_mroad.js"
+    },
+    {
+      "path": "app/bcs_fonts_msport.js",
+      "mode": "0644",
+      "sha256": "c71efff661da2ceaef48da303ca2f71d82e99040aa574a503cf75a6efd348021",
+      "from": "files/app/bcs_fonts_msport.js"
+    },
+    {
+      "path": "app/bcs_fonts_neon.js",
+      "mode": "0644",
+      "sha256": "f8e680a6227347f16a75fa788e2bc88f6890561083fa1cc44ebc7f4d54052fb4",
+      "from": "files/app/bcs_fonts_neon.js"
+    },
+    {
+      "path": "app/bcs_fonts_pocket.js",
+      "mode": "0644",
+      "sha256": "6290ac0803960ca2ee4bf2b44bfbfa1ed590505c0c3c6424e9b5ca2055f5afe0",
+      "from": "files/app/bcs_fonts_pocket.js"
+    },
+    {
+      "path": "app/bcs_glide.js",
+      "mode": "0644",
+      "sha256": "9e074a436c44a7e2aa8d5a7572a48a368b35cf0e4d747a757fe02532d5dc2044",
+      "from": "files/app/bcs_glide.js"
+    },
+    {
+      "path": "app/bcs_hud_designs.js",
+      "mode": "0644",
+      "sha256": "da27929271014e2135f1b366e16a5f807c194dae9b3e92a00442f14421423c96",
+      "from": "files/app/bcs_hud_designs.js"
+    },
+    {
+      "path": "app/bcs_hud_scene.js",
+      "mode": "0644",
+      "sha256": "5a474f616d9f7aa93a519f4cf2a8d8c98bfc6e2668a5e05aa666510caf583f0e",
+      "from": "files/app/bcs_hud_scene.js"
+    },
+    {
+      "path": "app/bcs_hybrid.js",
+      "mode": "0644",
+      "sha256": "be379a3498185618b19c0b9349009c7e0061070087e5c5a4f928f2cf487bb1d7",
+      "from": "files/app/bcs_hybrid.js"
+    },
+    {
+      "path": "app/bcs_id7_m.js",
+      "mode": "0644",
+      "sha256": "73a64fbfdb16063a0edc1ad86ada3fc83b48a4c06a15ac918a6f3e457dfd9741",
+      "from": "files/app/bcs_id7_m.js"
+    },
+    {
+      "path": "app/bcs_mroad.js",
+      "mode": "0644",
+      "sha256": "6985d3672f0ff8c4d1fbbc8ad20502c70d09f0971676f615ec2453450eb1d57d",
+      "from": "files/app/bcs_mroad.js"
+    },
+    {
+      "path": "app/bcs_msport.js",
+      "mode": "0644",
+      "sha256": "1b319c88ed25c88dddf66c8cf18312611290ea649d094be7b08eab89c7560c33",
+      "from": "files/app/bcs_msport.js"
+    },
+    {
+      "path": "app/bcs_neon.js",
+      "mode": "0644",
+      "sha256": "507fa53b3f9c2a74fe75a316fb4cbdaa1b02348616549c4e1ecbd9bfc8ed6ae0",
+      "from": "files/app/bcs_neon.js"
+    },
+    {
+      "path": "app/bcs_parts.js",
+      "mode": "0644",
+      "sha256": "5ee1bba2f7cb5ccc07016199eab640208c0b62f395365ef04c80f03752d8784f",
+      "from": "files/app/bcs_parts.js"
+    },
+    {
+      "path": "app/bcs_pocket.js",
+      "mode": "0644",
+      "sha256": "f0cdce8a42fb23c1ef8dd49d02f0b354a4be5f18813345655c949eca433c6f37",
+      "from": "files/app/bcs_pocket.js"
+    },
+    {
+      "path": "app/bcs_scene.js",
+      "mode": "0644",
+      "sha256": "ba0f506ee3150f4f8bb73a5b21f5027cf25bb2f834ab506600575a9b9585e8d9",
+      "from": "files/app/bcs_scene.js"
+    },
+    {
+      "path": "app/bcs_shaders.js",
+      "mode": "0644",
+      "sha256": "03c87cb2f21d29a524ce38873156509f9818d1ec1ce110938f33d819a2c95a13",
+      "from": "files/app/bcs_shaders.js"
+    },
+    {
+      "path": "app/bcs_shiftfx.js",
+      "mode": "0644",
+      "sha256": "6c9cb5014823466f66b125f1bba5ad73d4670dd49a058444a9c7ac1ffa1058f0",
+      "from": "files/app/bcs_shiftfx.js"
+    },
+    {
+      "path": "app/bcs_someip_schema.js",
+      "mode": "0644",
+      "sha256": "ee0e44a8b1e82ab61c4e0084ee838ad9f253ccdf349bc6815c430757cdb6dda6",
+      "from": "files/app/bcs_someip_schema.js"
+    },
+    {
+      "path": "app/bcs_start.js",
+      "mode": "0644",
+      "sha256": "5af7c959c698aa99132d1cc68a2aaba3abc9386d145b8baee2e1de449ad404a7",
+      "from": "files/app/bcs_start.js"
+    },
+    {
+      "path": "app/bcs_stop.js",
+      "mode": "0644",
+      "sha256": "5d47c95cd18614cf32825a02ff70f157a4336e38f1d669a25a7624957962c07f",
+      "from": "files/app/bcs_stop.js"
+    },
+    {
+      "path": "app/bcs_themes.js",
+      "mode": "0644",
+      "sha256": "78e7fa90006115f53fc3fcfb1c2117ea097f3ff6861127bd1eb65401259db5c9",
+      "from": "files/app/bcs_themes.js"
+    },
+    {
+      "path": "app/bcs_tyre_car.js",
+      "mode": "0644",
+      "sha256": "d09f7c92cf34a4236a26dd8d734c099417f73063eafb074ba33dd5f4cca94398",
+      "from": "files/app/bcs_tyre_car.js"
+    },
+    {
+      "path": "app/bcs_tyres.js",
+      "mode": "0644",
+      "sha256": "0360bfaa1c5221aa0218a3d0590cda1323970fba34940a1a75e7bc371c5731cd",
+      "from": "files/app/bcs_tyres.js"
+    },
+    {
+      "path": "app/bcs_welcome.js",
+      "mode": "0644",
+      "sha256": "cf13fb73d4b6d9fcc0e08d4dd912c29a91acea61fad5371896bdf27df461b2e1",
+      "from": "files/app/bcs_welcome.js"
+    },
+    {
+      "path": "app/boots.js",
+      "mode": "0644",
+      "sha256": "09a75781c87793778b38be7e5e5eb4cb530b250979d892576bf3c05ab05d2c05",
+      "from": "files/app/boots.js"
+    },
+    {
+      "path": "app/call.js",
+      "mode": "0644",
+      "sha256": "1844d0cc6c6e322b8508bd0cf97e825e53461d94156ec8f1b6cd6477f08e0beb",
+      "from": "files/app/call.js"
+    },
+    {
+      "path": "app/chase.js",
+      "mode": "0644",
+      "sha256": "bc2706db5daca29b5eaf0681b6d3cd2f536cf7f022ad792cad833be37f161734",
+      "from": "files/app/chase.js"
+    },
+    {
+      "path": "app/cluster_render_client.js",
+      "mode": "0644",
+      "sha256": "a2ee73eaf20297081da7134354f8c60cf9a958c5b3468361a2e3938788a6a876",
+      "from": "files/app/cluster_render_client.js"
+    },
+    {
+      "path": "app/ct_badges.js",
+      "mode": "0644",
+      "sha256": "613528d7a020afba649629ecf5cc8d2a73596eb80a7a0325cd0516af2c72bcd3",
+      "from": "files/app/ct_badges.js"
+    },
+    {
+      "path": "app/ct_calibration.js",
+      "mode": "0644",
+      "sha256": "90b5911e0cf1235830476eefa7a825592a5fe76c805a9e2f0d8416f3db646cdc",
+      "from": "files/app/ct_calibration.js"
+    },
+    {
+      "path": "app/ct_demo_script.js",
+      "mode": "0644",
+      "sha256": "77f755cc894bb56fbaa979d80b37a3abf4e4e4be8bc714408bfeb9c6e5dc0493",
+      "from": "files/app/ct_demo_script.js"
+    },
+    {
+      "path": "app/ct_garland.js",
+      "mode": "0644",
+      "sha256": "f1e208ec28ac8f309412dac9a8ca04c2bb66833175f73bc1a66788b5a911576e",
+      "from": "files/app/ct_garland.js"
+    },
+    {
+      "path": "app/ct_holidays.js",
+      "mode": "0644",
+      "sha256": "67a87ea55b2957afddb1f93f995fdf2a84827b2d2bf24192df57a2f02ff9f52e",
+      "from": "files/app/ct_holidays.js"
+    },
+    {
+      "path": "app/ct_hud.js",
+      "mode": "0644",
+      "sha256": "b74c31e585b3d9eb6f3fbd07d4cb5e93956894d19bc990924845945f3e1b11db",
+      "from": "files/app/ct_hud.js"
+    },
+    {
+      "path": "app/ct_hud.pack",
+      "mode": "0644",
+      "sha256": "850f1547de971d632d54f16b6d88d2b45701f074f8f7d33b553781290dcfe3d1",
+      "from": "files/app/ct_hud.pack"
+    },
+    {
+      "path": "app/ct_hud_data.js",
+      "mode": "0644",
+      "sha256": "cba2940c0570f7ea193174ae09ea7bc3e5548a90c00fb9bddf6f42c3f480e6d2",
+      "from": "files/app/ct_hud_data.js"
+    },
+    {
+      "path": "app/ct_hud_holiday.js",
+      "mode": "0644",
+      "sha256": "c0530e69676a67669cbecd1a2945fa6f73be49807fb8ecffcff636575f8f1566",
+      "from": "files/app/ct_hud_holiday.js"
+    },
+    {
+      "path": "app/ct_hud_nav.js",
+      "mode": "0644",
+      "sha256": "806bec705bbf9e9a6d17b8bb2719b63639a2abf283e216ffaa3c595d8606442b",
+      "from": "files/app/ct_hud_nav.js"
+    },
+    {
+      "path": "app/ct_hud_text.js",
+      "mode": "0644",
+      "sha256": "15cbbec28c7c43e9c17ead6e86cd4732133cbc960f8c7b0110dd402e3177ce5f",
+      "from": "files/app/ct_hud_text.js"
+    },
+    {
+      "path": "app/ct_hud_themes.js",
+      "mode": "0644",
+      "sha256": "f48f977a7b6369c12585c7ea3cdc339ea958374763e9ba2b16b2ef066fceccb1",
+      "from": "files/app/ct_hud_themes.js"
+    },
+    {
+      "path": "app/ct_icons.js",
+      "mode": "0644",
+      "sha256": "55b695b3a74a8134e35ea0337ac20e8a5cc2cbd6f13a5109780c8955fa86acb2",
+      "from": "files/app/ct_icons.js"
+    },
+    {
+      "path": "app/ct_layouts.js",
+      "mode": "0644",
+      "sha256": "b73ddb40aae058ea8b8185c71110e3b94d0b49072c99c1eb6a920d4728946886",
+      "from": "files/app/ct_layouts.js"
+    },
+    {
+      "path": "app/ct_nav.js",
+      "mode": "0644",
+      "sha256": "a53f8b41c7cb9dffd85cbcb15a3bd6a8057f591360e4430e011b39649a3323c3",
+      "from": "files/app/ct_nav.js"
+    },
+    {
+      "path": "app/ct_runs.js",
+      "mode": "0644",
+      "sha256": "5465c2a80215a939b194e66fe47349c98d6819f29d11036de40d7c61b101ce6f",
+      "from": "files/app/ct_runs.js"
+    },
+    {
+      "path": "app/ct_screen.js",
+      "mode": "0644",
+      "sha256": "d442277efcf59e7fd1ae3e2bc6c9ed60d27705787a66b54f13e048d3ed8e7c85",
+      "from": "files/app/ct_screen.js"
+    },
+    {
+      "path": "app/ct_sensors.js",
+      "mode": "0644",
+      "sha256": "0a24126e93799c847253bf9fc32b36fbec3a30b100872bfaac5d07ef273b7719",
+      "from": "files/app/ct_sensors.js"
+    },
+    {
+      "path": "app/ct_shaders.js",
+      "mode": "0644",
+      "sha256": "f7549d30d976358db483ca2dd34f96af13d20a6f3e4a28ae17ad072458962087",
+      "from": "files/app/ct_shaders.js"
+    },
+    {
+      "path": "app/ct_shift_cue.js",
+      "mode": "0644",
+      "sha256": "db7aefe40d87e2afa5faef1e40ca532a9bf89c8a48a9251b8f137ff5a382c178",
+      "from": "files/app/ct_shift_cue.js"
+    },
+    {
+      "path": "app/ct_shift_score.js",
+      "mode": "0644",
+      "sha256": "332427150a57e0451779c0e240a91677f176ca2acf85ea65245bf48670ada573",
+      "from": "files/app/ct_shift_score.js"
+    },
+    {
+      "path": "app/ct_smart_temps.js",
+      "mode": "0644",
+      "sha256": "b2959e36f4435daaf7c4287f949582078612d63e66f7e461ecf0863f9e128cbf",
+      "from": "files/app/ct_smart_temps.js"
+    },
+    {
+      "path": "app/ct_spec.js",
+      "mode": "0644",
+      "sha256": "3f1423fea85c90b1f639932f4c2f8bb1214b31fdc6602f332bf9b7852d14792a",
+      "from": "files/app/ct_spec.js"
+    },
+    {
+      "path": "app/ct_tz.js",
+      "mode": "0644",
+      "sha256": "15b51669e9a1627b08a769174b57d334d6d1953cc41673c723340f238087cfd3",
+      "from": "files/app/ct_tz.js"
+    },
+    {
+      "path": "app/ct_vehicle_state.js",
+      "mode": "0644",
+      "sha256": "e05dc6b5699c0eb6d6b0000f260baf2ad8007b0b5218f28dc9d388f1b04b74fc",
+      "from": "files/app/ct_vehicle_state.js"
+    },
+    {
+      "path": "app/ct_visible.js",
+      "mode": "0644",
+      "sha256": "fad77fdfe9db6ef98fefed1124e28953c6ff84fd064f34d5b38171eb0fa35850",
+      "from": "files/app/ct_visible.js"
+    },
+    {
+      "path": "app/ct_waze.js",
+      "mode": "0644",
+      "sha256": "a7a95c05e6749f3abbef8d6eebc9d8f5536db6c165cc844cb32ad4e8494ab27c",
+      "from": "files/app/ct_waze.js"
+    },
+    {
+      "path": "app/data.js",
+      "mode": "0644",
+      "sha256": "6f19b2682fe223260f74d2755ffab142eac76a6f9524f2c41b0873dab9814f25",
+      "from": "files/app/data.js"
+    },
+    {
+      "path": "app/dmegear.js",
+      "mode": "0644",
+      "sha256": "8cb6050906a66e488c22be39f1a613fe127821784ddcc93c60cc93864b62c357",
+      "from": "files/app/dmegear.js"
+    },
+    {
+      "path": "app/electrical.js",
+      "mode": "0644",
+      "sha256": "65cb5740b0ff94af17861f0d06d81598b20cae70bcbbe6d045b07965697e9507",
+      "from": "files/app/electrical.js"
+    },
+    {
+      "path": "app/engine.js",
+      "mode": "0644",
+      "sha256": "579a8ef7a5fed8cda31edb13a8a60463dbe66488cdee0c38366ff850307ecb45",
+      "from": "files/app/engine.js"
+    },
+    {
+      "path": "app/extras.js",
+      "mode": "0644",
+      "sha256": "c5026a833d6bfde7391d05c70d2f3dff3437cf37e3b182b1204ea29345c73300",
+      "from": "files/app/extras.js"
+    },
+    {
+      "path": "app/files.js",
+      "mode": "0644",
+      "sha256": "0f47c9b8cd533d0abd74e7d6fe05c7b1c71482b7818f44d9ee1c314372ccf6e6",
+      "from": "files/app/files.js"
+    },
+    {
+      "path": "app/film.js",
+      "mode": "0644",
+      "sha256": "28d7ea1a0faaae4ba91b00fa8c8004452706736ac1dc85bf4372a1f1219d44a6",
+      "from": "files/app/film.js"
+    },
+    {
+      "path": "app/fit.js",
+      "mode": "0644",
+      "sha256": "0a511da0899d857e0050c3ff60dadf623da3af93c5f388d0a3d11ce93fc2e44f",
+      "from": "files/app/fit.js"
+    },
+    {
+      "path": "app/font_apex.js",
+      "mode": "0644",
+      "sha256": "4443393de1080993e3ee17b39f9e98c40565cbc3534f7bdd0e5f47a82f5f4f9e",
+      "from": "files/app/font_apex.js"
+    },
+    {
+      "path": "app/font_blade.js",
+      "mode": "0644",
+      "sha256": "a703cc0999e5598cab89410265ca5d86f77c9f79a5b0b95f01cad3c99ef34a9c",
+      "from": "files/app/font_blade.js"
+    },
+    {
+      "path": "app/font_carbono.js",
+      "mode": "0644",
+      "sha256": "9813f64477cddb9c4a7cfd1e9017f1b6e5684d5de33cc31006536e29e5202a2e",
+      "from": "files/app/font_carbono.js"
+    },
+    {
+      "path": "app/font_gt.js",
+      "mode": "0644",
+      "sha256": "ad92649dff6e0eac6578a3052862c9f70dbeac4c3ce95221a6879d26c702e050",
+      "from": "files/app/font_gt.js"
+    },
+    {
+      "path": "app/font_gt3.js",
+      "mode": "0644",
+      "sha256": "2e72ab799d0bbbe17700c071460a88c2237dff4ababfb8691c275816e535c993",
+      "from": "files/app/font_gt3.js"
+    },
+    {
+      "path": "app/font_hibrido.js",
+      "mode": "0644",
+      "sha256": "002dc318f0f2d84f4426ee53266f04227e9fefa0e0dc16c27721b4e58eda7d0b",
+      "from": "files/app/font_hibrido.js"
+    },
+    {
+      "path": "app/font_hud.js",
+      "mode": "0644",
+      "sha256": "e28d6c69e00943226c97bde5488c7771822de813a2e07f206683f09623ac02da",
+      "from": "files/app/font_hud.js"
+    },
+    {
+      "path": "app/font_kw.js",
+      "mode": "0644",
+      "sha256": "b7b76a84e2774306ad96879cac4d54e9cfa7faa495b0d7132300e28a152de791",
+      "from": "files/app/font_kw.js"
+    },
+    {
+      "path": "app/font_mare.js",
+      "mode": "0644",
+      "sha256": "68d7f2b34f58bdd47f020c990421e1a414856207b8cebcb7a13cc4835aeb18cf",
+      "from": "files/app/font_mare.js"
+    },
+    {
+      "path": "app/font_pista.js",
+      "mode": "0644",
+      "sha256": "ffd450ea9e4aa863145dfcb5fee5ac22a6e2c63a89280325036583359beef695",
+      "from": "files/app/font_pista.js"
+    },
+    {
+      "path": "app/font_rota.js",
+      "mode": "0644",
+      "sha256": "7b940f8fa277015a2e268e66c8abbd1fa3d7cb791c3ccd046a9cb994d77a820a",
+      "from": "files/app/font_rota.js"
+    },
+    {
+      "path": "app/font_stealth.js",
+      "mode": "0644",
+      "sha256": "4d2027162067251e9febcbbf903999b3e994589b489983588357776703a2b574",
+      "from": "files/app/font_stealth.js"
+    },
+    {
+      "path": "app/font_telemetria.js",
+      "mode": "0644",
+      "sha256": "6e021b6a8655b18912115247b10b2f933104abcbd3986e6e2f462548aa05d06e",
+      "from": "files/app/font_telemetria.js"
+    },
+    {
+      "path": "app/font_turbina.js",
+      "mode": "0644",
+      "sha256": "d2cd57e27680f13b09fa9d7ac318e04edd18f9501151fc927afdf40d848bf18e",
+      "from": "files/app/font_turbina.js"
+    },
+    {
+      "path": "app/fuel.js",
+      "mode": "0644",
+      "sha256": "37e4541f8543ebbb50f27e5052b883bb9b433fc4275a8c9f5045536d13aa6dff",
+      "from": "files/app/fuel.js"
+    },
+    {
+      "path": "app/gauges.js",
+      "mode": "0644",
+      "sha256": "caf65b960f96a0cb8fc68bca1c1223c545bb2a6217f6f2f9058d8e686499733f",
+      "from": "files/app/gauges.js"
+    },
+    {
+      "path": "app/gearbox.js",
+      "mode": "0644",
+      "sha256": "c6ed0b223d320b1847967f29ccd6a6cbb057707029027e2ad22e14256b1cb26d",
+      "from": "files/app/gearbox.js"
+    },
+    {
+      "path": "app/guard.js",
+      "mode": "0644",
+      "sha256": "547c7781c579888727603a7194731a9d6ec8a5f8dec45e2e4721ab58da684c98",
+      "from": "files/app/guard.js"
+    },
+    {
+      "path": "app/hud-draw.js",
+      "mode": "0644",
+      "sha256": "32e7c81606dbd3f07c836024f123a032007d20cec47278cf8732cf4ccf867551",
+      "from": "files/app/hud-draw.js"
+    },
+    {
+      "path": "app/hud-m.js",
+      "mode": "0644",
+      "sha256": "56bea67374e52d13734073d6e00da12d193833ff166b65091dc71090e8194ae5",
+      "from": "files/app/hud-m.js"
+    },
+    {
+      "path": "app/hud-nav.js",
+      "mode": "0644",
+      "sha256": "bfed14c8899f2e2ebf959205d17ecd3b35b7f41b032f14b4ac6cd12f9cc5f625",
+      "from": "files/app/hud-nav.js"
+    },
+    {
+      "path": "app/hud-signals.js",
+      "mode": "0644",
+      "sha256": "e983cef6c7f246cdcc40db0ae3de48df11da6b05403d6fcd0834deadd24d8110",
+      "from": "files/app/hud-signals.js"
+    },
+    {
+      "path": "app/hud-theme.js",
+      "mode": "0644",
+      "sha256": "3590e966bfc600a4980bd4417f820fc778741e176e3085baff8e83baeed40fc2",
+      "from": "files/app/hud-theme.js"
+    },
+    {
+      "path": "app/hud-tyres.js",
+      "mode": "0644",
+      "sha256": "55cbcbdfd5f171a8f1cf40cbff5def820943ffbfba018f9c0056cc460fa0f619",
+      "from": "files/app/hud-tyres.js"
+    },
+    {
+      "path": "app/hud.js",
+      "mode": "0644",
+      "sha256": "ff09ae0a3668c76ecf6990501c819f547809843dc6c174d87f07a6dbd91e97b4",
+      "from": "files/app/hud.js"
+    },
+    {
+      "path": "app/hud_bcs.js",
+      "mode": "0644",
+      "sha256": "77a826b9a75e1e1e654e26a4388481f84e1520adb641f9e4d4e27405bedf3735",
+      "from": "files/app/hud_bcs.js"
+    },
+    {
+      "path": "app/hud_colours.js",
+      "mode": "0644",
+      "sha256": "101092bea012eef4e04c34f8b8d9f5c733a9c0c538fd3769752d4552d0e58aa3",
+      "from": "files/app/hud_colours.js"
+    },
+    {
+      "path": "app/hud_skins.js",
+      "mode": "0644",
+      "sha256": "79ce1656f75e0d716730407899a2f66a333017ea596b25e2920ad6e1e2e11c8f",
+      "from": "files/app/hud_skins.js"
+    },
+    {
+      "path": "app/hybrid_badge.js",
+      "mode": "0644",
+      "sha256": "bf2ed9567b28488fdf265a3a41ff774d7c77d9abf25e04c0c890ebd39d0c2a29",
+      "from": "files/app/hybrid_badge.js"
+    },
+    {
+      "path": "app/iat.js",
+      "mode": "0644",
+      "sha256": "1e577025a0397a4636caf174af7c8ab101dde3d7699d8e7777cc4c89d52dc769",
+      "from": "files/app/iat.js"
+    },
+    {
+      "path": "app/icon_px.js",
+      "mode": "0644",
+      "sha256": "e87e969b9ba45c94a2d60102106a49294a630a7a37fa5308df6bb4d77bf54064",
+      "from": "files/app/icon_px.js"
+    },
+    {
+      "path": "app/kickdown.js",
+      "mode": "0644",
+      "sha256": "4639896b71f15b535be57ac917cd3eff33c273b7f0373aab7e471d304543c66f",
+      "from": "files/app/kickdown.js"
+    },
+    {
+      "path": "app/kit/canvas.js",
+      "mode": "0644",
+      "sha256": "d2585f356edb911d5e587b47c9ac76b9cb93ac49a2469d4889e430c599faf5c3",
+      "from": "files/app/kit/canvas.js"
+    },
+    {
+      "path": "app/kit/car.js",
+      "mode": "0644",
+      "sha256": "06325279154fd00fa0089ff63a2e6c92516c232b670bb9ae3519fc8c35dc36b6",
+      "from": "files/app/kit/car.js"
+    },
+    {
+      "path": "app/kit/condition.js",
+      "mode": "0644",
+      "sha256": "def436b655b5661e188a0801daf8c78fad5678504c33396d1828ce5a3ad8ad2a",
+      "from": "files/app/kit/condition.js"
+    },
+    {
+      "path": "app/kit/diag.js",
+      "mode": "0644",
+      "sha256": "f203547f3c0cdd4b7bab7510c6b0062315711e18c8384932ec0512c4effa6c40",
+      "from": "files/app/kit/diag.js"
+    },
+    {
+      "path": "app/kit/dids.js",
+      "mode": "0644",
+      "sha256": "67cf03af1e81caf77e623096809575185974fb3b805607977ab7a70990738f79",
+      "from": "files/app/kit/dids.js"
+    },
+    {
+      "path": "app/kit/engine.js",
+      "mode": "0644",
+      "sha256": "539bcf87566e092c173d1fd503b0f35807bdb78bc6a050ad2aff0b517d1447dd",
+      "from": "files/app/kit/engine.js"
+    },
+    {
+      "path": "app/kit/fonts.js",
+      "mode": "0644",
+      "sha256": "9e4c1fad2b614479b0cbfed6973fb8f06a4c94872cda5941a16fa56ab0a6b183",
+      "from": "files/app/kit/fonts.js"
+    },
+    {
+      "path": "app/kit/fonts/OFL-Barlow.txt",
+      "mode": "0644",
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+      "from": "files/app/kit/fonts/OFL-Barlow.txt"
+    },
+    {
+      "path": "app/kit/fonts/bold.json",
+      "mode": "0644",
+      "sha256": "fc5af27a60028cebba200fd5c4a7fd41d9ba0f944847efda58f1a84e51c3fb5a",
+      "from": "files/app/kit/fonts/bold.json"
+    },
+    {
+      "path": "app/kit/fonts/gear.json",
+      "mode": "0644",
+      "sha256": "d449f2afa02529e244a2499d294beb6ce20c887a56cb7ce8c9cf296413c6f592",
+      "from": "files/app/kit/fonts/gear.json"
+    },
+    {
+      "path": "app/kit/fonts/gear_barlow.json",
+      "mode": "0644",
+      "sha256": "59e6059d2a82e900d85330de534e899b13ce1446bb8aa25326c140a14bde0b30",
+      "from": "files/app/kit/fonts/gear_barlow.json"
+    },
+    {
+      "path": "app/kit/fonts/label.json",
+      "mode": "0644",
+      "sha256": "2a28639fee9e4a5fdcb740341a557403a45929941fbfde21c141f1dd546a6960",
+      "from": "files/app/kit/fonts/label.json"
+    },
+    {
+      "path": "app/kit/fonts/light.json",
+      "mode": "0644",
+      "sha256": "831ba8ba8bdb2dddfb125b11b580a1e4588531d904da3399369ef3da0f2ffc42",
+      "from": "files/app/kit/fonts/light.json"
+    },
+    {
+      "path": "app/kit/fonts/num.json",
+      "mode": "0644",
+      "sha256": "e65ef511f35a048e61b0b8ab0bb43888b86cd2263fa2f0fd701adc7ed94e03b7",
+      "from": "files/app/kit/fonts/num.json"
+    },
+    {
+      "path": "app/kit/gauges.js",
+      "mode": "0644",
+      "sha256": "465081fe9680df8b045a501606da5e2181326d14a54b15d2546d9fd3fc6d9d88",
+      "from": "files/app/kit/gauges.js"
+    },
+    {
+      "path": "app/kit/hud_claim.js",
+      "mode": "0644",
+      "sha256": "b1e6fca2b597ec65d207fa13e9f10a4f4a4885f9e7bce3de6531fc27bf66119d",
+      "from": "files/app/kit/hud_claim.js"
+    },
+    {
+      "path": "app/kit/i18n.js",
+      "mode": "0644",
+      "sha256": "3c24aa998f2b7df6aa42611755ab8ac1afc45db48a83e93d6d802008d755b795",
+      "from": "files/app/kit/i18n.js"
+    },
+    {
+      "path": "app/kit/locale.json",
+      "mode": "0644",
+      "sha256": "c37863ed4336c34a3868d150767644841256ee3ad6fc3dad6e223bcb5913f7e7",
+      "from": "files/app/kit/locale.json"
+    },
+    {
+      "path": "app/kit/pack.js",
+      "mode": "0644",
+      "sha256": "25e8270eb6b67045d8d9bbc225f6877dc54f9078036742e5adca687e1cf040c2",
+      "from": "files/app/kit/pack.js"
+    },
+    {
+      "path": "app/kit/readonly-diag.js",
+      "mode": "0644",
+      "sha256": "063bdd73336fca46f90d16a695e155be0c723efb5915b70e263f10624bc3e029",
+      "from": "files/app/kit/readonly-diag.js"
+    },
+    {
+      "path": "app/kit/record.js",
+      "mode": "0644",
+      "sha256": "b375973973f069f836fbd62617e0f8e9334cd41892f2f1478492329cb1dc8605",
+      "from": "files/app/kit/record.js"
+    },
+    {
+      "path": "app/kit/run_timer.js",
+      "mode": "0644",
+      "sha256": "c168a0999cfdff407896649673e68bc14757749bcdf09da90386f0471183658e",
+      "from": "files/app/kit/run_timer.js"
+    },
+    {
+      "path": "app/kit/signals.js",
+      "mode": "0644",
+      "sha256": "b316af71a83923af9b3d311f677ee23ccc6d7c853fd458e575b63ea52b2332f1",
+      "from": "files/app/kit/signals.js"
+    },
+    {
+      "path": "app/kit/sim.js",
+      "mode": "0644",
+      "sha256": "b7d1ee492c017223e1f0726a69af0d8cff1aa44ae10557e2effae1e3249fa2d9",
+      "from": "files/app/kit/sim.js"
+    },
+    {
+      "path": "app/kit/twin_dme.js",
+      "mode": "0644",
+      "sha256": "88d4bfcc537b5ac783f3c676995133a311f631ea020f5a068acb2aa10a2bfdac",
+      "from": "files/app/kit/twin_dme.js"
+    },
+    {
+      "path": "app/knock.js",
+      "mode": "0644",
+      "sha256": "f38574b2f26ba597cca1829ea1bd05fd37d210d4614e120e56cce875f8162fbe",
+      "from": "files/app/knock.js"
+    },
+    {
+      "path": "app/kw.js",
+      "mode": "0644",
+      "sha256": "ac85100a68d455541b34ad7350631048ba060831d0fd908d8bace1376bd4417e",
+      "from": "files/app/kw.js"
+    },
+    {
+      "path": "app/lab.js",
+      "mode": "0644",
+      "sha256": "5941f8adf5a40a50f3c3e692eb991833e37d814ff5a82e45ae7d49a78477732f",
+      "from": "files/app/lab.js"
+    },
+    {
+      "path": "app/lang.js",
+      "mode": "0644",
+      "sha256": "4e252a2f7c291effed2ecc26e7dea265048663c342e03074cc31ac108fe50611",
+      "from": "files/app/lang.js"
+    },
+    {
+      "path": "app/launch.js",
+      "mode": "0644",
+      "sha256": "8faa107d2ab5ea66d345590311bda154f99f185cb2611bef4667f16c63596e7c",
+      "from": "files/app/launch.js"
+    },
+    {
+      "path": "app/limiter.js",
+      "mode": "0644",
+      "sha256": "badc654059dc974780fa3c81a60e03a22d313f939acdca1d1f55220e7dbb2878",
+      "from": "files/app/limiter.js"
+    },
+    {
+      "path": "app/m-layout.js",
+      "mode": "0644",
+      "sha256": "ad9848b333c5a58125a8d8885d9534712e802aec2699bb9a1056712e684c45a4",
+      "from": "files/app/m-layout.js"
+    },
+    {
+      "path": "app/marks.js",
+      "mode": "0644",
+      "sha256": "b00009599476ba2c0742ca836e3955645eeebb0e76fe8523c4206c66bdc066f0",
+      "from": "files/app/marks.js"
+    },
+    {
+      "path": "app/mirrorlamps.js",
+      "mode": "0644",
+      "sha256": "4ae2edf53ccac3f2ea7c5f2131eb6a8a57f23786634fc60ac2532a77d704e50c",
+      "from": "files/app/mirrorlamps.js"
+    },
+    {
+      "path": "app/model.js",
+      "mode": "0644",
+      "sha256": "7e48033df39265ab64488477d76969755767560c26ea1d3279a488e697215fb0",
+      "from": "files/app/model.js"
+    },
+    {
+      "path": "app/motores.js",
+      "mode": "0644",
+      "sha256": "4e30d13d43587603df26d7a303a3578744b87a33c1b94bc6c22fbfc1ee28a79d",
+      "from": "files/app/motores.js"
+    },
+    {
+      "path": "app/nav.js",
+      "mode": "0644",
+      "sha256": "11a2669a48c63edad91c604e80fad910649de5fb4cc4f6948d754f06a04e51fb",
+      "from": "files/app/nav.js"
+    },
+    {
+      "path": "app/navlog.js",
+      "mode": "0644",
+      "sha256": "5820d06186a3dff97fc9a9af0c8478c5ce25c45f8410587ae477e53b93d6a2ed",
+      "from": "files/app/navlog.js"
+    },
+    {
+      "path": "app/pace.js",
+      "mode": "0644",
+      "sha256": "d1af31454a143d3aeb90204dfcd3e3fc1c279825b726aca21a0c003ca4f1fdde",
+      "from": "files/app/pace.js"
+    },
+    {
+      "path": "app/panels.js",
+      "mode": "0644",
+      "sha256": "f2923214df792bc91fe34d982db7f6fb80422c219692e539fc14ba6109896e30",
+      "from": "files/app/panels.js"
+    },
+    {
+      "path": "app/power.js",
+      "mode": "0644",
+      "sha256": "3c37595b4fd5704c8f9ed766b02ec5cbf4ff67d9a6dfb0d2f7e28cb80d659bcf",
+      "from": "files/app/power.js"
+    },
+    {
+      "path": "app/quietlog.js",
+      "mode": "0644",
+      "sha256": "15dcd4e1f392a1bbdcc56b0b175581bdbf7f0b7e55df77b6d80576df3ebeec03",
+      "from": "files/app/quietlog.js"
+    },
+    {
+      "path": "app/redline.js",
+      "mode": "0644",
+      "sha256": "8ff3be132f8e5ee3a355b05bf4c1d24f2912d9e378993c1c5acce3fc01c1f510",
+      "from": "files/app/redline.js"
+    },
+    {
+      "path": "app/scene.js",
+      "mode": "0644",
+      "sha256": "fea7ca9f72f5b67fefca360c7ef48dcf7b169bbba3f6285a6f6d3030e7a836fe",
+      "from": "files/app/scene.js"
+    },
+    {
+      "path": "app/seg.js",
+      "mode": "0644",
+      "sha256": "0709745c18e4170f412ed03d0565ecf8e80e8e6d7c7ac21e9b2a953fa428d501",
+      "from": "files/app/seg.js"
+    },
+    {
+      "path": "app/service/signals.js",
+      "mode": "0644",
+      "sha256": "a75147f6a1f148bdd5078523c5215f5ee0c417b9e8f3676988048a9f4cdf2c19",
+      "from": "files/app/service/signals.js"
+    },
+    {
+      "path": "app/shaders.js",
+      "mode": "0644",
+      "sha256": "b5b544addabb8589c3f04317a17e01597eb0869fd047b5d2a63b114d532ee577",
+      "from": "files/app/shaders.js"
+    },
+    {
+      "path": "app/shiftdemo.js",
+      "mode": "0644",
+      "sha256": "2127965c46facbbad8001e2b65b47ecc566420c899cf29f95c7af2bb774e88dd",
+      "from": "files/app/shiftdemo.js"
+    },
+    {
+      "path": "app/shiftlab.js",
+      "mode": "0644",
+      "sha256": "e3c5344ae589b12689d1b3eb651118fadadcd6886c9c6ec37ef3c7360d643469",
+      "from": "files/app/shiftlab.js"
+    },
+    {
+      "path": "app/shiftmap.js",
+      "mode": "0644",
+      "sha256": "d4c1ad046a0aa860ba2d1e824d867dd1a3eb74cca9d305f247889015c6bbd9c3",
+      "from": "files/app/shiftmap.js"
+    },
+    {
+      "path": "app/sun.js",
+      "mode": "0644",
+      "sha256": "ba2ffe11a77a992c898e25a2cef9f037d9140f20fa5dc52c67c78e55e8b10f5a",
+      "from": "files/app/sun.js"
+    },
+    {
+      "path": "app/tyres.js",
+      "mode": "0644",
+      "sha256": "6b4b84eea820e47ba1cdc896dd66eee41687050f9911bacaf00e00ca782ef699",
+      "from": "files/app/tyres.js"
+    },
+    {
+      "path": "app/wire.js",
+      "mode": "0644",
+      "sha256": "87da259a2a034da6ee4109e89d71f024148fa8805bab0b663a72add709567514",
+      "from": "files/app/wire.js"
+    },
+    {
+      "path": "check.sh",
+      "mode": "0755",
+      "sha256": "82d1f8ef66ae37e3292bd7f4b8138f9cc2e270f85f4791e4749f782f6c81f40f",
+      "from": "files/check.sh"
+    },
+    {
+      "path": "dashd.js",
+      "mode": "0644",
+      "sha256": "946ff6739d6b706f80a8d605f7de456842c96269668a9fb3ff07f38267babd47",
+      "from": "files/dashd.js"
+    }
+  ],
+  "units": [
+    {
+      "name": "my-dash-d.service",
+      "from": "units/my-dash-d.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "my-dash-d.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "restart": [
+    "my-dash-d.service"
+  ],
+  "check": [
+    "check.sh"
+  ],
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "mgu-deploy": "0.7.0",
+    "cluster-render": "0.11.8"
+  },
+  "uninstallable": true
+}

@@ -9,8 +9,8 @@ const fs = require('fs'), path = require('path');
 const { stepFor } = require('./kw');
 
 const LIST = {
-    b_msport: { name: 'M Sport', of: 'msport', hud: 'ramp' }, b_mroad: { name: 'M Road', of: 'mroad', hud: 'arc' }, b_id7: { name: 'ID7 M', of: 'id7_m', hud: 'arc' },
-    b_neon: { name: 'Neon Coast', of: 'neon_coast', hud: 'vector' }, b_pocket: { name: 'Pocket Racer', of: 'pocket_racer', hud: 'digital' },
+    b_msport: { name: 'M Sport', of: 'msport', hud: 'bcs_apex' }, b_mroad: { name: 'M Road', of: 'mroad', hud: 'bcs_mroad' }, b_id7: { name: 'ID7 M', of: 'id7_m', hud: 'bcs_id7' },
+    b_neon: { name: 'Neon Coast', of: 'neon_coast', hud: 'bcs_neon' }, b_pocket: { name: 'Pocket Racer', of: 'pocket_racer', hud: 'bcs_pocket' },
     c_m: { name: 'M', of: 'm', hud: 'dial', boot: 'motor' }, c_mview: { name: 'M view', of: 'mview', hud: 'ramp', boot: 'moldura' }, c_vector: { name: 'Vector', of: 'vector', hud: 'vector', boot: 'vector' },
     c_sport: { name: 'Sport', of: 'sport', hud: 'ponteiro', boot: 'sport' }, c_retro: { name: 'Retro 80s', of: 'retro80s', hud: 'vfd', boot: 'digital' },
 };

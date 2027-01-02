@@ -4,7 +4,7 @@
 
 My Dash is a separate, independently maintained application (`my_dash`), combining original designs and hybrid-specific functionality with attributed, licensed open-source components. It is not an unmodified copy or a rebranding of any single existing application, nor is it a clean-room implementation.
 
-Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.14.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
+Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.15.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
@@ -12,7 +12,7 @@ See the [development gallery on the repository's front page](../../README.md#dev
 
 ## Installation and validation
 
-The public Store catalogue includes My Dash alongside My Nav and My Tube. For v0.14.0, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
+The public Store catalogue includes My Dash alongside My Nav and My Tube. For v0.15.0, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
 
 **v0.12.4 validation:** the BMW-priority regression suite and full local My Dash unit/menu simulator suite passed, and the offline preview build completed. The app builds using the authorised SDK on the target MGU; installation, actual visibility of original BMW warnings and road behaviour remain unconfirmed.
 
@@ -88,6 +88,20 @@ The central-screen menu follows the Redline-style organisation, with My Dash col
 - **HUD colours:** follow the selected dashboard skin or driving mode by default; change the palette or individual colours.
 - **BC stalk button (`bc.js`):** five consecutive presses cycle the dashboard; holding for five seconds cycles the HUD. Both behaviours and the selectable skins can be configured. This does not suppress the original BMW BC function; presses can change onboard-computer pages and a long press may reset averages or distances. These signals have not yet been observed on the target vehicle.
 - **Central-screen themes:** My Dash, Racing, Electric, Copper, Neon, Titanium or matching the dashboard.
+
+## Its own service (v0.15.0)
+
+The head unit slows, and sometimes stops, an app in the background. Up to v0.14.0 the dashboards and the HUD were drawn inside the app, so they stalled once it was left. BCS CLUSTER draws from a service of the head unit (`bcs-cluster-d`); My Dash now does the same.
+
+- **`my-dash-d`** (`service/`, packed into `packages/my-dash-d` by `tools/make_service.py`) runs the same engine as the app (`engine.js`) as user `hmi_5000` in `standard.slice`, from the start of the head unit. It listens to the car and draws through `cluster-render`; it writes nothing to the car. No licence or activation code.
+- **The app** is its control panel (`link.js`, `wire.js`, `/run/my-dash-d/ctl.sock`). Signals the car gives only to apps, and diagnostic reads only an app may make, go through it; those values stop changing if the head unit stops the app.
+- **Without the service**, or 30 s without an answer, the app draws by itself as before. Never both at once.
+- **It draws nothing** before the app has been there once, five minutes after a start without the app (once the car stands), or after three starts in a row that did not last, until the app is there again.
+- In the simulator, with the app frozen for 15 s, the dashboard and the HUD went on. Which signals this car gives the service is only known in the car: `journalctl -u my-dash-d -b` says how many.
+
+`tools/test_service.js` runs the packaged service against a made-up car, renderer and app.
+
+**BCS HUD designs.** Apex, M Road, ID7 M, Black Unit, Neon Coast, Pocket Racer and Pink Racer (`hud_bcs.js`, `bcs_hud_scene.js`, `bcs_hud_designs.js`), for any driving mode and beside any dashboard; BCS dashboards set to *match* now use their own. Added here: a kW scale while the combustion engine is off, Portuguese and English words, and our driver-assistance icons and directions.
 
 ## Second look in the car (v0.14.0)
 

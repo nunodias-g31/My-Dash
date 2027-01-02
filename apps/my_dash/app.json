@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "22 dashboard skins and 20 independent HUD layouts for the BMW G31 530e plug-in hybrid (iDrive 7). Hybrid data, optional navigation and driver-assistance display. Experimental; simulator tested only.",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -13,7 +13,8 @@
   ],
   "requires": {
     "cluster-render": "0.11.8",
-    "idrive7-renderd": "2.1.15"
+    "idrive7-renderd": "2.1.15",
+    "my-dash-d": "0.15.0"
   },
   "config": {
     "target": "panel"
@@ -744,6 +745,34 @@
           "Turbina"
         ],
         [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
+        ],
+        [
           "standard",
           "Redline: normal"
         ],
@@ -848,6 +877,34 @@
         [
           "turbina",
           "Turbina"
+        ],
+        [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
         ],
         [
           "standard",
@@ -956,6 +1013,34 @@
           "Turbina"
         ],
         [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
+        ],
+        [
           "standard",
           "Redline: normal"
         ],
@@ -1060,6 +1145,34 @@
         [
           "turbina",
           "Turbina"
+        ],
+        [
+          "bcs_apex",
+          "BCS: Apex"
+        ],
+        [
+          "bcs_mroad",
+          "BCS: M Road"
+        ],
+        [
+          "bcs_id7",
+          "BCS: ID7 M"
+        ],
+        [
+          "bcs_black",
+          "BCS: Black Unit"
+        ],
+        [
+          "bcs_neon",
+          "BCS: Neon Coast"
+        ],
+        [
+          "bcs_pocket",
+          "BCS: Pocket Racer"
+        ],
+        [
+          "bcs_pink",
+          "BCS: Pink Racer"
         ],
         [
           "standard",
@@ -5235,6 +5348,71 @@
       "type": "bool",
       "default": true,
       "group": "HUD: pneus",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hbSize",
+      "label": "HUD da BCS: tamanho",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hbTop",
+      "label": "HUD da BCS: onde começa o vidro",
+      "type": "number",
+      "default": 140,
+      "unit": "px",
+      "steps": [
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200,
+        220
+      ],
+      "group": "HUD: posição",
+      "when": {
+        "hudOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "hbUp",
+      "label": "HUD da BCS: mais acima",
+      "type": "number",
+      "default": 0,
+      "unit": "px",
+      "steps": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "group": "HUD: posição",
       "when": {
         "hudOn": [
           true

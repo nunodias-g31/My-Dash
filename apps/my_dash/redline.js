@@ -32,6 +32,8 @@ function paletteOf(settings, src) {
 
 /** As definições do My Dash vistas pelo Redline: o mesmo nome, menos o que aqui depende do modo de condução. */
 function facade(settings, src) {
+    // (um HUD da BCS já tem as rotações, a mudança, as luzes e as temperaturas: daqui ficam as direções, os piscas e os avisos)
+    const bcs = () => /^bcs_/.test(src.style()), OFF = { hudLightStyle: 'off', hudChip: 'off', hudKnockWarn: false, hudLaunch: false, hudPeak: false, hudBoost: false, hudRoApart: false, hudTyreWidget: 'off' };
     const fixed = { hudComfortMode: 'same', hudHybridMode: 'same', hudMEnabled: false };
     const listeners = [];
     settings.onChange((k, v) => listeners.forEach((fn) => fn(k === 'hudOn' || k === 'hudTest' ? 'hud' : k, v)));
@@ -39,6 +41,7 @@ function facade(settings, src) {
         values: settings.values,
         get(k) {
             if (k === 'hud') return !settings.get('hudOn') ? 'off' : settings.get('hudTest') ? 'test' : 'on';
+            if (bcs()) { if (k === 'hudStyle') return 'none'; if (k in OFF) return OFF[k]; if (/^hudShow/.test(k)) return false; }
             if (k === 'hudStyle') return src.style();
             if (k === 'hudPalette') return paletteOf(settings, src);
             return k in fixed ? fixed[k] : settings.get(k);
@@ -210,7 +213,7 @@ function start(ctx0, src) {
         redlineFrom: () => (settings.get('redline') > 0 ? 'escolhida à mão' : settings.get('learnRedline') !== false && limiter.value() ? 'aprendida' : 'do tipo de motor'), lead: () => hud.learned(), forget: (k) => { if (k === 'map' || k === 'all') shiftMap.forget(); if (k === 'redline' || k === 'all') limiter.forget(); if (k === 'lead' || k === 'all') hud.resetLead(); if (k === 'all') launch.forget(); },
     };
     return {
-        menu,
+        menu, ringing: () => call.ringing(), turning: () => { try { const v = nav && settings.get('hudNav') !== 'off' ? (src.turn && src.turn() ? { show: true } : nav.view(settings.get('hudNav'))) : null; return !!(v && v.show); } catch (e) { return false; } },
         car, hud, data, redline, maxRpm, shiftPoint, feed, boost: boostNow, extras, log,
         blind: () => { const d = demo(), i = d ? d.indicators || indicators.value() : indicators.value(); return { left: (i && i.blindL) || null, right: (i && i.blindR) || null }; }, gearboxTemp: () => gearbox.value(), lastShift: () => (lastShift && graded(lastShift) ? lastShift : null), resetPeak: () => { peakRpm = 0; },
         /** Para as luzes: { count 0..1, flash (aceso agora), on (a piscar) }. */

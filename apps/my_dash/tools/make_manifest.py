@@ -6,6 +6,7 @@ RL = json.load(open(os.path.join(D, '..', 'redline', 'app.json'), encoding='utf8
 PN = [('b_msport', 'M Sport'), ('b_mroad', 'M Road'), ('b_id7', 'ID7 M'), ('b_neon', 'Neon Coast'), ('b_pocket', 'Pocket Racer'), ('costa', 'Costa Sul'), ('c_m', 'M'), ('c_mview', 'M view'), ('c_vector', 'Vector'), ('c_sport', 'Sport'), ('c_retro', 'Retro 80s'),
       ('apex', 'Apex'), ('gt', 'GT'), ('telemetria', 'Telemetria'), ('pista', 'Pista'), ('carbono', 'Carbono'), ('hibrido', 'Híbrido'), ('stealth', 'Stealth'), ('blade', 'Blade'), ('turbina', 'Turbina'), ('rota', 'Rota'), ('mare', 'Maré')]
 HD = [('led', 'LED'), ('laminas', 'Lâminas'), ('barra', 'Barra'), ('escala', 'Escala'), ('linha', 'Linha'), ('mare', 'Maré'), ('ponteiro', 'Ponteiro'), ('orbita', 'Órbita'), ('arco', 'Arco'), ('turbina', 'Turbina'),
+      ('bcs_apex', 'BCS: Apex'), ('bcs_mroad', 'BCS: M Road'), ('bcs_id7', 'BCS: ID7 M'), ('bcs_black', 'BCS: Black Unit'), ('bcs_neon', 'BCS: Neon Coast'), ('bcs_pocket', 'BCS: Pocket Racer'), ('bcs_pink', 'BCS: Pink Racer'),
       ('standard', 'Redline: normal'), ('minimal', 'Redline: só luzes'), ('wings', 'Redline: asas'), ('digital', 'Redline: digital'), ('vfd', 'Redline: VFD'), ('vector', 'Redline: contornos'), ('arc', 'Redline: Arc'), ('ramp', 'Redline: Ramp'), ('dial', 'Redline: Dial'), ('pill', 'Redline: cápsula')]
 MODES = [('Ev', 'Electric', 'b_mroad'), ('Hy', 'Hybrid', 'b_id7'), ('Sp', 'Sport', 'b_msport'), ('Bc', 'Battery Control', 'rota')]
 COL = [('auto', 'Conforme o modo'), ('azul', 'Azul'), ('agua', 'Verde-água'), ('laranja', 'Laranja'), ('branco', 'Branco'), ('ambar', 'Âmbar'), ('vermelho', 'Vermelho'), ('violeta', 'Violeta')]
@@ -144,6 +145,7 @@ rl('hudIndSize', 'Tamanho'); rl('hudIndX', 'Na horizontal'); rl('hudIndY', 'Na v
 GROUP = 'HUD: pneus'
 rl('hudTyreWidget', 'Desenho dos pneus', {'low': 'Se um estiver baixo', 'warm': 'Baixo ou a aquecer', 'always': 'Sempre', 'off': 'Nunca'}); rl('hudTyreCar', 'O carro'); rl('hudTyreTarget', 'Pressão recomendada'); rl('hudTyreTemp', 'Temperaturas')
 GROUP = 'HUD: posição'
+num('hbSize', 'HUD da BCS: tamanho', 100, [60, 70, 80, 90, 100], '%'); num('hbTop', 'HUD da BCS: onde começa o vidro', 140, [60, 80, 100, 120, 140, 160, 180, 200, 220], 'px'); num('hbUp', 'HUD da BCS: mais acima', 0, [0, 20, 40, 60, 80, 100], 'px')
 rl('hudSize', 'Tamanho'); rl('hudX', 'Na horizontal'); rl('hudY', 'Na vertical'); rl('hudRoApart', 'Valores em sítio próprio'); rl('hudRoSize', 'Valores: tamanho'); rl('hudRoX', 'Valores: na horizontal'); rl('hudRoY', 'Valores: na vertical'); flag('hudTest', 'Imagem de teste no HUD', False)
 GROUP = 'HUD: desempenho'
 num('hudFps', 'Imagens por segundo', 60, [10, 20, 30, 45, 60], 'fps'); rl('hudReadoutRate', 'Atualizar valores'); rl('hvPowerRate', 'Ler a potência da bateria'); rl('hudHandBack', 'Devolver o HUD ao Cluster functions ao desligar', default=False)
@@ -175,7 +177,7 @@ for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
 app = dict(id='my_dash', title='My Dash', description='22 dashboard skins and 20 independent HUD layouts for the BMW G31 530e plug-in hybrid (iDrive 7). Hybrid data, optional navigation and driver-assistance display. Experimental; simulator tested only.',
-           version='0.14.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+           version='0.15.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15', 'my-dash-d': '0.15.0'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_PREV', 'Página anterior'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]

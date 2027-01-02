@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# O modelo é o bcs-cluster-d.service do BCS CLUSTER (BCS Automotive Solutions, GPL-3.0-or-later)
+[Unit]
+Description=my-dash-d: o painel e o HUD do My Dash, desde o arranque da unidade central
+RequiresMountsFor=/var/opt
+Wants=cluster-render.socket
+After=local-fs.target cluster-render.socket
+# um programa que não pára de cair é deixado em paz; a app desenha então ela própria (link.js)
+StartLimitIntervalSec=120
+StartLimitBurst=8
+
+[Service]
+# hmi_5000: o utilizador a quem o carro dá os sinais (o do cluster-render); tm_oap_app: os sockets do cluster-render e o nosso
+User=hmi_5000
+Group=hmi_5000
+SupplementaryGroups=tm_oap_app
+ExecStartPre=-+/bin/sh -c 'mkdir -p /var/opt/my-dash-d/state && chown hmi_5000:hmi_5000 /var/opt/my-dash-d/state && chmod 0700 /var/opt/my-dash-d/state'
+ExecStart=/usr/bin/node /var/opt/my-dash-d/current/dashd.js
+RuntimeDirectory=my-dash-d
+RuntimeDirectoryMode=0755
+# a fatia dos serviços normais da unidade central: a par do HMI, nunca à frente dele
+Slice=standard.slice
+MemoryLimit=320M
+TasksMax=64
+NoNewPrivileges=yes
+ProtectHome=yes
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+LimitCORE=1
+
+[Install]
+WantedBy=multi-user.target

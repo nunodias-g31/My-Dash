@@ -71,7 +71,7 @@ function accents(d) {
     T.glyphs.forEach((g) => { const n = g[1] * g[2]; if (!have[g[0]] && 'áàâãçéêíóôõúÁÀÂÃÇÉÊÍÓÔÕÚ'.indexOf(String.fromCharCode(g[0])) >= 0) { add.push(g); more.push(px.slice(at, at + n)); } at += n; });
     return Object.assign({}, d, { glyphs: d.glyphs.concat(add), px: zlib.deflateSync(Buffer.concat([zlib.inflateSync(Buffer.from(d.px, 'base64'))].concat(more))).toString('base64') });
 }
-const FONTS = {}, FONT_FILE = { msnum: './bcs_fonts_msport', mstext: './bcs_fonts_msport', mrnum: './bcs_fonts_mroad', label: './bcs_fonts_data', text: './bcs_fonts_data', pkgear: './bcs_fonts_pocket', pkfoot: './bcs_fonts_pocket', idbig: './bcs_fonts_id7m', idnum: './bcs_fonts_id7m', idtext: './bcs_fonts_id7m', ncnum: './bcs_fonts_neon', nctext: './bcs_fonts_neon' };
+const FONTS = {}, FONT_FILE = { msnum: './bcs_fonts_msport', mstext: './bcs_fonts_msport', mrnum: './bcs_fonts_mroad', label: './bcs_fonts_data', text: './bcs_fonts_data', bunum: './bcs_fonts_black', pkgear: './bcs_fonts_pocket', pkfoot: './bcs_fonts_pocket', idbig: './bcs_fonts_id7m', idnum: './bcs_fonts_id7m', idtext: './bcs_fonts_id7m', ncnum: './bcs_fonts_neon', nctext: './bcs_fonts_neon' };
 function fontOf(d) {
     const px = zlib.inflateSync(Buffer.from(d.px, 'base64'));
     let at = 0;

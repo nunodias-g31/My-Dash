@@ -1,11 +1,11 @@
 'use strict';
 /* Traz para o My Dash os temas do BCS CLUSTER (github.com/bcs-asia/bcs-apps, id7/apps/bcs_cluster_theme, GPL-3.0-or-later) e faz as alterações nossas.
- *   node tools/import_bcs.js <pasta bcs_cluster_theme>
- * Não traz: os emblemas M (marca da BMW, fora da licença deles), BLACK UNIT 01 e ANYA (direitos das imagens por confirmar), nem o que não desenha. */
+ *   node tools/import_bcs.js <pasta bcs_cluster_theme> [só estes, separados por vírgulas]
+ * Não traz: os emblemas M (marca da BMW, fora da licença deles), os painéis BLACK UNIT 01 e ANYA (direitos das imagens por confirmar; os HUD deles são só desenho em código, e vêm), nem o que não desenha. */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const from = process.argv[2], to = path.join(__dirname, '..');
 const FILES = ['scene', 'themes', 'shaders', 'msport', 'mroad', 'id7_m', 'neon', 'pocket', 'parts', 'car', 'tyres', 'tyre_car', 'badges', 'acc', 'glide', 'shiftfx', 'stop', 'cluster_render_text', 'data', 'welcome', 'car_link', 'cruise', 'hybrid', 'bmw_speed', 'someip_schema',
-    'art_msport', 'art_mroad', 'art_id7_m', 'art_neon', 'art_pocket', 'fonts_msport', 'fonts_mroad', 'fonts_id7m', 'fonts_neon', 'fonts_pocket', 'fonts_data'];
+    'art_msport', 'art_mroad', 'art_id7_m', 'art_neon', 'art_pocket', 'fonts_msport', 'fonts_mroad', 'fonts_id7m', 'fonts_neon', 'fonts_pocket', 'fonts_data', 'fonts_black', 'hud_designs', 'hud_scene'].filter((n) => !process.argv[3] || process.argv[3].split(',').indexOf(n) >= 0);
 const NOTE = '// My Dash: alterado a partir do BCS CLUSTER 1.48.1 em 2027-01-01 por tools/import_bcs.js; o que mudou está em NOTICE. GPL-3.0-or-later\n';
 const must = (s, a, b, n) => { if (s.indexOf(a) < 0) throw new Error(n + ': não encontrado: ' + a.slice(0, 70)); return s.split(a).join(b); };
 /* as nossas palavras, por ficheiro; só onde são texto no ecrã */
@@ -24,7 +24,7 @@ FILES.forEach((n) => {
     if (n === 'scene') {
         s = must(s, "new ClusterRender('bcs_cluster_theme', this.o.socket)", "new ClusterRender('my_dash_temas', this.o.socket || undefined)", n);
         s = must(s, "black_unit_01: () => require('./bcs_black_unit_01'), ", '', n); s = must(s, "anya: () => require('./bcs_anya'), ", '', n);
-        s = s.replace(", bunum: './bcs_fonts_black'", '').replace(" black_unit_01: ['./bcs_mesh_black_unit_01'],", '').replace(/, anya: \['\.\/bcs_art_anya'[^\]]*\]/, '');
+        s = s.replace(" black_unit_01: ['./bcs_mesh_black_unit_01'],", '').replace(/, anya: \['\.\/bcs_art_anya'[^\]]*\]/, '');
         s = must(s, 'this.start = this.skin.START || START;', 'this.start = START.OF[o.theme] || this.skin.START;', n);
     }
     // (o arranque é do My Dash e desenha-se noutra ligação: sem exclusividade)
@@ -60,11 +60,31 @@ const FONTS = {}, FONT_FILE`, n);
     if (n === 'scene') s = must(s, 'names(at, list) {\n        const key', "names(at, list) {\n        list = list.map(require('./lang').tr);\n        const key", n);
     if (n === 'neon') s = must(s, 'if (u_mark > 0.5 && z.x > 0.0', 'if (false && z.x > 0.0', n);      // (o logótipo deles ao fundo: nas cores M)
     if (n === 'id7_m') { s = s.split("'Values since'").join("'Valores desde'").split("'Values'").join("'Valores'").split("'Door open'").join("'Porta aberta'"); }
+    if (n === 'hud_scene') {
+        s = must(s, '!/(?:^|,)hud:/.test', '!/(?:^|,)hud(?::|,|$)/.test', n);
+        s = must(s, "new ClusterRender('bcs_cluster_hud', this.o.socket)", "new ClusterRender('my_dash_bcs_hud', this.o.socket || undefined)", n);
+        // num híbrido: sem o motor a gasolina a escala é em kW (os números, a unidade e a zona vermelha), no mesmo desenho
+        s = must(s, "        const below = (q)", "        if (d.fig && this.o.kw) { const m = this.o.kw, k = m > 100 ? 4 : m % 40 === 0 ? 4 : 5, l = []; for (let i = 0; i <= k; i++) { const p = d.fig[1](i / k); l.push([p[0], p[1], String(Math.round(m * i / k))]); } still('figuresKw', c.num, d.fig[0], ink, l); this.kwN = k; }\n        const below = (q)", n);
+        s = must(s, "[below(d.oil).concat(names[0])].concat(d.still || [])", "[below(d.oil).concat(names[0])]", n);
+        s = must(s, "        still('nameCool'", "        (d.still || []).forEach((q) => { still('unit', d.nameFont || 'label', d.small || 17, dim, [q]); still('unitKw', d.nameFont || 'label', d.small || 17, dim, [[q[0], q[1], 'kW']]); });\n        still('nameCool'", n);
+        s = must(s, "const names = d.names || ['OIL', 'COOLANT'];", "const tr = require('./lang').tr, up = (q) => q.toUpperCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''), names = d.nameFont === 'pkfoot' ? ['OLEO', 'AGUA'].map((q, i) => up(tr(i ? 'Água' : 'Óleo'))) : d.nameFont === 'nctext' ? ['Óleo', 'Água'].map((q) => tr(q).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')) : ['Óleo', 'Água'].map(tr);", n);
+        s = must(s, "    _vis(k) { this.cr.set(this.L[k].ref, { visible: this.on && !(this.tall && (k === 'cool' || k === 'nameCool')) ? 1 : 0 }); }", `    _vis(k) { this.cr.set(this.L[k].ref, { visible: this.on && !(this.tall && (k === 'cool' || k === 'nameCool')) && !(this.el ? /^(figures|figuresHot|unit)$/ : /Kw$/).test(k) ? 1 : 0 }); }
+    /* My Dash: rotações (false) ou kW (true) */
+    electric(on) {
+        on = !!on && !!this.o.kw; if (!!this.el === on) return; this.el = on; if (!this.built || this.o.frame) return;
+        this.cr.uniform(this.main, 'u_n', [on ? this.kwN || 4 : this.max / 1000]); this.cr.uniform(this.main, 'u_red', [on ? 2 : r3(this.o.redline / this.max)]); Object.keys(this.L).forEach((k) => this._vis(k)); this.said.rev = undefined;
+    }`, n);
+        s = must(s, "clamp(rpm / this.max, 0, 1)", "clamp(this.el ? Math.abs(rpm) / this.o.kw : rpm / this.max, 0, 1)", n);
+        s = must(s, "hot = v !== null && v >= this.o.shift;", "hot = !this.el && v !== null && v >= this.o.shift;", n);
+        s = must(s, "d.rpm === null ? '' : Math.round(d.rpm / 50) * 50)", "d.rpm === null ? '' : this.el ? (Math.round(d.rpm) < 0 ? '-' : '') + Math.abs(Math.round(d.rpm)) : Math.round(d.rpm / 50) * 50)", n);
+        // (os textos e os números que não mudam já lá estavam quando a escala muda: volta ao certo depois de uma ligação nova)
+        s = must(s, "        this._set('ready');\n        this._step();\n    }\n\n    /* a ruler", "        if (this.el) { this.el = false; this.electric(true); }\n        this._set('ready');\n        this._step();\n    }\n\n    /* a ruler", n);
+    }
     if (/^art_(msport|mroad|id7_m)$/.test(n)) s = blank(n, s);
     const at = s.indexOf('\n', s.indexOf('Copyright') >= 0 && s.indexOf('Copyright') < 200 ? s.indexOf('Copyright') : 0) + 1;
     fs.writeFileSync(path.join(to, 'bcs_' + n + '.js'), /^\/\//.test(s) ? s.slice(0, at) + NOTE + s.slice(at) : NOTE + s);
 });
-fs.copyFileSync(path.join(from, 'art_neon.pack'), path.join(to, 'art_neon.pack'));
+if (!process.argv[3]) fs.copyFileSync(path.join(from, 'art_neon.pack'), path.join(to, 'art_neon.pack'));
 /* o lugar do emblema na imagem pronta, com a cor do que está à volta */
 function blank(n, s) {
     const A = require(path.join(from, n + '.js')), b = zlib.inflateSync(Buffer.from(A.px, 'base64')), r = { art_msport: [78, 482, 102, 50], art_mroad: [10, 486, 104, 50], art_id7_m: [870, 2, 104, 50] }[n];

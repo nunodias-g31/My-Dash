@@ -9,7 +9,7 @@
  */
 const path = require('path'), zlib = require('zlib');
 const G = require('./kit/gauges'), { withAlpha } = require('./kit/canvas'), { makePicture } = require('./kit/record');
-const Hud = require('./hud'), Draw = require('./hud-draw'), Tyres = require('./hud-tyres'), Sig = require('./hud-signals'), Redline = require('./redline'), Colours = require('./hud_colours'), As = require('./assist_draw'), Skins = require('./menu_skins'), SPEC = require('./page_data');
+const HudBcs = require('./hud_bcs'), Hud = require('./hud'), Draw = require('./hud-draw'), Tyres = require('./hud-tyres'), Sig = require('./hud-signals'), Redline = require('./redline'), Colours = require('./hud_colours'), As = require('./assist_draw'), Skins = require('./menu_skins'), SPEC = require('./page_data');
 const Fit = require('./fit'), Shift = require('./shiftpages'), MODEL = require('./model');
 const Lang = require('./lang');
 let THUMBS = {}, pack = null;
@@ -89,7 +89,8 @@ const HUD_TABS = {
         ['Mostrador', [['n', 'hudSize', 'Tamanho'], ['b', 'hudTest', 'Imagem de teste']], [['n', 'hudX', 'Esquerda / direita'], ['n', 'hudY', 'Cima / baixo']]],
         ['Valores', [['s', '', [['hudRoApart', 'Em sítio próprio']]], ['n', 'hudRoSize', 'Tamanho']], [['n', 'hudRoX', 'Esquerda / direita'], ['n', 'hudRoY', 'Cima / baixo']]],
         ['Piscas', [['n', 'hudIndSize', 'Tamanho']], [['n', 'hudIndX', 'Esquerda / direita'], ['n', 'hudIndY', 'Cima / baixo']]],
-        ['Direções', [['c', 'hudNav', 'Mostrar', { route: 'Toda a rota', near: 'Só perto' }], ['n', 'hudNavSize', 'Tamanho']], [['n', 'hudNavX', 'Esquerda / direita'], ['n', 'hudNavY', 'Cima / baixo']]]]],
+        ['Direções', [['c', 'hudNav', 'Mostrar', { route: 'Toda a rota', near: 'Só perto' }], ['n', 'hudNavSize', 'Tamanho']], [['n', 'hudNavX', 'Esquerda / direita'], ['n', 'hudNavY', 'Cima / baixo']]],
+        ['HUD da BCS', [['n', 'hbSize', 'Tamanho'], ['n', 'hbTop', 'Onde começa o vidro']], [['n', 'hbUp', 'Mais acima']]]]],
 };
 const PANEL_TABS = {
     look: ['Aspeto', 'O brilho, as cores de noite, o emblema e as edições festivas', [
@@ -265,13 +266,15 @@ function start(ctx, app) {
     }
 
     /* ---------- HUD ---------- */
+    /* os que têm imagem pronta: os nossos e os da BCS; os do Redline desenham-se ao vivo */
+    const painted = (k) => (Draw.OURS[k] && k !== 'none') || HudBcs.is(k);
     const SIGVIEW = () => Sig.viewOf({ turn: 'left', hold: 'holding', turnAt: 0, blindL: 'warn', blindR: 'warn', range: 420 }, Date.now(), Sig.styleOf(face), { outside: -2 });
     function preview(cv, t, D) {
         const skin = hudSkin(), o = Hud.optsFrom(face), f = Hud.demoFrame(Date.now() - st.t0, o, st.cue, D && D.hud ? D.hud.lead() : 200, Date.now()), sh = f.shake || [0, 0];
         if (st.htab === 'indicators') { const s = Sig.styleOf(face), k = Math.min(3, 800 / s.w, 180 / s.h); Sig.draw(Draw.scaled(cv, k, 432 - s.w * k / 2, 180 - s.h * k / 2), SIGVIEW(), s); return get('hudIndicators') ? 'Um exemplo: o pisca da esquerda' : 'Desligado: não aparece no HUD'; }
         if (st.htab === 'tyres') { const w = Tyres.widgetOf(face), live = D && D.tyres(); Tyres.drawWidget(Draw.scaled(cv, 3, 432 - Tyres.TW * 1.5, 180 - Tyres.TH * 1.5), live || Tyres.SAMPLE, w, skin === 'vfd' ? 'vfd' : o.palette); return w.show === 'off' ? 'Desligado: não aparece no HUD' : live ? 'Os seus pneus agora' : 'Um exemplo'; }
         if (st.htab === 'place') { placeMap(cv, t, f); return ''; }
-        const own = Draw.OURS[skin] && skin !== 'none', p = own && cv.picture ? big('h_' + skin, tintNow()) : null;
+        const own = painted(skin), p = own && cv.picture ? big('h_' + skin, Draw.OURS[skin] ? tintNow() : null) : null;
         if (p) { const k = Math.min(800 / p.w, 264 / p.h); cv.picture(p, 432 - p.w * k / 2, 186 - p.h * k / 2, p.w * k, p.h * k, 8); return 'Imagem da skin com as suas cores; os valores escolhidos vêem-se com Mostrar no HUD'; }
         Draw.drawLayer(Draw.scaled(cv, 2, 32 + sh[0] * 2, 56 + sh[1] * 2), Object.assign({}, f, { opts: Object.assign({}, f.opts, { roApart: false }) })); return '';
     }
@@ -279,7 +282,7 @@ function start(ctx, app) {
     function placeMap(cv, t, f) {
         const sc = Hud.scene(), k = Math.min(780 / sc.w, 252 / sc.h), ox = Math.round(432 - sc.w * k / 2), oy = Math.round(186 - sc.h * k / 2), r = (q) => [ox + q.x * k, oy + q.y * k, q.w * k, q.h * k], part = ['gauge', 'readouts', 'indicators', 'directions'][st.grp.hplace || 0], at = { gauge: Hud.placeOf(face), directions: Hud.navPlaceOf(face) };
         cv.strokeRoundRect(ox, oy, sc.w * k, sc.h * k, 4, 1, withAlpha(t.dim, 0.6)); if (sc.window && (sc.window.w !== sc.w || sc.window.h !== sc.h)) { const b = r(sc.window); cv.strokeRoundRect(b[0], b[1], b[2], b[3], 4, 1, withAlpha(t.dim, 0.35)); }
-        const skin = hudSkin(), g = at.gauge, p = Draw.OURS[skin] && skin !== 'none' && cv.picture ? big('h_' + skin, tintNow()) : null;
+        const skin = hudSkin(), g = at.gauge, p = painted(skin) && cv.picture ? big('h_' + skin, Draw.OURS[skin] ? tintNow() : null) : null;
         if (p) { const b = r(g), w = Math.min(b[2], b[3] * p.w / p.h); cv.picture(p, b[0] + (b[2] - w) / 2, b[1], w, w * p.h / p.w, 0); } else Draw.drawLayer(Draw.scaled(cv, k * g.w / Draw.IW, ox + g.x * k, oy + g.y * k), f);
         if (f.opts.roApart) { const q = at.readouts = Hud.readoutsPlaceOf(face, f.opts.style); Draw.drawReadoutsBox(Draw.scaled(cv, k * q.w / Draw.RW, ox + q.x * k, oy + q.y * k), f); }
         if (get('hudIndicators')) { const s = Sig.styleOf(face), q = at.indicators = Hud.signalsPlaceOf(face, s); Sig.draw(Draw.scaled(cv, k * q.w / s.w, ox + q.x * k, oy + q.y * k), SIGVIEW(), s); }
@@ -427,7 +430,7 @@ function start(ctx, app) {
         busy = false; if (again) { again = false; return render(); }
     }
     // o que mexe desenha-se a 15 imagens por segundo; o resto só quando muda, ou 2 vezes por segundo
-    const lively = () => st.page === 0 || (st.page === 4 && st.htab !== 'place' && (!Draw.OURS[hudSkin()] || st.htab === 'indicators'));
+    const lively = () => st.page === 0 || (st.page === 4 && st.htab !== 'place' && (!painted(hudSkin()) || st.htab === 'indicators'));
     const go = (n) => () => { st.page = (st.page + n + TABS.length) % TABS.length; return render(); };
     ctx.onTab((i) => { if (i >= 0 && i < TABS.length) { st.page = i; return render(); } return null; });
     if (ui.onClick) { ui.onClick('BTN_PAGE', go(1)); ui.onClick('BTN_PREV', go(-1)); }

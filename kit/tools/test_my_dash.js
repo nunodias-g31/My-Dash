@@ -12,7 +12,7 @@ const def = {}; spec.settings.forEach((s) => { def[s.key] = s.default; });
 
 // começa desligada, e não pede nada da BCS
 assert.strictEqual(def.panelOn, false); assert.strictEqual(def.hudOn, false);
-assert.deepStrictEqual(Object.keys(spec.requires), ['cluster-render', 'idrive7-renderd']);
+assert.deepStrictEqual(Object.keys(spec.requires), ['cluster-render', 'idrive7-renderd', 'my-dash-d']);
 // as entradas dos shaders cabem no que o HUD aguenta (20 vetores), sem ciclos nem texturas
 NAMES.forEach((n) => { const fs_ = SKINS[n].fs; assert.ok((fs_.match(/^uniform/gm) || []).length <= 20); assert.ok(!/texture2D|for \(/.test(fs_), n); });
 
@@ -27,7 +27,7 @@ Module._load = function (req) {
 const { chosen, LAYOUTS } = require(path.join(APP, 'main'));
 const MO = require(path.join(APP, 'motores')); LIST = MO.LIST;
 // 22 painéis, e as nove skins de HUD nossas mais as dez do Redline, todas para escolher em cada modo
-const ALL = Object.keys(LIST).concat(PN), HUDS = NAMES.concat(LAYOUTS); assert.strictEqual(ALL.length, 22); assert.strictEqual(NAMES.length, 10); assert.strictEqual(LAYOUTS.length, 10);
+const ALL = Object.keys(LIST).concat(PN), HUDS = NAMES.concat(LAYOUTS, Object.keys(require(path.join(APP, 'hud_bcs')).LIST)); assert.strictEqual(HUDS.length, 27); assert.strictEqual(ALL.length, 22); assert.strictEqual(NAMES.length, 10); assert.strictEqual(LAYOUTS.length, 10);
 ['Ev', 'Hy', 'Sp', 'Bc'].forEach((m) => ['panel', 'hud'].forEach((t) => {
     const o = spec.settings.find((q) => q.key === t + m).options.map((x) => x[0]); (t === 'panel' ? ALL : HUDS).forEach((n) => assert.ok(o.indexOf(n) >= 0, t + m + ' ' + n));
 }));
@@ -236,7 +236,7 @@ async function menu() {
     const tap = async (k) => { const t = last.hit.find((q) => q[0] === k); assert.ok(t, 'sem botão: ' + k); await t[1](); }, tidy = () => { const k = last.hit.map((q) => q[0]); assert.strictEqual(new Set(k).size, k.length, 'chaves repetidas'); };
     for (let i = 0; i < Menu.TABS.length; i++) { await onTab(i); tidy(); }
     for (const p of ['b_neon', 'c_m', 'c_mview', 'apex', 'off']) { v.panelHy = p; await onTab(3); for (const k of Object.keys(Menu.PANEL_TABS)) { await tap('tab_' + k); tidy(); } await onTab(5); for (const k of Object.keys(Menu.AS_TABS)) { await tap('tab_' + k); tidy(); } }
-    for (const h of ['same', 'arc', 'turbina', 'none', 'off']) { v.hudHy = h; await onTab(4); for (const k of Object.keys(Menu.HUD_TABS)) { await tap('tab_' + k); tidy(); const g = Menu.HUD_TABS[k][2]; for (let n = 0; g && g.length > 1 && n < g.length; n++) await tap('grp_' + n); } }
+    for (const h of ['same', 'arc', 'turbina', 'bcs_neon', 'none', 'off']) { v.hudHy = h; await onTab(4); for (const k of Object.keys(Menu.HUD_TABS)) { await tap('tab_' + k); tidy(); const g = Menu.HUD_TABS[k][2]; for (let n = 0; g && g.length > 1 && n < g.length; n++) await tap('grp_' + n); } }
     v.panelHy = 'b_id7'; await onTab(3); await tap('tab_look'); await tap('pBright-'); assert.strictEqual(v.pBright, 90); await tap('pskin_Hycosta'); assert.strictEqual(v.panelHy, 'costa'); await tap('mode_Sp'); await tap('pskin_Spb_mroad'); assert.deepStrictEqual([v.panelSp, v.panelHy], ['b_mroad', 'costa']); await tap('mode_Hy');
     await tap('tab_screen'); await tap('fill'); { const F = require(path.join(APP, 'fit')), q = F.read(v.fitP, 'costa', null); assert.ok(q.f.zx >= 1 && q.f.zy >= 1); } await tap('fitrst'); assert.strictEqual(v.fitP.costa, undefined); await tap('both'); await tap('p10'); await tap('zx+'); await tap('x+'); assert.deepStrictEqual(v.fitP.costa, { zx: 104, x: 10 }); await tap('grp_1'); await tap('mapon'); await tap('mw+'); await tap('ms+'); assert.deepStrictEqual(v.fitP.costa, { zx: 104, x: 10, map: 1, mw: 104, ms: 60 }); await tap('mapon'); assert.ok(!v.fitP.costa.map); await tap('grp_0'); await tap('tab_bc'); await tap('bcin'); assert.deepStrictEqual(v.bcP, { costa: 1 }); await tap('bcnone'); assert.strictEqual(Object.keys(v.bcP).length, 22); assert.ok(!v.bcP.costa); await tap('bcall'); assert.deepStrictEqual(v.bcP, {}); await onTab(5); await tap('tab_icon'); await tap('as_steer'); await tap('z+'); await tap('swazul'); await tap('tab_place'); await tap('p40'); await tap('y+'); assert.deepStrictEqual(v.asP.costa.steer, { z: 115, c: 'azul', x: 0, y: 40 });
     for (let n = 0; n < 30; n++) await tap('y+'); { const q = v.asP.costa.steer, As = require(path.join(APP, 'assist_draw')); As.itemsOf(Object.assign({}, As.sample), 'costa', v.asP.costa, false, {}).forEach((i) => assert.ok(As.safe(false, i.x, i.y, i.z), i.id)); assert.ok(q.y < 700); }

@@ -82,6 +82,11 @@
       "id": "my-tube-d",
       "kind": "tool",
       "path": "packages/my-tube-d"
+    },
+    {
+      "id": "my-dash-d",
+      "kind": "tool",
+      "path": "packages/my-dash-d"
     }
   ]
 }

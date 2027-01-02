@@ -26,6 +26,8 @@ const STYLE = {
     barra: S('soft', 'round', 'dash', 'ring', UNDER, 1.6), escala: S('top', 'round', 'road', 'tri', CORNERS, 1.6), linha: S('low', 'round', 'dash', 'tri', UNDER, 1.2), ponteiro: S('soft', 'flat', 'road', 'ring', RING, 1.7), orbita: S('top', 'round', 'dash', 'ring', DOUBLE, 1.5), arco: S('low', 'flat', 'road', 'ring', RING, 1.3, NEON), turbina_h: S('soft', 'flat', 'road', 'tri', DOUBLE, 2.0, LINES), mare_h: S('soft', 'round', 'road', 'tri', UNDER, 1.3, NEON),
 };
 /* lugares por omissão, por esta ordem: limite (com a proibição), velocidade programada, distância, direção, faixa, Check Control; depois o tamanho. Fora da câmara, do cinto, do travão de mão e da letra da BMW */
+/* os HUD da BCS, com as formas da skin de cada um */
+Object.assign(STYLE, { bcs_apex: STYLE.b_msport, bcs_mroad: STYLE.b_mroad, bcs_id7: STYLE.b_id7, bcs_black: STYLE.b_id7, bcs_neon: STYLE.b_neon, bcs_pocket: STYLE.b_pocket, bcs_pink: STYLE.b_mroad });
 const rowAt = (x, y, d, z) => ({ at: [0, 1, 2, 3, 4, 5].map((i) => [x + i * d, y]), z }), grid = (x, y, d, c, z) => ({ at: [0, 1, 2, 3, 4, 5].map((i) => [x + (i % c) * d, y + Math.floor(i / c) * Math.round(d * 1.3)]), z });        // (entre filas cabe a velocidade programada)
 const PLACE = {
     b_msport: { at: [[1724, 148], [1784, 148], [1724, 214], [1784, 214], [1724, 266], [1784, 266]], z: 46 }, b_mroad: rowAt(484, 104, 44, 40), b_id7: rowAt(216, 498, 54, 46), b_neon: { at: [[654, 400], [654, 470], [654, 540], [1268, 400], [1268, 470], [1268, 540]], z: 50 }, b_pocket: grid(556, 330, 56, 3, 46), c_m: { at: [[276, 118], [336, 118], [396, 118], [276, 188], [336, 188], [396, 188]], z: 48 }, c_mview: rowAt(808, 196, 60, 52),
@@ -94,9 +96,9 @@ const DEF = { on: 'verde', wait: 'cinza', warn: 'ambar', alarm: 'vermelho' };
 const outside = (i) => { const h = i.z / 2 + 4; return i.x + h < WIN[0] || i.x - h > WIN[0] + WIN[2] || i.y + h < WIN[1] || i.y - h > WIN[1] + WIN[3]; };
 /** O que se desenha agora. pick: as escolhas desta skin { id: { off, z, x, y, c } }; hud: no HUD. */
 function itemsOf(v, skin, pick, hud, o) {
-    const out = [], st = STYLE[hud && STYLE[skin + '_h'] ? skin + '_h' : skin], pl = PLACE[skin] || PLACE.apex, P = pick || {}, lcd = skin === 'b_pocket', kmh = (n) => Math.round(o && o.mph ? n * 0.621371 : n);
+    const out = [], st = STYLE[hud && STYLE[skin + '_h'] ? skin + '_h' : skin] || STYLE.minimal, pl = PLACE[skin] || PLACE.apex, P = pick || {}, lcd = skin === 'b_pocket', kmh = (n) => Math.round(o && o.mph ? n * 0.621371 : n);
     const add = (id, state, x) => {
-        const q = P[id] || {}; if (q.off) return; const big = (hud ? BIG_HUD : BIG)[id], at = (!hud && pl.blind && pl.blind[id]) || big || (hud ? (BANDS.indexOf(skin) >= 0 ? HUD_BAND : HUD_AT)[id] : pl.at[SLOT[id]]); let z = (hud ? 36 : pl.z) * (big ? big[2] : 1) * (q.z || 100) / 100; const warn = state === 'warn' || state === 'alarm';
+        const q = P[id] || {}; if (q.off) return; const big = (hud ? BIG_HUD : BIG)[id], at = (!hud && pl.blind && pl.blind[id]) || big || (o && o.at && o.at[id]) || (hud ? (BANDS.indexOf(skin) >= 0 ? HUD_BAND : HUD_AT)[id] : pl.at[SLOT[id]]); let z = (hud ? 36 : pl.z) * (big ? big[2] : 1) * (q.z || 100) / 100; const warn = state === 'warn' || state === 'alarm';
         if (id === 'limit' || id === 'pass') { if (!hud && pl.sign) { z = pl.sign * (q.z || 100) / 100; } }
         let X = at[0] + (q.x || 0), Y = at[1] + (q.y || 0); if (!safe(hud, X, Y, z)) { X = at[0]; Y = at[1]; }
         const c = lcd ? COLOURS.tinta : id === 'limit' || id === 'pass' ? COLOURS.vermelho : warn ? COLOURS[DEF[state]] : COLOURS[state === 'on' && q.c || DEF[state]];

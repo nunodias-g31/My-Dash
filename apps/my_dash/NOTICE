@@ -17,11 +17,15 @@ My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTE
 2. BCS CLUSTER 1.48.1, de BCS Automotive Solutions (github.com/bcs-asia/bcs-apps, id7/apps/bcs_cluster_theme), GPL-3.0-or-later,
    Copyright (C) 2026 BCS Automotive Solutions: bcs_*.js (menos bcs_start.js) e art_neon.pack. Alterado em 2027-01-01 por tools/import_bcs.js:
    - fora: o emblema M e as suas animações e cores (marca da BMW AG, que a licença deles não cobre), o logótipo no rodapé do Neon Coast, os
-     temas BLACK UNIT 01 e PINK RACER ANYA e as suas imagens, e o que trata do ecrã central e da licença da app deles, que não foi copiado;
+     painéis BLACK UNIT 01 e PINK RACER ANYA e as suas imagens, e o que trata do ecrã central e da licença da app deles, que não foi copiado;
    - textos em português ou inglês, tamanho e lugar ajustáveis, letras com acentos, pressão do turbo no ID7 M, sem exclusividade do painel, e o arranque do My Dash por cima;
    - a bateria e a autonomia elétrica também chegam dos dados do My Dash e podem ser escolhidas (bcs_badges.js).
    film.js (o filme de arranque) segue a sequência do start.js deles, com outras cores, outros desenhos e sem o emblema M: GPL-3.0-or-later.
    - em modo elétrico, a escala das rotações passa a kW.
+   - os sete HUD (bcs_hud_scene.js, bcs_hud_designs.js; Black Unit e Pink Racer são só desenho em código, sem as imagens dos painéis): escala em kW, palavras em português ou inglês,
+     sem exclusividade do HUD, com os avisos e as direções do My Dash (hud_bcs.js).
+   service/dashd.js, service/signals.js, service/my-dash-d.service, link.js e wire.js seguem o modelo do serviço deles (bcs-cluster-d): código nosso, GPL-3.0-or-later. A fila de
+   chamadas e watch() de service/signals.js vêm do kit (ponto 1). Sem nada da licença nem do bloqueio deles.
    O aviso deles está no fim deste ficheiro.
 3. Cluster Themes, de bimmer-lab (github.com/bimmer-lab/apps), licença MIT, Copyright (c) 2026 bimmer-lab: ct_*.js, ct_hud.pack e sun.js.
    Alterado por tools/import_ct.js: os nomes dos ficheiros e, em M e M view, as três riscas com as cores da BMW M, etiquetas em português ou inglês, e a escala em kW em modo elétrico; os dados do

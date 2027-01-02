@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as t:
     for f in sorted(glob.glob(os.path.join(sys.argv[1], '[ph]_*.png'))):
         k = os.path.basename(f)[:-4]; im = Image.open(f).convert('RGB')
         if k[0] == 'p': put(k, picture(im.resize((880, 330), Image.LANCZOS)))
-        else: put('h_' + k[2:], picture(im.crop((118, 90, 700, 268)))); put('f_' + k[2:], picture(im.resize((552, 331), Image.LANCZOS), 64))
+        else: put('h_' + k[2:], picture(im.crop((118, 136, 682, 326) if k[2:6] == 'bcs_' else (118, 90, 700, 268)))); put('f_' + k[2:], picture(im.resize((552, 331), Image.LANCZOS), 64))
     o = json.loads(subprocess.run(['node', '-e', NODE, os.path.abspath(D)], stdout=subprocess.PIPE, check=True).stdout)
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader']); g = br.new_page(); g.set_content(PAGE); g.evaluate('f=>load(f)', o['fs'])
