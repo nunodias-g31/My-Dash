@@ -49,6 +49,8 @@ cd apps/my_tube/service && node test/test_ytd.js && node test/test_screens.js &&
 MGU_STORE=<a clone of the MGU Store> ./build.sh         # packs the service
 ```
 
+The [Build My Tube (ID7) GitHub Actions workflow](../../.github/workflows/my-tube-build.yml) runs the app simulator tests, the decoder build and its ABI checks, and the service tests using synthetic/local fixtures. It uses the official MGU Store packer at a pinned commit. A successful run saves the service archive, checksums and build provenance as an Actions artifact for review. It does not publish to the Store, include the BMW SDK or establish hardware/road validation. Live external media tests are deliberately excluded.
+
 [GUIDE.md](GUIDE.md) is RideTube's guide, as BCS TUBE carries it, with the names changed.
 
 ## Licence

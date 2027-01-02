@@ -8,7 +8,8 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { thumbRgba, bigRgba } = require('../thumb.js');
 
-const bin = (n) => ['/opt/homebrew/bin/' + n, '/usr/local/bin/' + n].find((p) => fs.existsSync(p)) || n;
+const bin = (n) => ['/opt/homebrew/bin', '/usr/local/bin'].concat((process.env.PATH || '').split(path.delimiter))
+    .filter(Boolean).map((d) => path.join(d, n)).find((p) => fs.existsSync(p)) || n;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'thumb-'));
 // left half red, right half blue
 function jpeg(w, h, name) {
@@ -62,7 +63,11 @@ let r = cli(['bad']);
 assert.strictEqual(r.status, 1); assert.strictEqual(r.stdout.length, 0); assert.match(r.stderr.toString(), /^thumb: bad id\n$/);
 console.log('ok bad id');
 
-require('dns').lookup('i.ytimg.com', (e) => {
+// CI is deterministic and does not fetch media or thumbnails from external sites.
+if (process.env.MY_TUBE_TEST_OFFLINE === '1') {
+    console.log('skip online (MY_TUBE_TEST_OFFLINE)');
+    done();
+} else require('dns').lookup('i.ytimg.com', (e) => {
     if (e) { console.log('skip online (offline)'); return done(); }
     r = cli(['dQw4w9WgXcQ', '--lease', path.join(tmp, 'none.json')]);
     assert.strictEqual(r.status, 0, r.stderr.toString());

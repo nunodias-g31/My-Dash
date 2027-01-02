@@ -598,6 +598,8 @@ class Dns(unittest.TestCase):
         os.remove(self.lease)
 
     def test_lease_dns(self):
+        if os.environ.get('MY_TUBE_TEST_OFFLINE') == '1':
+            self.skipTest('MY_TUBE_TEST_OFFLINE: external DNS')
         try:
             ips = ytfetch.resolve_a('www.youtube.com', ['1.1.1.1'])
         except OSError as e:
@@ -1053,6 +1055,8 @@ class Update(unittest.TestCase):
 
 
 def online():
+    if os.environ.get('MY_TUBE_TEST_OFFLINE') == '1':
+        return False
     try:
         socket.create_connection(('www.youtube.com', 443), 3).close()
         return True
