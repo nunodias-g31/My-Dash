@@ -8,15 +8,15 @@ My Dash is an independently maintained personal-use dashboard and head-up displa
 
 It is **not an unmodified copy, repackaging or rebranding of any single existing application**. My Dash has its own application identity (`my_dash`), original dashboard and HUD designs, hybrid-specific features, settings and integration logic. It also deliberately reuses and adapts open-source components and selected themes from other projects under their respective licences. It is not a clean-room implementation, and no ownership of upstream code, artwork or designs is claimed.
 
-The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.12.3, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
+The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.12.4, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
 
 ## Install for evaluation
 
-**v0.12.3 is an experimental, source-published build for stationary evaluation, not a road-validated release.** It fixes the blank cluster and HUD of 0.12.1 and 0.12.2, where an ordinary BMW view could hide both. The installer is built on the head unit using its own SDK; the public repository contains no BMW SDK or SDK-bundled install archives.
+**v0.12.4 is an experimental, source-published build for stationary evaluation, not a road-validated release.** It removes the blanket full-cluster cutout triggered solely by an unidentified non-central BMW content ID. Native renderer arbitration, central BMW windows, critical-state fallback and lost-status fallback remain in place. The installer is built on the head unit using its own SDK; the public repository contains no BMW SDK or SDK-bundled install archives.
 
 1. In the [MGU Store](https://github.com/robertnisipeanu/mgu-store), keep the original upstream sources: [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) for `cluster-render` (0.11.8 or compatible newer) and [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) for `idrive7-renderd` (2.1.15 or compatible newer). The My Dash source lists `my_dash`, `my_nav`, `my_tube` and its `my-tube-d` service; it does not offer replacement copies of other apps or renderers.
 2. Open **Sources → Add source**, enter `nunodias-g31/My-Dash`, choose **Branch** and select `main`.
-3. Select **My Dash 0.12.3** and follow the Store's build and dependency checks. If the build or an interface check fails, stop and report the Store's error; do not override compatibility checks.
+3. Select **My Dash 0.12.4** and follow the Store's build and dependency checks. If the build or an interface check fails, stop and report the Store's error; do not override compatibility checks.
 4. With the vehicle stationary, open My Dash. The dashboard and HUD overlays are off by default. Start in demo mode and keep the original BMW displays available. Check factory warnings, driver-assistance states, loss of data and the ability to return to the original displays before any road-use evaluation.
 
 The installation/build has not yet been confirmed on a physical BMW. See the [application README](apps/my_dash/README.md#bmw-information-and-driver-assistance-integration) for the known signal limitations and safety considerations.

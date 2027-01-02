@@ -318,11 +318,11 @@ function start(ctx, app) {
     function bmwViews(cv, t, y, x0, xb) {
         const X = x0 || 40, XB = xb || 800, W = xb ? 352 : 400;
         const b = app.bmw(), n = b.list.filter((q) => !q.alert)[0], ok = get('bmwOk') || {}, some = Object.keys(ok).length;
-        if (b.list.some((q) => q.alert)) { cv.text('O aviso do cinto está no quadrante: a BMW tem o centro.', X, y + 27, LAB, t.text, { font: 'bold' }); return; }
+        if (b.list.some((q) => q.alert)) { cv.text(b.list.some((q) => q.alert && q.slot >= 0x200) ? 'Aviso BMW fora do centro: painel original.' : 'O aviso do cinto está no quadrante: a BMW tem o centro.', X, y + 27, LAB, t.text, { font: 'bold' }); return; }
         if (n) {
-            const hex16 = '0x' + n.id.toString(16), can = !app.moving() && !b.check; cv.text('A BMW mostra ' + hex16 + (n.slot < 0x200 ? ' ao centro.' : ': o painel é dela.'), X, y + 27, LAB, t.text, { font: 'bold' });
+            const hex16 = '0x' + n.id.toString(16), can = !app.moving() && !b.check; cv.text('A BMW mostra ' + hex16 + (n.slot < 0x200 ? ' ao centro.' : ': vista por identificar.'), X, y + 27, LAB, t.text, { font: 'bold' });
             if (can) G.button(cv, t, XB, y, W, 40, 'É uma vista normal, não um aviso', () => { const now = app.bmw(); if (app.moving() || now.check || !now.list.some((q) => q.id === n.id)) return render(); settings.set('bmwOk', Object.assign({}, ok, { [n.id]: 1 })); return render(); }, { key: 'bmwok' }); else cv.text('Só com o carro parado e sem avisos ativos', XB, y + 27, LAB, t.dim, B);
-        } else cv.text('Com algo que não conheça, a BMW tem o lugar até acabar.', X, y + 27, LAB, t.text, { font: 'bold' });
+        } else cv.text('Os avisos BMW mantêm a prioridade.', X, y + 27, LAB, t.text, { font: 'bold' });
         if (some && !x0) G.button(cv, t, 1216, y, 330, 40, 'Esquecer vistas aceites', () => { settings.set('bmwOk', {}); return render(); }, { key: 'bmwno' });
     }
     function drawAssist(cv, t) {

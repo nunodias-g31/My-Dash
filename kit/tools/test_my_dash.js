@@ -158,17 +158,20 @@ const cu = new E.Curve(); cu.feed(4000, 350); assert.ok(Math.abs(cu.maxP - 146.6
     a.display(D2, { driver: { handsOffWarning: 3, laneDepartureStatus: 'ACTIVE', frontalCollisionState: 'NO_WARNING' } }, word, T); v = a.view(T); assert.deepStrictEqual([v.hands, v.lane, v.crash], [null, 'on', null]); a.display(D2, { frontalCollisionState: 'ACUTE_WARNING' }, word, T); assert.ok(a.view(T).alarm);
     assert.deepStrictEqual(['ACTIVE', 'STANDBY', 'OFF', 'NO_WARNING', 'ACUTE_WARNING', 'INVALID', 7].map(level), ['on', 'wait', null, null, 'alarm', undefined, undefined]);
     a.menu({ numberCheckControlMessage1: 275, numberCheckControlMessage2: 65534 }, T); v = a.view(T); assert.deepStrictEqual([v.check.n, v.check.fresh, a.view(T + 13000).check.fresh], [1, true, false]);
-    // a BMW tem sempre prioridade: um aviso ou uma janela nova tira tudo da frente, com qualquer definição
+    // os avisos têm prioridade; IDs desconhecidos não apagam o painel inteiro
     { const ours = 'slot 0x203 status 2: 0x10004f8 class 0 map 1', row = (id, slot, m) => '\nslot ' + (slot || '0x110') + ' status 2: ' + id + ' class 0 map ' + (m === undefined ? 1 : m), q = { alarm: false, unsure: false, check: { fresh: false } }; let ok = {};
         const g = new Bmw(null, () => ok), say2 = (t, n) => { g.asked(n); g.feed(t, n); }; say2('bench', T); assert.strictEqual(openFor(q, g, T + 99000, 'auto'), '', 'sem lugares (simulador) nada se abre');
         say2(ours + row('0x1000500', '0x200') + row('0x1000314', '0x105', 3), T); assert.strictEqual(openFor(q, g, T, 'auto'), '', 'o widget do BC e o aviso do cinto só à espera são normais');
         say2(ours + row('0x1000360', '0x111'), T + 400); assert.deepStrictEqual([openFor(q, g, T + 400, 'auto'), openFor(q, g, T + 400, 'alert')], ['view', '']); say2(ours, T + 800); assert.strictEqual(g.view(T + 2500), false);
-        // algo por conhecer: fica da BMW enquanto lá estiver, mesmo horas, com qualquer definição, e mesmo que já lá estivesse no início
-        [1000, 12000, 60000, 7200000].forEach((n) => { say2(ours + row('0x1000777'), T + n); ['auto', 'alert'].forEach((w) => assert.strictEqual(openFor(q, g, T + n, w), 'all', 'passados ' + n + ' ms')); });
-        { const first = new Bmw(); first.feed(ours + row('0x1000777'), T); assert.ok(first.fresh(T)); } const E = T + 7200000; say2(ours, E + 400); assert.ok(g.fresh(E + 1000), 'não pisca ao sair'); assert.strictEqual(openFor(q, g, E + 2400, 'auto'), '');
-        ok = { [0x1000777]: 1, [0x1000314]: 1 }; say2(ours + row('0x1000777'), E + 4000); assert.strictEqual(openFor(q, g, E + 4000, 'auto'), '', 'aceite pelo condutor'); say2(ours + row('0x1000777') + row('0x1000314', '0x105'), E + 4400); assert.strictEqual(openFor(q, g, E + 4400, 'auto'), 'all', 'o do cinto nunca se aceita');
+        // conteúdo central desconhecido: só uma janela, mesmo horas, em qualquer definição
+        [1000, 12000, 60000, 7200000].forEach((n) => { say2(ours + row('0x1000777'), T + n); ['auto', 'alert'].forEach((w) => assert.strictEqual(openFor(q, g, T + n, w), 'mid', 'passados ' + n + ' ms')); });
+        { const first = new Bmw(); first.feed(ours + row('0x1000777'), T); assert.ok(first.mid(T)); } const E = T + 7200000; say2(ours, E + 400); assert.ok(g.mid(E + 1000), 'não pisca ao sair'); assert.strictEqual(openFor(q, g, E + 2400, 'auto'), '');
+        ok = { [0x1000777]: 1, [0x1000314]: 1 }; say2(ours + row('0x1000777'), E + 4000); assert.strictEqual(openFor(q, g, E + 4000, 'auto'), '', 'aceite pelo condutor'); say2(ours + row('0x1000777') + row('0x1000314', '0x105'), E + 4400); assert.strictEqual(openFor(q, g, E + 4400, 'auto'), 'mid', 'o do cinto nunca se aceita');
         // sem notícias do quadrante: a BMW
-        say2(ours, E + 10000); for (let n = 400; n <= 6000; n += 400) g.asked(E + 10000 + n); assert.strictEqual(openFor(q, g, E + 16000, 'alert'), 'all'); g.feed(ours, E + 16100); assert.strictEqual(openFor(q, g, E + 16100, 'auto'), '');
+        say2(ours, E + 10000); for (let n = 400; n <= 6000; n += 400) g.asked(E + 10000 + n); assert.strictEqual(openFor(q, g, E + 16000, 'alert'), 'panel'); g.feed(ours, E + 16100); assert.strictEqual(openFor(q, g, E + 16100, 'auto'), '');
+        say2(ours + row('0x1000778', '0x202'), E + 17000); assert.ok(g.wide(E + 17000)); assert.strictEqual(openFor(q, g, E + 17000, 'auto'), '', 'ID exterior desconhecido não apaga a skin');
+        say2(ours + row('0x1000314', '0x202'), E + 20000); assert.strictEqual(openFor(q, g, E + 20000, 'auto'), 'panel', 'aviso conhecido exterior mantém prioridade');
+        say2(ours, E + 23000);
         g.asked(E + 90000); assert.strictEqual(g.blind(E + 90000), false, 'depois de um intervalo recomeça a contar'); ['alarm', 'unsure'].forEach((k) => assert.strictEqual(openFor(Object.assign({}, q, { [k]: true }), g, E + 90000, 'alert'), 'all')); }
     // o que o carro deixa de dizer deixa de valer; um alarme não
     { const D1 = 'de.bmw.infotainment.displaydataserver.DisplayDataServer', FA = 'de.bmw.infotainment.fasus.FASuS', FK = FA + '.displayDriverAssistenceSystemLongitudinalGuidance', TS = 'de.bmw.dass.TrafficSignRecognition', old = (x, sym, col, t) => x.display(D1 + '.functionalLibraryData', { ldmSym: sym, ldmSymColor: col }, word, t), fas = (x, on, t) => x.display(FK, { activeFunctionDriverAssistenceSystemLDM: on, valueRequestSpeed: 100 }, word, t);

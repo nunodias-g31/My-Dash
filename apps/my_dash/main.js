@@ -55,7 +55,7 @@ function engine(ctx) {
     const seen = {}, first = (what, raw) => { const k = what + JSON.stringify(raw); if (!seen[k] && Object.keys(seen).length < 40) { seen[k] = 1; log.info(what + ': ' + JSON.stringify(raw)); } };
     /* os assistentes da BMW, lidos uma vez para tudo (assist.js), e a guarda que lhes dá passagem */
     const assist = new Assist({ log, signals: ctx.signals, kept: () => get('ccSteps'), keep: (v) => settings.set('ccSteps', v) }), bmw = new Bmw(log, () => get('bmwOk'));
-    const WHY = { alarm: 'aviso ao condutor', unsure: 'estado por conhecer', wide: 'algo no quadrante que não conhecemos', blind: 'não se sabe o que está no quadrante', mid: 'algo que não conhecemos, ou o aviso do cinto' };
+    const WHY = { alarm: 'aviso ao condutor', unsure: 'estado por conhecer', alert: 'aviso BMW fora do centro', blind: 'não se sabe o que está no quadrante', mid: 'algo que não conhecemos, ou o aviso do cinto' };
     let why = '', place = null;      // (porque é que a BMW tem o lugar; o que o cluster-render diz do nosso painel)
     let asView = null, previewTo = 0, signs = null, hudSigns = null, win = null, open = '', cuts = {}, askAt = 0, rereadAt = 0, asking = {};
     /* de 4 em 4 s: que serviços respondem, e o que dizem agora os que se podem reler. Só leitura, e só com o carro ligado */
@@ -310,7 +310,7 @@ function engine(ctx) {
         if (!shown || !cr) return said; if (!cr.ready) return there(SOCKET) ? 'À espera do cluster-render' : said;
         if (why && why !== 'mid') return 'O painel é da BMW: ' + WHY[why]; if (place && place.off) return 'O cluster-render desligou o painel depois de erros: reinicie o sistema';
         if (place && place.state !== 'shown' && !BENCH) return { parked: 'A BMW tem o lugar do painel agora', waiting: 'À espera de lugar no quadrante', unavailable: 'O quadrante não aceita o painel agora' }[place.state] || 'O painel está a abrir';
-        return why === 'mid' ? 'A BMW tem uma janela ao centro: o resto da skin fica' : said;
+        return why === 'mid' ? 'A BMW tem uma janela ao centro: o resto da skin fica' : bmw.wide(Date.now()) ? 'Skin ativa: vista BMW por identificar' : said;
     }
     return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status, moving, bmw: () => ({ list: bmw.list(), check: assist.ids.length }), ct: () => ext.c.app };
 }

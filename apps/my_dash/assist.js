@@ -139,7 +139,8 @@ class Assist {
  *   view    a imagem da condução assistida está lá (faixas, carro à frente, distância, pedidos ao condutor): abre-se a janela ao centro
  *   fresh   está no quadrante algo que não conhecemos: pode ser um aviso que nenhum sinal anuncia. Enquanto lá estiver, dure o que durar, e também se já lá estava quando começámos:
  *             mid    num lugar do centro (abaixo de 0x200: mapa, caixa das direções, condução assistida; o aviso do cinto é aí): abre-se a janela ao centro e o resto da skin fica
- *             wide   noutro lugar, que não sabemos onde é: o painel sai todo
+ *             wide   noutro lugar: registo para diagnóstico, não apaga a skin por um ID desconhecido. O renderer original arbitra os lugares.
+ *             alert  aviso conhecido fora do centro: o painel cede à BMW.
  *           Só deixa de contar o que o condutor disser, com o carro parado, que é uma vista normal (ok), e nunca o aviso do cinto (ALERT).
  *           O HUD não sai por isto: tem lugares próprios (0x300 e acima), onde o cluster-render já cede à BMW. Até à 0.12.2 saía tudo, painel e HUD, e uma vista normal
  *           que não conhecêssemos, ou o painel do cinto, que a BMW pode ter lá sempre, deixava o carro sem skin nenhuma
@@ -151,7 +152,7 @@ const VIEW = { slot: 0x111, id: 0x1000360 }, OURS = [0x10004f0, 0x1000400, 0x100
 const CALM = OURS.concat([0x1000300, 0x1000101, 0x1000310, 0x1000500, 0x1000501, 0x1000351, 0x1000301, 0x1000311, 0x1000312, 0x1000313, VIEW.id]), ALERT = [0x1000314];
 class Guard {
     /* ok(): { id: 1 } as vistas que o condutor aceitou */
-    constructor(log, ok) { this.log = log || { info() {} }; this.ok = ok || (() => ({})); this.up = []; this.viewAt = -Infinity; this.view_ = null; this.midAt = this.wideAt = -Infinity; this.rowsAt = null; this.askedAt = null; this.said = {}; }
+    constructor(log, ok) { this.log = log || { info() {} }; this.ok = ok || (() => ({})); this.up = []; this.viewAt = -Infinity; this.view_ = null; this.midAt = this.wideAt = this.alertOutsideAt = -Infinity; this.rowsAt = null; this.askedAt = null; this.said = {}; }
     static parse(text) {
         const out = []; String(text || '').split('\n').forEach((l) => { const m = /slot (0x[0-9a-f]+) status \d+:(.*)$/i.exec(l.trim()); if (!m) return; (m[2].match(/0x[0-9a-f]+ class \d+ map \d+/gi) || []).forEach((q) => { const w = q.split(' '); out.push({ slot: parseInt(m[1], 16), id: parseInt(w[0], 16), on: w[4] === '1' || w[4] === '2' }); }); });
         return out;
@@ -160,7 +161,7 @@ class Guard {
         const rows = Guard.parse(text); if (!rows.length) return; this.rowsAt = now;
         const on = rows.filter((r) => r.on && r.slot < 0x300), view = on.some((r) => r.slot === VIEW.slot && r.id === VIEW.id); if (view) this.viewAt = now; this.view_ = view;
         this.up = on.filter((r) => CALM.indexOf(r.id) < 0); this.up.forEach((r) => { const k = r.id + '@' + r.slot; if (!this.said[k]) { this.said[k] = 1; this.log.info('no quadrante, por conhecer: 0x' + r.id.toString(16) + ' no lugar 0x' + r.slot.toString(16)); } });
-        this.list().forEach((r) => { if (r.slot < 0x200) this.midAt = now; else this.wideAt = now; });
+        this.list().forEach((r) => { if (r.slot < 0x200) this.midAt = now; else { this.wideAt = now; if (r.alert) this.alertOutsideAt = now; } });
     }
     /* o que está no quadrante e não conhecemos: [{ id, slot, alert }] */
     list() { const ok = this.ok() || {}; return this.up.filter((r) => ALERT.indexOf(r.id) >= 0 || !ok[r.id]).map((r) => ({ id: r.id, slot: r.slot, alert: ALERT.indexOf(r.id) >= 0 })); }
@@ -171,10 +172,12 @@ class Guard {
     /* (mais um instante depois de sair: um aviso não pisca) */
     mid(now) { return this.list().some((r) => r.slot < 0x200) || now - this.midAt < GONE_MS; }
     wide(now) { return this.list().some((r) => r.slot >= 0x200) || now - this.wideAt < GONE_MS; }
+    alertOutside(now) { return this.list().some((r) => r.slot >= 0x200 && r.alert) || now - this.alertOutsideAt < GONE_MS; }
 }
-/** Porque é que a BMW precisa do lugar: 'alarm', 'unsure', 'wide', 'blind', 'mid', ou '' */
-const reason = (v, guard, now) => (v.alarm ? 'alarm' : v.unsure ? 'unsure' : guard.wide(now) ? 'wide' : guard.blind(now) ? 'blind' : guard.mid(now) ? 'mid' : '');
-const OPEN = { alarm: 'all', unsure: 'all', wide: 'panel', blind: 'panel', mid: 'mid' };
+/** Só um alarme/estado de segurança, aviso conhecido, perda do estado do quadrante ou conteúdo central justificam recortes.
+ * Um ID desconhecido fora do centro não é por si só um aviso: fica no diagnóstico. Não se alteram os locks/slots da BMW. */
+const reason = (v, guard, now) => (v.alarm ? 'alarm' : v.unsure ? 'unsure' : guard.alertOutside(now) ? 'alert' : guard.blind(now) ? 'blind' : guard.mid(now) ? 'mid' : '');
+const OPEN = { alarm: 'all', unsure: 'all', alert: 'panel', blind: 'panel', mid: 'mid' };
 /**
  * O que se abre: 'all' o painel e o HUD saem, 'panel' só o painel, 'mid' a janela ao centro para algo por conhecer, 'view' a mesma para a condução assistida, 'cc' a das mensagens, '' nada.
  * Os avisos ganham sempre; só a janela da assistência se pode desligar.
