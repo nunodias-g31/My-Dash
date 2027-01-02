@@ -33,6 +33,14 @@ The [repository licensing notice](LICENSE) describes the mixed-licence structure
 
 This project's personal-use motivation describes its development scope; it does not impose additional restrictions on the rights granted by the applicable open-source licences. Third-party licence texts and copyright notices must be retained. No permission is implied for proprietary software, third-party trademarks, artwork or other assets outside those licences.
 
+## Free sharing, forks and non-commercial project philosophy
+
+My Dash is a personal project made available to the community free of charge. The maintainer welcomes and authorises copying, redistribution, modification, forks and independent remakes of the licensed software, without seeking any additional permission or paying any licence fee to the maintainer, subject to the applicable open-source licences. Preserve the relevant copyright notices, attribution, licence texts and source-code availability obligations.
+
+**The maintainer's express wish is that My Dash and its forks or remakes remain free of charge and are not commercialised under any circumstances.** Please do not sell, resell, monetise or place community distributions of this project behind a paywall. The project is intended for personal use, learning, development and free community sharing, not as a commercial product.
+
+This is a voluntary community principle and a request from the maintainer, not an additional licence condition or an enforceable prohibition on commercial use. The GPL-3.0-or-later, MIT and other applicable licences continue to govern the software, including the commercial rights that they grant. Nothing in this statement modifies, restricts or withdraws those rights, and it does not grant rights to any third-party material outside its applicable licence.
+
 ## Experimental status and safety
 
 My Dash is experimental and is not a certified instrument cluster or driver-assistance system. Its aim is to preserve the original BMW information and give factory warnings priority. This behaviour, including fault and communication-loss handling, still needs validation. Do not rely on the experimental displays for driving or safety-critical information; keep the original BMW displays available. See the [application README](apps/my_dash/README.md) for requirements, known limitations and the current testing status.

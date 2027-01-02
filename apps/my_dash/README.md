@@ -21,6 +21,14 @@ The [import scripts](tools) and [NOTICE](NOTICE) document the adapted components
 
 My Dash is licensed under [GPL-3.0-or-later](LICENSE), with the applicable third-party notices and licences preserved. An additional [MIT licence option](../../LICENSE-MIT) is offered for the copyright holder's original contributions in `panels.js`, `hud_skins.js`, `boots.js` and `kw.js`, as identified in the [repository licensing notice](../../LICENSE). This does not relicense any upstream material or change the GPL-3.0-or-later licence of the complete application. The author's personal-use purpose does not restrict rights granted under those licences. No upstream trademark rights or rights to proprietary software or unrelated artwork are granted by this project. The upstream BCS licence and application identity remain separate from My Dash; no affiliation or permission to use proprietary versions or assets is implied.
 
+## Free sharing, forks and non-commercial project philosophy
+
+My Dash is a personal project made available to the community free of charge. The maintainer welcomes and authorises copying, redistribution, modification, forks and independent remakes of the licensed software, without seeking any additional permission or paying any licence fee to the maintainer, subject to the applicable open-source licences. Preserve the relevant copyright notices, attribution, licence texts and source-code availability obligations.
+
+**The maintainer's express wish is that My Dash and its forks or remakes remain free of charge and are not commercialised under any circumstances.** Please do not sell, resell, monetise or place community distributions of this project behind a paywall. The project is intended for personal use, learning, development and free community sharing, not as a commercial product.
+
+This is a voluntary community principle and a request from the maintainer, not an additional licence condition or an enforceable prohibition on commercial use. The GPL-3.0-or-later, MIT and other applicable licences continue to govern the software, including the commercial rights that they grant. Nothing in this statement modifies, restricts or withdraws those rights, and it does not grant rights to any third-party material outside its applicable licence.
+
 ## Dashboard and HUD
 
 - **21 dashboard skins**, each with its own startup sequence:
