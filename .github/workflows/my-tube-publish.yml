@@ -1,0 +1,94 @@
+name: Publish qualified My Tube (ID7)
+
+# Publication requires an explicit request naming an already successful build.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ci/my_tube/publish-request.json'
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-my-tube
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out publication request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Check qualified build and exact source tree
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          request=ci/my_tube/publish-request.json
+          run_id=$(jq -er '.runId | select(type == "number") | tostring | select(test("^[0-9]+$"))' "$request")
+          source=$(jq -er '.sourceCommit | select(test("^[0-9a-f]{40}$"))' "$request")
+          packer=$(jq -er '.packerCommit | select(test("^[0-9a-f]{40}$"))' "$request")
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" | jq -e \
+            --arg sha "$source" --arg repo "$GITHUB_REPOSITORY" \
+            '.workflow_id == 477699845 and .head_branch == "main" and .head_sha == $sha and .head_repository.full_name == $repo and .status == "completed" and .conclusion == "success"'
+          git merge-base --is-ancestor "$source" HEAD
+          git diff --quiet "$source" HEAD -- apps/my_tube .github/workflows/my-tube-build.yml
+          test "$packer" = eb328a9ae2f6e39ec54b1c01d42230bff7aad04f
+          printf 'run_id=%s\nsource=%s\npacker=%s\n' "$run_id" "$source" "$packer" >> "$GITHUB_OUTPUT"
+
+      - name: Download the exact qualified artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: my-tube-id7-${{ steps.request.outputs.source }}
+          run-id: ${{ steps.request.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: .ci/my-tube-artifact
+          digest-mismatch: error
+
+      - name: Check out the pinned Store reader
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: robertnisipeanu/mgu-store
+          ref: eb328a9ae2f6e39ec54b1c01d42230bff7aad04f
+          path: .ci/mgu-store
+          persist-credentials: false
+
+      - name: Stage the tool files and Store manifest
+        env:
+          SOURCE_COMMIT: ${{ steps.request.outputs.source }}
+          PACKER_COMMIT: ${{ steps.request.outputs.packer }}
+        run: |
+          test "$(git -C .ci/mgu-store rev-parse HEAD)" = "$PACKER_COMMIT"
+          python3 ci/my_tube/stage_store_package.py --artifact-dir .ci/my-tube-artifact \
+            --source-commit "$SOURCE_COMMIT" --packer-commit "$PACKER_COMMIT"
+
+      - name: Repack using the actual Store branch reader and verify again
+        run: |
+          node ci/my_tube/check_store.js
+          version=$(python3 -c 'import json; print(json.load(open("apps/my_tube/service/component.json"))["version"])')
+          python3 apps/my_tube/service/tools/verify_artifact.py ".ci/store-roundtrip/my-tube-d@${version}.tgz" \
+            --component apps/my_tube/service/component.json \
+            --source-commit "$(jq -r .sourceCommit ci/my_tube/publish-request.json)" \
+            --packer-commit "$(jq -r .packerCommit ci/my_tube/publish-request.json)"
+
+      - name: Publish to the existing main branch without a release-channel change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mgu-repo.json README.md apps/my_tube/README.md
+          git add -f packages/my-tube-d
+          if git diff --cached --quiet; then
+            echo "Qualified package is already published."
+          else
+            git diff --cached --stat
+            git commit -m "My Tube: publish qualified ID7 service and Store catalogue"
+            git push origin HEAD:main
+          fi
