@@ -4,7 +4,7 @@
 
 My Dash is a separate, independently maintained application (`my_dash`), combining original designs and hybrid-specific functionality with attributed, licensed open-source components. It is not an unmodified copy or a rebranding of any single existing application, nor is it a clean-room implementation.
 
-Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.13.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
+Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.14.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
@@ -12,7 +12,7 @@ See the [development gallery on the repository's front page](../../README.md#dev
 
 ## Installation and validation
 
-The public Store catalogue includes My Dash alongside My Nav and My Tube. For v0.13.0, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
+The public Store catalogue includes My Dash alongside My Nav and My Tube. For v0.14.0, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
 
 **v0.12.4 validation:** the BMW-priority regression suite and full local My Dash unit/menu simulator suite passed, and the offline preview build completed. The app builds using the authorised SDK on the target MGU; installation, actual visibility of original BMW warnings and road behaviour remain unconfirmed.
 
@@ -88,6 +88,17 @@ The central-screen menu follows the Redline-style organisation, with My Dash col
 - **HUD colours:** follow the selected dashboard skin or driving mode by default; change the palette or individual colours.
 - **BC stalk button (`bc.js`):** five consecutive presses cycle the dashboard; holding for five seconds cycles the HUD. Both behaviours and the selectable skins can be configured. This does not suppress the original BMW BC function; presses can change onboard-computer pages and a long press may reset averages or distances. These signals have not yet been observed on the target vehicle.
 - **Central-screen themes:** My Dash, Racing, Electric, Copper, Neon, Titanium or matching the dashboard.
+
+## Second look in the car (v0.14.0)
+
+The owner's report on v0.13.0, and what changed. The figures are from the simulator (Node 8.16.2, menu closed); they still have to be confirmed in the car.
+
+- **Cluster and HUD stalling once the app was left, mostly while driving.** The likely cause: the HUD gauges were repainted and sent whole. The Maré gauge alone sent 1 to 2 MB a second, over a link that carries 5.5 MB a second for every app and that cluster-render slows to 2 MB a second when it struggles. Each gauge is now two pictures painted once (lit and unlit) and only the piece around the pointer is sent: 2 to 11 KB a step, held to about 400 KB a second (a whole picture, 200 KB at most, still goes when the mode or the colours change). The dashboard sends 110 to 130 messages a second instead of 540. Readings and text run 15 times a second and only the needles 60.
+- **A busy head unit.** Steps that come late, not only steps that take long, now slow everything together (dashboard, Cluster Themes, HUD) to an even 30, then 20 a second (`pace.js`), and back up after 8 calm seconds.
+- **The box around the gear letter.** Our window was wider than BCS CLUSTER's and showed BMW's own bar and the end of "BATTERY CONTROL". It is now the same window, and our art fades to black around it.
+- **The twelve skins.** Redrawn: light tubes with depth, flowing energy, slow light veils, speed streaks (off when standing) and maps without a frame, which melt into the scene. In the simulator each costs less to draw than the three BCS themes measured beside them.
+
+`tools/test_load.js` keeps the data per step, the gear window and the shader inputs within these limits.
 
 ## First look in a car (v0.13.0)
 

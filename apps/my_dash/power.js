@@ -77,6 +77,7 @@ uniform vec4 u_c;
 void main() { gl_FragColor = u_c; }
 `;
 const { SEG } = require('./seg');
+const two = (c) => ({ v: c, l: c });
 class PowerTrack extends Layers {
     constructor(cr, skin, z) {
         super(cr, 'panel'); this.klass = 'overlay'; this.z = z || 70; this.def = TRACK[skin]; this.dx = 0; this.tz = this.z + 1; if (!this.def.seg) this.sheet(require('./font_kw')); this.make();
@@ -100,7 +101,7 @@ class PowerTrack extends Layers {
         D.t.forEach((t, i) => this.u('t' + i, 'u_v', [t.k === 2 ? 0 : q(v), t.k === 1 ? 0 : q(-v), 0, o.mark ? al : 0]));
         if (D.cover) {        // a unidade das rotações faz parte da imagem da BCS: tapa-se em modo elétrico
             const c = D.cover, on = ev.on ? 1 : 0; if (on && !this.refs.cover) this.effect('cover', { x: c[0], y: c[1], w: c[2], h: c[3] }, this.z, PLAIN);
-            if (this.refs.cover) { this.u('cover', 'u_c', c[4].concat([on])); this.put('cu', [c[0], c[1], c[2], c[3]], on ? [row(this.F, ['kW'], D.unit[0], D.unit[1], 0.5, 0, 1.2)] : [], al, [0, 0, 0]); this.tint('cu', D.lcd ? [0.035, 0.184, 0.043] : [1.0, 0.55, 0.60], al); }
+            if (this.refs.cover) { this.u('cover', 'u_c', c[4].concat([on])); this.ink = two(D.lcd ? [0.035, 0.184, 0.043] : [1.0, 0.55, 0.60]); this.put('cu', [c[0], c[1], c[2], c[3]], on ? [row(this.F, ['kW'], D.unit[0], D.unit[1], 0.5, 0, 1.2)] : [], al, [0, 0, 0]); }
         }
         const n = Math.round(ev.kw);
         if (D.seg) {
@@ -110,8 +111,8 @@ class PowerTrack extends Layers {
         }
         const N = D.n, x = N[0] + (D.wide ? this.dx : 0), s = this.F.g.S0, z = 19 / Math.abs(s[5]), dig = String(n).split('').map((c) => 'S' + c), adv = (k, m) => (this.F.g[k] ? this.F.g[k][6] * m : 0), uz = 15 / Math.abs(this.F.g.kW[5]), wd = dig.reduce((a, k) => a + adv(k, z), 0) + 6 + adv('kW', uz), x0 = x - wd * N[2];
         const box = [Math.round(x - (N[2] ? 120 * N[2] * (N[2] === 1 ? 1 : 1) : 4)), N[1] - 30, 124, 40], L = o.number ? [row(this.F, dig, x0, N[1], 0, 0, z), row(this.F, ['kW'], x0 + wd - adv('kW', uz), N[1], 0, 0, uz)] : [];
-        this.put('kw', box, L, al, [0, 0, 0]); this.tint('kw', D.lcd ? [0.035, 0.184, 0.043] : D.ink && n >= 0 ? D.ink : n < 0 ? [0.34, 0.95, 0.55] : [0.60, 0.88, 1.0], al);
+        // (a tinta vai com as letras: escritas duas vezes, com cores diferentes, eram 240 mensagens por segundo para nada)
+        this.ink = two(D.lcd ? [0.035, 0.184, 0.043] : D.ink && n >= 0 ? D.ink : n < 0 ? [0.34, 0.95, 0.55] : [0.60, 0.88, 1.0]); this.put('kw', box, L, al, [0, 0, 0]);
     }
-    tint(k, c, al) { const id = k + '0'; if (this.refs[id]) { this.u(id, 'u_col', c.concat([al])); this.u(id, 'u_lab', c); } }
 }
 module.exports = { Electric, PowerTrack, TRACK, stepFor };

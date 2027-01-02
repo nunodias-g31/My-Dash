@@ -33,7 +33,7 @@
  * "HUD position and size"; hudLead (also the screen's lights). README.md lists them.
  */
 const fs = require('fs');
-const { Chase } = require('./chase');
+const { Chase } = require('./chase'), Pace = require('./pace');
 const path = require('path');
 const { Canvas, withAlpha } = require('./kit/canvas');
 // the drawing: layouts, palettes, readouts (hud-draw.js); this file decides what to show and when
@@ -1410,6 +1410,7 @@ function start(ctx, src) {
     let callGiving = false, callBackAt = 0;
     const paused = () => !!target && (target.disabled || target.state === 'parked' || target.state === 'waiting' || target.state === 'unavailable');
     const tick = safe('tick', () => {
+        if (Pace.skip('hud')) return;      // (My Dash: a unidade central está ocupada)
         // cluster-render not up (lost, or not yet back): nothing is drawn, so nothing is read from the car either
         if (!cr || !cr.ready) { stopReads(); return; }
         // Comfort / Eco Pro on "Hide": the image is dropped (BMW's own HUD shows), the timer keeps

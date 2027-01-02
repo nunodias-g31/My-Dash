@@ -1,5 +1,6 @@
 // My Dash: do Cluster Themes de bimmer-lab (github.com/bimmer-lab/apps), licença MIT, Copyright (c) 2026 bimmer-lab; trazido por tools/import_ct.js. O que mudou está em NOTICE.
 'use strict';
+const Pace = require('./pace');
 /**
  * The drawing engine, shared by every bimmer-lab app that draws through cluster-render
  * (robertnisipeanu/idrive-apps, native/cluster-render): it connects, builds the active layout's layers in
@@ -2636,6 +2637,7 @@ class HudApp {
     }
 
     _tick() {
+        if (Pace.skip('ct')) return;      // (My Dash: a unidade central está ocupada)
         const now = Date.now();
         this._smoothRpm(now);
         this._cueTick(now);

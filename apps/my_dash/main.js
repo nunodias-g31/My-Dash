@@ -20,6 +20,7 @@ const { OURS } = require('./hud-draw'), HudColours = require('./hud_colours'), {
 const Extras = require('./extras');
 const Redline = require('./redline'), Film = require('./film');
 
+const Pace = require('./pace');
 const BEAT_MS = 1000 / 60, MAP_STATUS = '/run/waze-on-cluster/status.json';
 const SOCKET = '/dev/shm/cluster-render/render.sock', BCS_SOCKET = '/dev/shm/bcs-nav-render/render.sock';
 const DEMO = [[0, 0], [2, 0], [9, 50], [15, 50], [23, 105], [33, 120], [38, 120], [45, 50], [51, 0], [54, 0]], DEMO_S = 54;
@@ -77,7 +78,7 @@ function engine(ctx) {
     }
     let quick = false;
     const electric = new Electric(); let elNow = { on: false, kw: 0, max: 80, regenMax: 60 };
-    let want = { panel: null, hud: null }, demoNow = null, sample = null, failed = '', shown = null, scene = null, cr = null, closeT = null, said = '', last = Date.now();
+    let want = { panel: null, hud: null }, demoNow = null, sample = null, failed = '', shown = null, scene = null, cr = null, closeT = null, said = '', last = Date.now(), lastFull = last;
     const say = (s) => { if (s !== said) { said = s; log.info(s); } };
 
     const rl = Redline.start(ctx, {
@@ -254,7 +255,8 @@ function engine(ctx) {
     }
     function full() {
         try {
-            const now = Date.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+            // step: desde o último passo, leve ou não (as agulhas); dt: desde o último ciclo inteiro (as contas da viagem, a demonstração, o gráfico)
+            const now = Date.now(), step = Math.min(0.1, (now - last) / 1000), dt = Math.min(0.25, (now - lastFull) / 1000); last = lastFull = now;
             const c = car.data(), demoOn = !!get('demoDrive') && !moving() && !c.demo;      // nunca por cima de um carro em andamento
             guard.feed(c.condition, c.conditionKnown);
             if (demoOn) { demo(dt); rl.feed(rl.data(), now); } else {
@@ -272,8 +274,8 @@ function engine(ctx) {
             if (want.hud && !hudWas && !shown && !want.panel) model.restart(instant);
             hudWas = !!want.hud;
             model.motion = { calm: 0.5, normal: 1, lively: 1.8 }[get('motion')] || 1;
-            const v = model.step(dt), d = rl.data(), e = rl.extras(), boost = rl.boost();
-            const el = elNow = power(v, e, dt); lastE = e; trackO = null;
+            const v = model.step(step), d = rl.data(), e = rl.extras(), boost = rl.boost();
+            const el = elNow = power(v, e, step); lastE = e; trackO = null;
             if (BENCH && process.env.MYDASH_INTRO) { v.intro = Number(process.env.MYDASH_INTRO); v.show = 0; }      // (simulador: fixar o arranque num instante)
             fitting(now, dt); Fit.free(() => assistants(now, v, d, (Number(get('pBright')) || 100) / 100));
             gaugeO = { max: Number(get('evMax')) || 80, skin: get('hColor') === 'skin' ? HudColours.gauge(get('panelOn') ? want.panel : null) : null, color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 }; gauge.tick(v, gaugeO);
@@ -322,13 +324,21 @@ function engine(ctx) {
             trackO = [v.show > 0.5]; track(el, el.max, v.show > 0.5, v.show);
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }
-    /* se a unidade central não aguenta os 60 passos (menos de um terço do tempo livre), passa a 30 até folgar: antes isso do que prender o menu */
-    let beat = Date.now(), odd = false, timer = null, load = 0, slow = false;
+    /*
+     * As agulhas 60 vezes por segundo; o resto (leituras, textos, avisos) 15, e 30 enquanto o painel se abre ou é um tema BCS ou CT. Com a app em segundo plano a
+     * BMW dá-nos menos CPU, e em andamento precisa dele para si: se os passos chegam tarde ou enchem o tempo todo, passa-se a 30 e depois a 20, certos. Um
+     * compasso mais lento e regular vê-se muito melhor do que 60 aos solavancos. Ao fim de 8 s calmos tenta-se outra vez o de cima.
+     */
+    const PACE = [[BEAT_MS, 4], [2 * BEAT_MS, 2], [3 * BEAT_MS, 1]];
+    let beat = Date.now(), n_ = 0, timer = null, load = 0, late = 0, pace = 0, calm = Date.now();
     const corked = (c, fn) => { const k = c && c.sock, one = k && k.cork && k.uncork; if (one) k.cork(); try { fn(); } finally { if (one) k.uncork(); } };
     const pump = () => {
-        const t0 = process.hrtime(); odd = slow || !odd; corked(cr, () => corked(gauge.cr !== cr ? gauge.cr : null, () => { if (odd) full(); else { try { moving_(); } catch (e) { log.error('falha ao mover: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); } } }));
-        const took = process.hrtime(t0), step_ = slow ? 2 * BEAT_MS : BEAT_MS; load += ((took[0] * 1000 + took[1] / 1e6) / step_ - load) * 0.03; if (!slow && load > 0.65) { slow = true; load = 0.4; log.info('unidade central ocupada: 30 passos por segundo'); } else if (slow && load < 0.2) { slow = false; log.info('60 passos por segundo'); }
-        const now = Date.now(); beat = beat + 2 * step_ < now || beat > now + step_ ? now + step_ : beat + step_; timer = setTimeout(pump, Math.max(1, Math.round(beat - now)));
+        const t0 = process.hrtime(), P = PACE[pace], opening = !!shown && (LIST[shown] || filming() || (elNow && model.boot < 3.2)), every = opening ? Math.max(1, P[1] >> 1) : P[1], whole = n_++ % every === 0;
+        corked(cr, () => corked(gauge.cr !== cr ? gauge.cr : null, () => { if (whole) full(); else { try { moving_(); } catch (e) { log.error('falha ao mover: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); } } }));
+        const took = process.hrtime(t0), now = Date.now(), slip = now - beat; load += ((took[0] * 1000 + took[1] / 1e6) / P[0] - load) * 0.03; late += ((slip > 0.9 * P[0] ? 1 : 0) - late) * 0.03;
+        if (pace < 2 && (load > 0.55 || late > 0.30)) { Pace.level = ++pace; load = late = 0; calm = now; log.info('unidade central ocupada: ' + Math.round(1000 / PACE[pace][0]) + ' passos por segundo'); }
+        else if (load > 0.25 || late > 0.08) calm = now; else if (pace && now - calm > 8000) { Pace.level = --pace; calm = now; load = late = 0; log.info(Math.round(1000 / PACE[pace][0]) + ' passos por segundo'); }
+        const s_ = PACE[pace][0]; beat = beat + 2 * s_ < now || beat > now + s_ ? now + s_ : beat + s_; timer = setTimeout(pump, Math.max(1, Math.round(beat - now)));
     };
     timer = setTimeout(pump, BEAT_MS);
     process.on('exit', () => { clearTimeout(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });

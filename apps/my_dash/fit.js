@@ -85,7 +85,7 @@ function hostAt(cr, r) { const k = Math.max(r[2] / 1088, r[3] / 480), sw = Math.
 /* ---------- o fundo preto por trás de um painel ajustado ---------- */
 const BACK = 'precision mediump float;\nvoid main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); }\n';
 /* os lugares da BMW que continuam à vista por recortes: a letra da caixa, e nos temas do BCS as luzes do cinto e do airbag */
-const HOLES = { gear: [1326, 630, 190, 90], gearB: [1372, 653, 138, 67], lamps: [505, 656, 263, 64], sign: [494, 577, 84, 84] };
+const HOLES = { gear: [1372, 653, 138, 67], gearB: [1372, 653, 138, 67], lamps: [505, 656, 263, 64], sign: [494, 577, 84, 84] };
 class Back { constructor(socket) { this.cr = new ClusterRender('my_dash_fundo', socket); free(() => { this.ref = this.cr.effect({ target: 'panel', klass: 'ambient', z: -50, x: 0, y: 0, w: 1920, h: 720, fs: BACK }); }); this.cr.on('refused', () => {}); this.cr.connect(); } close() { this.cr.removeAllListeners(); this.cr.close(); } }
 /** Os ícones dos assistentes acompanham a skin, desde que não caiam num lugar da BMW (safe) nem sejam dos grandes, que têm lugar certo. */
 const follow = (list, f, safe, fixed) => list.map((i) => { if (fixed[i.id]) return i; const p = point(i.x, i.y, f), z = Math.round(i.z * Math.min(f.zx, f.zy)); return safe(false, p[0], p[1], z) ? Object.assign({}, i, { x: Math.round(p[0]), y: Math.round(p[1]), z }) : i; });

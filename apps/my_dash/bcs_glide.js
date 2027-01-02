@@ -15,6 +15,7 @@
  * movement that never stops between readings: it goes on as fast as they came, for as long as the next one is due, and is drawn to them
  * like a damped spring (no swinging). Steps are counted from a fixed beat, so a late one does not push all after it back.
  */
+const Pace = require('./pace');
 const STEP_MS = 1000 / 60, SEEN = 0.0008;
 const CHASE = { ahead: 0.8, pull: 2.0, soft: 0.012, hard: 0.05, gap: 60, gapMax: 250, least: 0.8, lost: 400, rest: 0.0004 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ALL = new Set();
@@ -113,8 +114,8 @@ class Glide {
     pump() {
         if (this.timer || !this.on.size) return;
         ALL.add(this);
-        const now = Date.now();
-        this.beat = this.beat + STEP_MS < now - STEP_MS || this.beat > now ? now + STEP_MS : this.beat + STEP_MS;
+        const now = Date.now(), S = STEP_MS * (1 + Pace.level);      // (My Dash: mais devagar com a unidade central ocupada)
+        this.beat = this.beat + S < now - S || this.beat > now ? now + S : this.beat + S;
         this.timer = setTimeout(() => { this.timer = null; try { this.step(); } catch (e) { this.stop(); return; } this.pump(); }, Math.max(1, Math.round(this.beat - now)));
     }
 }
