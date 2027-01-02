@@ -29,6 +29,31 @@
       }
     },
     {
+      "id": "my_nav",
+      "kind": "app",
+      "path": "apps/my_nav",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.11.8",
+        "waze-on-cluster": "0.21.8"
+      },
+      "build": {
+        "python": "apps/my_nav/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "apps/my_nav/kit/tools/build.py"
+        ]
+      }
+    },
+    {
       "id": "my_tube",
       "kind": "app",
       "path": "apps/my_tube",

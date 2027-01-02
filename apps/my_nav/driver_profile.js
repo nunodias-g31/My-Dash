@@ -1,0 +1,465 @@
+'use strict';
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Hyperionism (ID7 Cockpit+ Contributors)
+//
+// Per-driver-profile (BMW car key) settings persistence for ID7 Cockpit+.
+// Reads BMW's `de.bmw.infotainment.personalization.SessionManager`:
+//   - Field: `currentUserAccountReference` (getter)
+//   - Broadcast: `currentUserOnChange`
+// Persists `shared` + per-profile `own` snapshots in `<dataDir>/driver_profiles.json`.
+// Strict Node 8.16.2 / ES2017, zero external dependencies.
+
+const fs = require('fs');
+const path = require('path');
+
+const SESSION_IFACE = 'de.bmw.infotainment.personalization.SessionManager';
+const SESSION_INSTANCE = 'de.bmw.infotainment.personalization.SessionManager';
+const PROFILE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@+={}-]{0,127}$/;
+
+function extractProfileId(v) {
+    let raw = v;
+    if (raw && typeof raw === 'object') {
+        raw = raw.currentUserAccountReference !== undefined
+            ? raw.currentUserAccountReference
+            : (raw.userAccountReference !== undefined ? raw.userAccountReference
+                : (raw.accountId !== undefined ? raw.accountId : raw.id));
+    }
+    if (typeof raw !== 'string') return null;
+    const s = raw.trim();
+    return PROFILE_ID_RE.test(s) ? s : null;
+}
+
+// The retired layout hint was never proof of an explicit M switch choice.
+// Snapshots do not get the schema defaults that Settings gets at boot.
+function migrateMClusterMode(values) {
+    if (!values || typeof values !== 'object' || Array.isArray(values)) return false;
+    const legacy = Object.prototype.hasOwnProperty.call(values, 'clusterProfile');
+    if (legacy) delete values.clusterProfile;
+    if (typeof values.mClusterMode === 'boolean') return legacy;
+    values.mClusterMode = false;
+    return true;
+}
+
+// Driver profiles are applied after boot and can still contain v0.9.49 keys.
+function migrateLaneSettings(values, opts) {
+    if (!values || typeof values !== 'object') return false;
+    const o = opts || {};
+    let changed = migrateMClusterMode(values);
+    const mode=values.cidLaneMode;
+    const legacy=mode!==undefined || values.hudNativeLaneStyle!==undefined;
+    if (mode==='hud' || mode==='off') values.amapLaneOutput='off';
+    if (mode!==undefined) values.hudShowLanes=mode!=='off';
+    delete values.cidLaneMode;
+    delete values.hudNativeLaneStyle;
+    if (legacy) changed = true;
+    // One-time migration from legacy mClusterYieldSM=true to mClusterSportPolicy='yield_panel'.
+    // Note: Settings constructor pre-fills schema defaults before Object.assign(rawFile), so callers
+    // loading settings.json pass opts.rawHasMClusterPolicy to distinguish real upgrades from explicit choices.
+    if (values._mClusterPolicyV !== 1 && (typeof o.rawHasMClusterPolicy === 'boolean' ||
+        values.mClusterYieldSM !== undefined || values.mClusterSportPolicy !== undefined)) {
+        const hasExplicit = typeof o.rawHasMClusterPolicy === 'boolean'
+            ? o.rawHasMClusterPolicy
+            : (values.mClusterSportPolicy !== undefined);
+        if (!hasExplicit && values.mClusterYieldSM === true) {
+            values.mClusterSportPolicy = 'yield_panel';
+            changed = true;
+        }
+        values._mClusterPolicyV = 1;
+        if (!o.freshInstall) changed = true;
+    }
+    // Old SPORT included SPORT+. Never overwrite an explicit split selection.
+    if (values.clusterPauseInSport !== undefined &&
+        (o.splitSportMissing || values.clusterPauseSportPlus === undefined)) {
+        values.clusterPauseSportPlus = values.clusterPauseInSport === true;
+        changed = true;
+    }
+    if (values.mClusterSportPolicy === 'bracket_sport' || values.mClusterSportPolicy === 'bracket_comfort_plus') {
+        values.mClusterSportPolicy = 'normal';
+        changed = true;
+    }
+    if (values.hudNavMode==='yield_lanes' || values.hudNavMode==='oem_nav_vision') {
+        values.hudNavMode='yield_route';
+        changed = true;
+    }
+    if (values.hudMapZoom !== undefined) {
+        const zStr = String(values.hudMapZoom);
+        if (zStr !== '100' && zStr !== '120' && zStr !== '133' && zStr !== '140' && zStr !== '150') {
+            values.hudMapZoom = '133';
+            changed = true;
+        }
+    }
+    if (values.hudMapAnchor !== undefined && values.hudMapAnchor !== 'center' && values.hudMapAnchor !== 'road_bottom') {
+        values.hudMapAnchor = 'center';
+        changed = true;
+    }
+    if (values.hudMapSize === 'large' || values.hudMapSize === 'wide' || values.hudMapSize === 'xlarge') {
+        values.hudMapSize = 'standard';
+        changed = true;
+    }
+    if (values.hudMapPureFilter === true || values.hudMapPureFilter === 'soft') {
+        values.hudMapPureFilter = 'auto';
+        changed = true;
+    } else if (values.hudMapPureFilter === false) {
+        values.hudMapPureFilter = 'off';
+        changed = true;
+    }
+    return changed;
+}
+
+function clonePlainSettings(values) {
+    const out = {};
+    if (!values || typeof values !== 'object') return out;
+    const keys = Object.keys(values);
+    for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (k === 'driverProfileOwn' || k.charAt(0) === '_') continue;
+        const val = values[k];
+        if (val !== undefined && typeof val !== 'function') {
+            out[k] = val;
+        }
+    }
+    return out;
+}
+
+class DriverProfileStore {
+    constructor(opts) {
+        const o = opts || {};
+        this.settings = o.settings || null;
+        this.dataDir = o.dataDir || process.cwd();
+        this.filePath = o.filePath || path.join(this.dataDir, 'driver_profiles.json');
+        this.log = o.log || { info: () => {}, warn: () => {}, error: () => {} };
+        this.onApplied = typeof o.onApplied === 'function' ? o.onApplied : null;
+
+        this.activeProfileId = null;
+        this._applying = false;
+        this._subs = [];
+        this._retryTimer = null;
+        this._saveTimer = null;
+        this._saveDirty = false;
+        this._stopped = false;
+        this.store = { v: 1, shared: null, profiles: {} };
+
+        this._loadDisk();
+        if (!this.store.shared && this.settings && this.settings.values) {
+            this.store.shared = clonePlainSettings(this.settings.values);
+            // settings.json may be the last driver's private snapshot.
+            if (this.settings.values.driverProfileOwn === true) this.store.shared.mClusterMode = false;
+        }
+    }
+
+    _loadDisk() {
+        try {
+            if (!fs.existsSync(this.filePath)) return;
+            const raw = JSON.parse(fs.readFileSync(this.filePath, 'utf8'));
+            if (raw && typeof raw === 'object') {
+                this.store = {
+                    v: 1,
+                    shared: (raw.shared && typeof raw.shared === 'object') ? raw.shared : null,
+                    profiles: (raw.profiles && typeof raw.profiles === 'object') ? raw.profiles : {},
+                };
+                // Clean inactive drivers too, using the existing debounced atomic save.
+                let changed = migrateMClusterMode(this.store.shared);
+                for (const id of Object.keys(this.store.profiles)) {
+                    const rec = this.store.profiles[id];
+                    if (rec && migrateMClusterMode(rec.values)) changed = true;
+                }
+                if (changed) this._scheduleSaveDisk();
+            }
+        } catch (e) { /* ignore corrupt or missing file */ }
+    }
+
+    _saveDisk() {
+        this._saveDirty = true;
+        if (this._saveTimer) {
+            clearTimeout(this._saveTimer);
+            this._saveTimer = null;
+        }
+        try {
+            const tmp = this.filePath + '.tmp';
+            fs.writeFileSync(tmp, JSON.stringify(this.store, null, 2) + '\n', 'utf8');
+            fs.renameSync(tmp, this.filePath);
+            this._saveDirty = false;
+            this._saveFailures = 0;
+        } catch (e) {
+            this._saveFailures = (this._saveFailures || 0) + 1;
+            if (this.log.warn) this.log.warn('driver_profile: save failed ' + (e.code || e.message));
+            if (this._saveFailures <= 3) this._scheduleSaveDisk(this._saveFailures * 1000);
+            return false;
+        }
+    }
+
+    _scheduleSaveDisk(delay) {
+        if (!delay) this._saveFailures = 0;
+        this._saveDirty = true;
+        if (this._saveTimer || this._stopped) return;
+        this._saveTimer = setTimeout(() => {
+            this._saveTimer = null;
+            if (this._saveDirty) this._saveDisk();
+        }, delay || 500);
+        if (this._saveTimer && typeof this._saveTimer.unref === 'function') {
+            this._saveTimer.unref();
+        }
+    }
+
+    flushDisk() {
+        if (this._saveTimer) {
+            clearTimeout(this._saveTimer);
+            this._saveTimer = null;
+        }
+        if (this._saveDirty) this._saveDisk();
+    }
+
+    isOwnActive(profileId) {
+        const pid = profileId !== undefined ? profileId : this.activeProfileId;
+        if (!pid) return false;
+        const rec = this.store.profiles && this.store.profiles[pid];
+        return Boolean(rec && rec.own === true && rec.values && typeof rec.values === 'object');
+    }
+
+    getStatus() {
+        const id = this.activeProfileId;
+        const own = this.isOwnActive(id);
+        return {
+            profileId: id,
+            shortId: id ? (id.length > 14 ? (id.slice(0, 12) + '..') : id) : '',
+            own,
+            knownProfiles: Object.keys(this.store.profiles || {}).length,
+        };
+    }
+
+    _applyValuesToSettings(sourceValues, ownFlag) {
+        if (!this.settings || !this.settings.values) return;
+        const vals = sourceValues && typeof sourceValues === 'object' ? sourceValues : {};
+        migrateLaneSettings(vals);
+        // A pre-upgrade profile must not inherit another driver's pause choices.
+        for (const key of ['clusterPauseInSport', 'clusterPauseSportPlus', 'clusterPauseComfortPlus', 'clusterPauseEcoPro']) {
+            if (vals[key] === undefined && this.settings.values[key] !== undefined) vals[key] = false;
+        }
+        if (vals.mClusterSportPolicy === undefined && this.settings.values.mClusterSportPolicy !== undefined) {
+            vals.mClusterSportPolicy = 'normal';
+        }
+        this._applying = true;
+        try {
+            delete this.settings.values.clusterProfile;
+            const schema = Array.isArray(this.settings.schema) ? this.settings.schema : [];
+            const keys = schema.length ? schema.map((it) => it.key) : Object.keys(vals);
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                if (k === 'driverProfileOwn' || k.charAt(0) === '_') continue;
+                if (Object.prototype.hasOwnProperty.call(vals, k)) {
+                    this.settings.values[k] = vals[k];
+                }
+            }
+            // Internal per-driver persisted BC last page (not in app.json schema): restore if saved, else clear so old profile never inherits previous driver's page
+            if (Object.prototype.hasOwnProperty.call(vals, 'bcLastPage') && typeof vals.bcLastPage === 'string') {
+                this.settings.values.bcLastPage = vals.bcLastPage;
+            } else {
+                delete this.settings.values.bcLastPage;
+            }
+            this.settings.values.driverProfileOwn = Boolean(ownFlag);
+            if (this.settings.file) {
+                const payload = JSON.stringify(this.settings.values, null, 1);
+                try {
+                    const tmpSettings = this.settings.file + '.tmp';
+                    fs.writeFileSync(tmpSettings, payload);
+                    fs.renameSync(tmpSettings, this.settings.file);
+                } catch (e) {
+                    try { fs.writeFileSync(this.settings.file, payload); } catch (e2) { /* ignore */ }
+                }
+            }
+        } finally {
+            this._applying = false;
+        }
+        if (this.onApplied) {
+            try { this.onApplied(this.getStatus()); } catch (e) { /* ignore */ }
+        }
+    }
+
+    onSettingChanged(key, value) {
+        if (this._applying || !this.settings || !this.settings.values) return;
+        if (key === 'driverProfileOwn') {
+            this.setOwnForCurrentDriver(Boolean(value));
+            return;
+        }
+        if (this.activeProfileId && this.isOwnActive(this.activeProfileId)) {
+            this.store.profiles[this.activeProfileId].values = clonePlainSettings(this.settings.values);
+        } else {
+            this.store.shared = clonePlainSettings(this.settings.values);
+        }
+        this._scheduleSaveDisk();
+    }
+
+    setOwnForCurrentDriver(own) {
+        if (!this.settings || !this.settings.values) return false;
+        const pid = this.activeProfileId;
+        if (!pid) {
+            // No driver profile detected yet: keep shared and uncheck own
+            if (own) {
+                this._applying = true;
+                try { this.settings.values.driverProfileOwn = false; } finally { this._applying = false; }
+            }
+            return false;
+        }
+        if (own) {
+            if (!this.store.shared) {
+                this.store.shared = clonePlainSettings(this.settings.values);
+            }
+            this.store.profiles[pid] = {
+                own: true,
+                values: clonePlainSettings(this.settings.values),
+                updatedAt: Date.now(),
+            };
+            this._saveDisk();
+            this._applyValuesToSettings(this.store.profiles[pid].values, true);
+            this.log.info('driver_profile: enabled own settings for ' + pid);
+            return true;
+        }
+        if (this.store.profiles[pid]) {
+            this.store.profiles[pid].own = false;
+            this.store.profiles[pid].updatedAt = Date.now();
+        }
+        this._saveDisk();
+        if (this.store.shared) {
+            this._applyValuesToSettings(this.store.shared, false);
+        } else {
+            this._applyValuesToSettings(clonePlainSettings(this.settings.values), false);
+        }
+        this.log.info('driver_profile: reverted ' + pid + ' to shared settings');
+        return true;
+    }
+
+    feedProfileEvent(rawVal) {
+        const pid = extractProfileId(rawVal);
+        if (!pid) return false;
+        if (pid === this.activeProfileId) return false;
+        const prev = this.activeProfileId;
+        this.activeProfileId = pid;
+        if (this.log && typeof this.log.info === 'function') {
+            this.log.info('driver_profile: active profile ' + (prev || 'none') + ' -> ' + pid +
+                ' (' + (this.isOwnActive(pid) ? 'own' : 'shared') + ')');
+        }
+        if (this.isOwnActive(pid)) {
+            this._applyValuesToSettings(this.store.profiles[pid].values, true);
+        } else {
+            if (!this.store.shared && this.settings && this.settings.values) {
+                this.store.shared = clonePlainSettings(this.settings.values);
+                this._saveDisk();
+            }
+            this._applyValuesToSettings(this.store.shared, false);
+        }
+        return true;
+    }
+
+    attach(signalsApi, log) {
+        if (!signalsApi || typeof signalsApi.watch !== 'function') return;
+        const l = log || this.log;
+        let retryMs = 3000;
+        const tryReadOnce = (px) => {
+            if (this._stopped || !px || typeof px.getValue !== 'function') return;
+            px.getValue('currentUserAccountReference', 2500).then((v) => {
+                if (this._stopped) return;
+                if (!this.feedProfileEvent(v) && !this.activeProfileId && retryMs <= 30000) {
+                    this._retryTimer = setTimeout(() => {
+                        this._retryTimer = null;
+                        retryMs = Math.min(30000, retryMs * 2);
+                        tryReadOnce(px);
+                    }, retryMs);
+                    if (this._retryTimer && typeof this._retryTimer.unref === 'function') {
+                        this._retryTimer.unref();
+                    }
+                }
+            }).catch(() => {});
+        };
+        try {
+            let sessionInst = SESSION_INSTANCE;
+            if (typeof signalsApi.loadConfig === 'function') {
+                try {
+                    const sCfg = signalsApi.loadConfig(SESSION_IFACE);
+                    if (sCfg && sCfg.instances && typeof sCfg.instances === 'object') {
+                        const sKeys = Object.keys(sCfg.instances);
+                        if (sKeys.length) sessionInst = sKeys[0];
+                    }
+                } catch (e) { /* use default SESSION_INSTANCE */ }
+            }
+            const p = signalsApi.watch(
+                SESSION_IFACE,
+                sessionInst,
+                {
+                    currentUserAccountReference: (v) => this.feedProfileEvent(v),
+                    currentUserOnChange: (v) => this.feedProfileEvent(v),
+                },
+                l
+            );
+            if (p && typeof p.then === 'function') {
+                p.then((sub) => {
+                    if (!sub || this._stopped) {
+                        if (sub && typeof sub.stop === 'function') sub.stop();
+                        return;
+                    }
+                    this._subs.push(sub);
+                    if (sub.proxy) tryReadOnce(sub.proxy);
+                }).catch(() => {});
+            } else if (p) {
+                this._subs.push(p);
+                if (p.proxy) tryReadOnce(p.proxy);
+            }
+        } catch (e) { /* optional */ }
+    }
+
+    stop() {
+        this._stopped = true;
+        this.flushDisk();
+        if (this._retryTimer) {
+            clearTimeout(this._retryTimer);
+            this._retryTimer = null;
+        }
+        for (let i = 0; i < this._subs.length; i++) {
+            try { if (this._subs[i] && typeof this._subs[i].stop === 'function') this._subs[i].stop(); } catch (e) { /* ignore */ }
+        }
+        this._subs = [];
+    }
+}
+
+function migrateBootSettings(settings, fsMod) {
+    if (!settings || !settings.values) return false;
+    const f = fsMod || fs;
+    const sf = settings.file;
+    let splitSportMissing = false;
+    let rawHasMClusterPolicy = false;
+    let freshInstall = false;
+    let readError = false;
+    try {
+        if (!sf || !f.existsSync(sf)) {
+            freshInstall = true;
+            rawHasMClusterPolicy = true;
+        } else {
+            const rawSaved = JSON.parse(f.readFileSync(sf, 'utf8'));
+            if (rawSaved && typeof rawSaved === 'object') {
+                splitSportMissing = rawSaved.clusterPauseInSport !== undefined && rawSaved.clusterPauseSportPlus === undefined;
+                rawHasMClusterPolicy = Object.prototype.hasOwnProperty.call(rawSaved, 'mClusterSportPolicy');
+            } else {
+                readError = true;
+                rawHasMClusterPolicy = true;
+            }
+        }
+    } catch (e) {
+        readError = true;
+        rawHasMClusterPolicy = true;
+    }
+    if (settings.values.mClusterSportPolicy === 'yield_panel') {
+        rawHasMClusterPolicy = true;
+    }
+    const changed = migrateLaneSettings(settings.values, { rawHasMClusterPolicy, freshInstall, splitSportMissing });
+    if (changed && !readError && typeof settings.set === 'function') {
+        settings.set('hudShowLanes', settings.values.hudShowLanes !== false);
+        return true;
+    }
+    return false;
+}
+
+module.exports = {
+    DriverProfileStore, migrateLaneSettings, migrateBootSettings,
+    extractProfileId,
+    SESSION_IFACE,
+    SESSION_INSTANCE,
+};

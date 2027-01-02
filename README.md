@@ -14,12 +14,18 @@ The development and validation scope is exclusively the **BMW G31 530e plug-in h
 
 **v0.12.2 is an experimental, source-published build for stationary evaluation, not a road-validated release.** It introduces the final My Dash application icon and a dedicated Store catalogue. The installer is built on the head unit using its own SDK; the public repository contains no BMW SDK or SDK-bundled install archives.
 
-1. In the [MGU Store](https://github.com/robertnisipeanu/mgu-store), keep the original upstream sources: [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) for `cluster-render` (0.11.8 or compatible newer) and [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) for `idrive7-renderd` (2.1.15 or compatible newer). The My Dash source lists `my_dash`, `my_tube` and its `my-tube-d` service; it does not offer replacement copies of other apps or renderers.
+1. In the [MGU Store](https://github.com/robertnisipeanu/mgu-store), keep the original upstream sources: [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) for `cluster-render` (0.11.8 or compatible newer) and [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) for `idrive7-renderd` (2.1.15 or compatible newer). The My Dash source lists `my_dash`, `my_nav`, `my_tube` and its `my-tube-d` service; it does not offer replacement copies of other apps or renderers.
 2. Open **Sources → Add source**, enter `nunodias-g31/My-Dash`, choose **Branch** and select `main`.
 3. Select **My Dash 0.12.2** and follow the Store's build and dependency checks. If the build or an interface check fails, stop and report the Store's error; do not override compatibility checks.
 4. With the vehicle stationary, open My Dash. The dashboard and HUD overlays are off by default. Start in demo mode and keep the original BMW displays available. Check factory warnings, driver-assistance states, loss of data and the ability to return to the original displays before any road-use evaluation.
 
 The installation/build has not yet been confirmed on a physical BMW. See the [application README](apps/my_dash/README.md#bmw-information-and-driver-assistance-integration) for the known signal limitations and safety considerations.
+
+## My Nav (ID7)
+
+![My Nav application icon](apps/my_nav/icon.png)
+
+**My Nav 0.1.0** puts the phone's map (CarPlay, Android Auto) on the instrument cluster and the HUD, with directions, arrival time, speed, music, trip and tyres; every text and icon can be moved and resized. It is a modified version of [ID7 Cockpit+](https://github.com/Hyperionism/idrive7-cockpit-plus) by Hyperionism joined with the functions of [Maps on cluster](https://github.com/robertnisipeanu/idrive-apps) by Robert Nisipeanu, and it uses the original `cluster-render` and `waze-on-cluster` services. Simulator tested only. See the [My Nav README](apps/my_nav/README.md).
 
 ## My Tube (ID7)
 
