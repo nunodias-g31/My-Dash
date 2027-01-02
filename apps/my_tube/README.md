@@ -8,7 +8,7 @@ It is not affiliated with, endorsed by or sponsored by YouTube, Google, BMW or B
 
 **Tested in a simulator only.** My Tube has not run in a car yet.
 
-**Not installable yet.** The repository's Store catalogue does not list it: the service package needs the video decoder built for the head unit (Docker), which has not been done.
+**Experimental Store build available.** On an iDrive 7 MGU, add `nunodias-g31/My-Dash` with channel `branch:main` to the MGU Store, alongside the original dependency sources in Requirements below. Install **My Tube** with its `my-tube-d` dependency. The service is built and checked for ID7 in GitHub Actions; the app builds with the head unit's own SDK. Physical BMW validation is still pending. The centre screen, cluster and HUD video are intended for stationary evaluation.
 
 ## What is different from BCS TUBE
 

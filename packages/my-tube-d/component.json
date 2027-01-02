@@ -1,0 +1,160 @@
+{
+  "id": "my-tube-d",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "My Tube service",
+  "description": "The car side of My Tube, an unofficial client for YouTube (from RideTube and BCS TUBE): yt-dlp fetches as the daemon's own internet uid; search, feeds and thumbnails on the car; audio through the BMW MediaPlayer, video decoded by ytdec for the centre screen and, while parked, for the instrument cluster and the HUD through cluster-render; TV device sign-in; controlled by the My Tube app over /run/my-tube-d/ctl.sock",
+  "files": [
+    {
+      "path": "ytd.js",
+      "mode": "0644",
+      "sha256": "1a47e51950adcfcfb531f5b504d18bad2c39ce302c25a9ea40b12aa5845fd4bd",
+      "from": "files/ytd.js"
+    },
+    {
+      "path": "health.js",
+      "mode": "0644",
+      "sha256": "643b756abb54061cb11cfb01d0aa206e15b2edf93efc93a5baaeaa43861d63a7",
+      "from": "files/health.js"
+    },
+    {
+      "path": "proxy.js",
+      "mode": "0644",
+      "sha256": "a3603b65718ad77a5ef7b4b880b4de8f5ede239bd250500a01c64ce05979f8c0",
+      "from": "files/proxy.js"
+    },
+    {
+      "path": "remote.js",
+      "mode": "0644",
+      "sha256": "a629d177fc8d99c837ff5b4d4e90e32f9e5d4dbb5e116f67638f2d6ed864bed7",
+      "from": "files/remote.js"
+    },
+    {
+      "path": "remote.html",
+      "mode": "0644",
+      "sha256": "409337af269871c3ae3b1d3857e624a73207f917e90a57b267e3f772d4622c69",
+      "from": "files/remote.html"
+    },
+    {
+      "path": "remote-strings.json",
+      "mode": "0644",
+      "sha256": "877785f1df6deeff5ed0a04e6b1d861c0dcae803db26055316047c27439d7d4d",
+      "from": "files/remote-strings.json"
+    },
+    {
+      "path": "ytdec",
+      "mode": "0755",
+      "sha256": "86ae57b0656091fc74818e1865a82c94e32cb325c9d8bdf41c0c08ca0a7632ce",
+      "from": "files/ytdec"
+    },
+    {
+      "path": "ytfetch.py",
+      "mode": "0644",
+      "sha256": "0a7366360538f0ab78d31cf08dece13073a4287d1a0e3ccd69fba932e2079309",
+      "from": "files/ytfetch.py"
+    },
+    {
+      "path": "ytdlp.pyz",
+      "mode": "0644",
+      "sha256": "45f92aef603db42188036011019e73d9bb0dee7d11ee14cb540530cc0e16bf2b",
+      "from": "files/ytdlp.pyz"
+    },
+    {
+      "path": "oapgen.js",
+      "mode": "0644",
+      "sha256": "7cb2267d34b7a20628142c2ac45a085ebd04b99ab31db5d17242ac71db2ed055",
+      "from": "files/oapgen.js"
+    },
+    {
+      "path": "vendor/cluster-render/cluster_render_client.js",
+      "mode": "0644",
+      "sha256": "51818fa384d2b48beba053ae1be48d8c7d122db8222beb46fde02381deebee4e",
+      "from": "files/vendor/cluster-render/cluster_render_client.js"
+    },
+    {
+      "path": "mgvf.js",
+      "mode": "0644",
+      "sha256": "a597802d7a959f301d859e08a339be4dd12476d38452f1f2c13b00ba8d1a607d",
+      "from": "files/mgvf.js"
+    },
+    {
+      "path": "screens.js",
+      "mode": "0644",
+      "sha256": "87a6f2bb9a94111c39f7f8d787222003a3611d674ad38b4a6b9d594cbffe5909",
+      "from": "files/screens.js"
+    },
+    {
+      "path": "thumb.js",
+      "mode": "0644",
+      "sha256": "f30bb02c0e29c0a22ea0f8b31c9186808b00052ee47779aa6b63b1bf3d7faff3",
+      "from": "files/thumb.js"
+    },
+    {
+      "path": "vendor/jpeg-js/decoder.js",
+      "mode": "0644",
+      "sha256": "a3f175fd6f62d142aad94d3bd90f3a30be4e076baf9b6a6fa31c8e84d9d4aa9f",
+      "from": "files/vendor/jpeg-js/decoder.js"
+    },
+    {
+      "path": "vendor/jpeg-js/LICENSE",
+      "mode": "0644",
+      "sha256": "c0a8512eabe960492fefd4f287523eb3b5ca1518ca37ef0ec83344cd7f089cb8",
+      "from": "files/vendor/jpeg-js/LICENSE"
+    },
+    {
+      "path": "check.sh",
+      "mode": "0755",
+      "sha256": "3ea3df680c4b21542301393befa2e4a697201ce04e901da882e96cf69b9e1fb0",
+      "from": "files/check.sh"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "0644",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "from": "files/LICENSE"
+    },
+    {
+      "path": "THIRD_PARTY_LICENSES",
+      "mode": "0644",
+      "sha256": "ddeee906a19d72d4b0fee83d45f9b1682814e3dfebb2182ad7b3a6215a7d8e22",
+      "from": "files/THIRD_PARTY_LICENSES"
+    }
+  ],
+  "units": [
+    {
+      "name": "my-tube-d.service",
+      "from": "units/my-tube-d.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "my-tube-d.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "recmgr": [
+    "my-tube-d"
+  ],
+  "restart": [
+    "my-tube-d.service"
+  ],
+  "internet": true,
+  "uids": "state/internet-uids",
+  "mguHmi": [
+    "ID7"
+  ],
+  "crashNames": [
+    "ytdec"
+  ],
+  "check": [
+    "check.sh"
+  ],
+  "requires": {
+    "mgu-deploy": "0.7.0",
+    "mgu-python": "1.0.2",
+    "jap-node22": "22.23.4",
+    "mgu-render": "0.6.11"
+  },
+  "uninstallable": true,
+  "license": "GPL-3.0-or-later"
+}

@@ -14,12 +14,18 @@ The development and validation scope is exclusively the **BMW G31 530e plug-in h
 
 **v0.12.2 is an experimental, source-published build for stationary evaluation, not a road-validated release.** It introduces the final My Dash application icon and a dedicated Store catalogue. The installer is built on the head unit using its own SDK; the public repository contains no BMW SDK or SDK-bundled install archives.
 
-1. In the [MGU Store](https://github.com/robertnisipeanu/mgu-store), keep the original upstream sources: [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) for `cluster-render` (0.11.8 or compatible newer) and [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) for `idrive7-renderd` (2.1.15 or compatible newer). The My Dash source lists **only** `my_dash`; it does not offer replacement copies of other apps or renderers.
+1. In the [MGU Store](https://github.com/robertnisipeanu/mgu-store), keep the original upstream sources: [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) for `cluster-render` (0.11.8 or compatible newer) and [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) for `idrive7-renderd` (2.1.15 or compatible newer). The My Dash source lists `my_dash`, `my_tube` and its `my-tube-d` service; it does not offer replacement copies of other apps or renderers.
 2. Open **Sources → Add source**, enter `nunodias-g31/My-Dash`, choose **Branch** and select `main`.
 3. Select **My Dash 0.12.2** and follow the Store's build and dependency checks. If the build or an interface check fails, stop and report the Store's error; do not override compatibility checks.
 4. With the vehicle stationary, open My Dash. The dashboard and HUD overlays are off by default. Start in demo mode and keep the original BMW displays available. Check factory warnings, driver-assistance states, loss of data and the ability to return to the original displays before any road-use evaluation.
 
 The installation/build has not yet been confirmed on a physical BMW. See the [application README](apps/my_dash/README.md#bmw-information-and-driver-assistance-integration) for the known signal limitations and safety considerations.
+
+## My Tube (ID7)
+
+![My Tube application icon](apps/my_tube/icon.png)
+
+**My Tube 0.1.0** is an experimental video application for stationary evaluation. The same `branch:main` source offers My Tube and its qualified ID7 service. Keep the original MGU Store dependency sources, including RideTube for `jap-node22`. Installation on a physical BMW has not yet been confirmed. See the [My Tube README](apps/my_tube/README.md) for requirements, testing and upstream attribution.
 
 ## Development gallery
 

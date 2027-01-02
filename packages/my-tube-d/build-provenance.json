@@ -1,0 +1,19 @@
+{
+  "id": "my-tube-d",
+  "version": "0.1.0",
+  "sourceCommit": "5183f77ebf099d75ba2e19621e9517a6eb573b7b",
+  "packerCommit": "eb328a9ae2f6e39ec54b1c01d42230bff7aad04f",
+  "artifact": "my-tube-d@0.1.0.tgz",
+  "sha256": "18b12e0b66c2801ede494b601ab47c1477c9bb8aac3875db2f58db54789097a2",
+  "size": 8954805,
+  "requires": {
+    "mgu-deploy": "0.7.0",
+    "mgu-python": "1.0.2",
+    "jap-node22": "22.23.4",
+    "mgu-render": "0.6.11"
+  },
+  "mguHmi": [
+    "ID7"
+  ],
+  "validation": "build, ABI and offline tests; physical vehicle not tested"
+}

@@ -27,6 +27,36 @@
           "kit/tools/oapgen"
         ]
       }
+    },
+    {
+      "id": "my_tube",
+      "kind": "app",
+      "path": "apps/my_tube",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "my-tube-d": "0.1.0",
+        "mgu-render": "0.6.11"
+      },
+      "build": {
+        "python": "apps/my_tube/kit/tools/build.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "apps/my_tube/kit/tools/build.py"
+        ]
+      }
+    },
+    {
+      "id": "my-tube-d",
+      "kind": "tool",
+      "path": "packages/my-tube-d"
     }
   ]
 }
