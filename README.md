@@ -91,6 +91,7 @@ The project is independent and is not affiliated with, endorsed by or sponsored 
 | Path | Description | Upstream source | Licence |
 |---|---|---|---|
 | [`apps/my_dash`](apps/my_dash) | My Dash: 22 dashboard skins, 20 HUD layouts, hybrid instrumentation and driver-assistance integration | Original My Dash contributions and adaptations from BCS CLUSTER, Redline and Cluster Themes | [GPL-3.0-or-later](apps/my_dash/LICENSE); third-party terms in [NOTICE](apps/my_dash/NOTICE) |
+| [`apps/my_tube`](apps/my_tube) | My Tube: video in the car (an unofficial client for YouTube) with My Dash's look, and its picture on the cluster and HUD while parked | Fork of BCS TUBE (BCS Automotive Solutions), a fork of RideTube (JustAnotherPU), with our changes | GPL-3.0-or-later; see its [NOTICE](apps/my_tube/NOTICE) |
 | `apps/*` (other apps), `kit`, `deploy`, `third_party` | Imported applications and build kit | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | [MIT](LICENSE-idrive7-apps), with component-specific licences where applicable |
 | `idrive-apps` | Maps on cluster, cluster-render and waze-on-cluster | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | See [LICENSE](idrive-apps/LICENSE) and [LICENSES](idrive-apps/LICENSES) |
 

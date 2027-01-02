@@ -13,7 +13,7 @@ The RHMI layout (application.xml + uiDescription.json) is GENERATED from the
 "screens" + "settings" in app.json, using only widget templates that BMW's own
 apps use on this firmware (see reference/rhmi-widget-cells.md).
 """
-import gzip, json, os, re, shutil, sys, tarfile, tempfile, uuid
+import gzip, json, os, re, shutil, subprocess, sys, tarfile, tempfile, uuid
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack_data  # noqa: E402
@@ -895,7 +895,11 @@ def main():
     args = parser.parse_args()
     ids = args.apps or sorted(d for d in os.listdir(APPS) if os.path.exists(os.path.join(APPS, d, 'app.json')))
     for i in ids:
-        build(i, args.language, preview_only=args.preview_only)
+        own = os.path.join(APPS, i, 'kit', 'tools', 'build.py')      # an app with a kit of its own (my_tube) is built by it
+        if os.path.isfile(own):
+            subprocess.check_call([sys.executable, own, i] + (['--preview-only'] if args.preview_only else []) + (['--language', args.language] if args.language != 'en' else []))
+        else:
+            build(i, args.language, preview_only=args.preview_only)
 
 
 if __name__ == '__main__':

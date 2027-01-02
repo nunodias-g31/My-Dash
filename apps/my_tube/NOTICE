@@ -1,0 +1,19 @@
+My Tube: GPL-3.0-or-later (LICENSE). Not a product of YouTube, Google, BMW, BCS or any of the people below.
+
+1. RideTube, Copyright (c) 2026 JustAnotherPU and contributors (github.com/JustAnotherPU/ridetube), GPL-3.0-or-later. Its contributors:
+   @cars-done, @alexarghir98, @marilykinson-glitch, @JackieZ123430, @Asksket, @istt1899, @7amoody1985, @jaimeen77-cmyk, @robertnisipeanu.
+2. BCS TUBE 1.0.23 and bcs-youtube-d 0.5.26, Copyright (C) 2026 BCS Automotive Solutions (github.com/bcs-asia/bcs-apps, commit 5544623,
+   id7/apps/bcs_youtube, id7/native/bcs-youtube-d, id7/native/ytdec, id7/kit), GPL-3.0-or-later. service/mgvf.js is BCS NAV's
+   (id7/native/bcs-nav-d/mgvf.js). Comments that start with "BCS:" mark what BCS changed in RideTube.
+3. The app kit, by cauliflowermossgrape, MIT (kit/LICENSE).
+4. service/vendor/cluster-render/cluster_render_client.js, Copyright (C) 2026 Robert Nisipeanu, Mozilla Public License 2.0
+   (text in ../../idrive-apps/LICENSES/MPL-2.0.txt), unchanged.
+5. Fonts, yt-dlp, jpeg-js, SponsorBlock's data and the rest: THIRD_PARTY_LICENSES.
+
+Changed by Nuno Dias, 2027-01-02:
+- left out: BCS's lock and store check (bcs_lock.js, store_lock.js, lock_page.js), BCS's logo and icon, its log server, and the
+  files the service wrote for BCS NAV and BCS CLUSTER;
+- names and ids (my_tube, my-tube-d, mgu-video-mytube), jap-node22 in place of bcs-node22;
+- new: look.js, screens_page.js, service/screens.js; the colours, tabs, keys and loading dial;
+- "Video while driving" off by default and agreed to once, as in RideTube;
+- Portuguese wording, and the new texts in every language.
