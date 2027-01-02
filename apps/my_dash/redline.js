@@ -9,7 +9,7 @@ const Car = require('./kit/car'), Engine = require('./kit/engine'), G = require(
 const Draw = require('./hud-draw'), Hud = require('./hud'), GearboxTemp = require('./gearbox'), KnockWatch = require('./knock'), IatWatch = require('./iat'), FuelWatch = require('./fuel');
 const { DmeGear } = require('./dmegear'), Electrical = require('./electrical'), Tyres = require('./tyres'), LaunchScore = require('./launch');
 const Limiter = require('./limiter'), ShiftMap = require('./shiftmap'), Call = require('./call'), HudSignals = require('./hud-signals'), MirrorLamps = require('./mirrorlamps');
-const QuietLog = require('./quietlog'), Lab = require('./lab');
+const Colours = require('./hud_colours'), QuietLog = require('./quietlog'), Lab = require('./lab');
 const PROGRAMS = { S_MINUS_PROGRAMM: 'S', M_MINUS_PROGRAMM: 'M', 1: 'S', 2: 'M' }, G0 = 9.80665, KOMBI = 'de.bmw.infotainment.KombiIF';
 
 /** Junta vários conjuntos de sinais: um campo pedido por dois chama os dois. */
@@ -24,9 +24,9 @@ function merge(sets) {
 
 /** As cores do HUD: a paleta escolhida, com as partes que o condutor mudou (hud-draw.js custom). */
 const PARTS = { hcText: ['text'], hcBar: ['low', 'bar'], hcMid: ['mid', 'warm'], hcRed: ['high', 'flash', 'limit', 'hot'], hcLine: ['line'], hcArrow: ['arrow'], hcPeak: ['peak'], hcCold: ['cold'] };
-function paletteOf(settings, style) {
-    const own = {}; Object.keys(PARTS).forEach((k) => { const c = Draw.COLOURS[settings.get(k)]; if (c) PARTS[k].forEach((p) => { own[p] = c; }); });
-    return Draw.custom(style === 'vfd' ? 'vfd' : settings.get('hudPalette') || 'colour', own);
+function paletteOf(settings, src) {
+    const style = src.style(), base = settings.get('hudPalette'), own = base === 'skin' ? Colours.parts(src.panel ? src.panel() : null, src.mode ? src.mode() : 'hy') : {}; Object.keys(PARTS).forEach((k) => { const c = Draw.COLOURS[settings.get(k)]; if (c) PARTS[k].forEach((p) => { own[p] = c; }); });
+    return Draw.custom(style === 'vfd' ? 'vfd' : base && base !== 'skin' ? base : 'colour', own);
 }
 
 /** As definições do My Dash vistas pelo Redline: o mesmo nome, menos o que aqui depende do modo de condução. */
@@ -39,7 +39,7 @@ function facade(settings, src) {
         get(k) {
             if (k === 'hud') return !settings.get('hudOn') ? 'off' : settings.get('hudTest') ? 'test' : 'on';
             if (k === 'hudStyle') return src.style();
-            if (k === 'hudPalette') return paletteOf(settings, src.style());
+            if (k === 'hudPalette') return paletteOf(settings, src);
             return k in fixed ? fixed[k] : settings.get(k);
         },
         set(k, v) { if (k === 'hud') settings.set('hudOn', v !== 'off'); else if (!(k in fixed)) settings.set(k, v); },

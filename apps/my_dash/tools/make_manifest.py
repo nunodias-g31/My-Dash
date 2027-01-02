@@ -88,7 +88,7 @@ GROUP = 'Assistentes'
 flag('asPanel', 'Ícones no painel', True)
 flag('asHud', 'Ícones no HUD', True)
 choice('asWin', 'Imagem da BMW ao centro (faixas, carro à frente, pedidos)', 'auto', [('auto', 'Com a condução assistida ativa'), ('alert', 'Só em avisos')])
-add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
+flag('bcTaps', 'Botão BC: 5 toques mudam de painel', True, hidden=True); flag('bcHold', 'Botão BC: 5 segundos mudam de HUD', True, hidden=True); add('bcP', 'bcP', 'object', {}, hidden=True); add('bcH', 'bcH', 'object', {}, hidden=True); add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
 GROUP = 'Painel: avisos'
 flag('smartTemps', 'Cor nas temperaturas frias e a aquecer', True)
 num('warnOil', 'Aviso do óleo', 130, [0, 110, 115, 120, 125, 130, 135, 140, 145, 150], '°C', {'0': 'Desligado'})
@@ -120,10 +120,10 @@ GROUP = 'HUD: aspeto'
 for k, l in [('hcText', 'Números'), ('hcBar', 'Rotações'), ('hcMid', 'Aviso de passagem'), ('hcRed', 'Zona vermelha'), ('hcLine', 'Escala'), ('hcArrow', 'Setas de redução'), ('hcPeak', 'Pico'), ('hcCold', 'Frio')]: choice(k, l, 'auto', HC, hidden=True)
 choice('hudGlide', 'Fluidez', 'normal', [('direct', 'Imediata'), ('normal', 'Normal'), ('soft', 'Suave')])
 rl('hudGearFont', 'Letra da mudança', {'auto': 'A do esquema', 'ubuntu': 'Ubuntu', 'barlow': 'Barlow'})
-choice('hColor', 'Cor do mostrador', 'auto', COL)
-choice('hudPalette', 'Cor dos valores', 'colour', [('colour', 'Branco'), ('agua', 'Verde-água'), ('amber', 'Âmbar'), ('ice', 'Gelo')])
+choice('hColor', 'Cor do mostrador', 'skin', [('skin', 'A da skin')] + COL)
+choice('hudPalette', 'Cor dos valores', 'skin', [('skin', 'As da skin'), ('colour', 'Branco'), ('agua', 'Verde-água'), ('amber', 'Âmbar'), ('ice', 'Gelo')])
 num('hBright', 'Brilho', 100, [40, 50, 60, 70, 80, 90, 100], '%')
-rl('hudLabels', 'Etiquetas', {'normal': 'Normais', 'clear': 'Maiores'}); rl('hudRpmFormat', 'Rotações', {'10': 'Exatas', '50': 'Estáveis', 'k': 'Em milhares'}, 'k'); rl('hudUnlit', 'Partes apagadas', {'dim': 'Ténues', 'hidden': 'Escondidas'})
+rl('hudLabels', 'Etiquetas', {'normal': 'Normais', 'clear': 'Maiores'}); rl('hudRpmFormat', 'Rotações', {'10': 'Exatas', '50': 'Estáveis', 'k': 'Em milhares'}, '10'); rl('hudUnlit', 'Partes apagadas', {'dim': 'Ténues', 'hidden': 'Escondidas'})
 rl('hudLightStyle', 'Luzes de passagem', {'gt3': 'De fora para dentro', 'bar': 'Da esquerda para a direita', 'off': 'Desligadas'}); rl('hudShowBar', 'Barra de rotações (esquemas do Redline)'); rl('hudShowGear', 'Mudança'); rl('hudShowMode', 'Modo da caixa (D, S, M)')
 GROUP = 'HUD: valores (até 4)'
 flag('hudShowPct', 'Potência elétrica, só o número (sem a barra)', True)
@@ -173,7 +173,7 @@ for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
 app = dict(id='my_dash', title='My Dash', description='21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.10.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+           version='0.11.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_PREV', 'Página anterior'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]

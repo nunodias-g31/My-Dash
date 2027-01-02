@@ -16,7 +16,7 @@ const { PanelScene, HudGauge, Layers } = require('./scene');
 const { PANELS, curtain } = require('./panels');
 const { LIST, Motores, Slots } = require('./motores'), { HybridBadge } = require('./hybrid_badge'), { Electric, PowerTrack, TRACK } = require('./power');
 const { Assist, Guard: Bmw, openFor } = require('./assist'), As = require('./assist_draw');
-const { OURS } = require('./hud-draw');
+const { OURS } = require('./hud-draw'), HudColours = require('./hud_colours'), { Bc, next: nextOf } = require('./bc'), { NAMES: HUD_NAMES } = require('./hud_skins');
 const Extras = require('./extras');
 const Redline = require('./redline'), Film = require('./film');
 
@@ -55,12 +55,19 @@ function engine(ctx) {
     /* os assistentes da BMW, lidos uma vez para tudo (assist.js), e a guarda que lhes dá passagem */
     const assist = new Assist({ log, signals: ctx.signals, kept: () => get('ccSteps'), keep: (v) => settings.set('ccSteps', v) }), bmw = new Bmw(log);
     let asView = null, previewTo = 0, signs = null, hudSigns = null, win = null, open = '', cuts = {}, askAt = 0;
+    /* o botão BC: a skin seguinte do painel ou do HUD, no modo em que o carro está; 'off' é o original da BMW */
+    const bc = new Bc({ log, skin: () => turn('panel', 'bcTaps', 'bcP', ['off'].concat(Object.keys(LIST), Object.keys(PANELS).filter((k) => k !== 'grelha'))), hud: () => turn('hud', 'bcHold', 'bcH', ['off'].concat(HUD_NAMES, LAYOUTS)) });
+    function turn(what, set, skip, list) {
+        if (get(set) === false || !get(what + 'On')) return; const k = what + (MODE_KEYS[model.in.mode] || 'Hy'), cur = get(k) === 'same' ? want.hud : get(k), v = nextOf(list, cur, get(skip) || {});
+        quick = true; try { settings.set(k, v); } finally { quick = false; } filmDue = false; log.info('botão BC: ' + k + ' = ' + v);
+    }
+    let quick = false;
     const electric = new Electric(); let elNow = { on: false, kw: 0, max: 80, regenMax: 60 };
     let want = { panel: null, hud: null }, demoNow = null, sample = null, failed = '', shown = null, scene = null, cr = null, closeT = null, said = '', last = Date.now();
     const say = (s) => { if (s !== said) { said = s; log.info(s); } };
 
     const rl = Redline.start(ctx, {
-        watches: Redline.merge([data.watches(), media.watches(), assist.watches(), {
+        watches: Redline.merge([bc.watches(), data.watches(), media.watches(), assist.watches(), {
             'de.bmw.infotainment.drivingexcitement.FES': { statusFESVehicleDynamicSwitchHMI: (v) => { const raw = v && v.actualValueModeDrivingExperience, m = modeOf(raw); first('modo', raw); if (m) model.set({ mode: m }); } },
             'de.bmw.infotainment.drivingexcitement.Efficiencytainment2': {
                 statusPowerRelativHybrid: (v) => {
@@ -72,7 +79,7 @@ function engine(ctx) {
                 statusChargeOfBatteryHybrid: (v) => data.charge(v),
             },
         }]),
-        style: () => want.hud || 'none', hidden: () => !want.hud || !!failed, hold: () => guard.hold(), demo: () => demoNow, turn: () => sample, gauge,
+        style: () => want.hud || 'none', hidden: () => !want.hud || !!failed, panel: () => (get('panelOn') ? want.panel : null), mode: () => model.in.mode || 'hy', hold: () => guard.hold(), demo: () => demoNow, turn: () => sample, gauge,
         drive: () => ({ ev: 'hybrid', hy: 'hybrid', bc: 'hybrid' }[model.in.mode] || 'sport'), soc: () => data.battery, erange: () => data.electric, percent: () => model.p, electric: () => elNow, wantsIntake: () => get('intakeOn') === true && !!shown,
     });
     const car = rl.car;
@@ -171,7 +178,7 @@ function engine(ctx) {
         if (/^(panel|hud|calib)/.test(k)) failed = '';
         // botões: fazem o que dizem e voltam a desligado
         if (v === true && k === 'introPlay') { if (!moving()) { if (shown && cr && !filming()) { if (LIST[shown]) ext.stop(true); else if (scene) { scene.drop(); scene = new PanelScene(cr, shown); } play(shown, get('introLen') !== 'open'); } model.restart(false); } settings.set(k, false); }
-        if (/^(panel|introLen)/.test(k)) filmDue = true;      // escolhido agora: com o filme; só por mudar de modo, sem ele
+        if (/^(panel|introLen)/.test(k) && !quick) filmDue = true;      // escolhido agora: com o filme; só por mudar de modo, sem ele
         if (v === true && k === 'shiftTest') { if (!moving()) testT = 4; settings.set(k, false); }
         if (v === true && k === 'resetTrip') { const t = new Extras.Trip(); Object.assign(trip, t); curve.clear(); rl.resetPeak(); settings.set(k, false); }
         if (k === 'hudTour' && v === false) rl.hud.stopPlay();
@@ -219,7 +226,7 @@ function engine(ctx) {
                 if (testT > 0 && !moving()) { demoNow = Object.assign({ extras: {}, boost: null, stage: 'D' }, demoNow, { rpm: r, speed: 0, gear: 3 }); model.set({ rpm: r }); rl.feed(rl.data(), now); } else { testT = 0; demoNow = null; }
             }
             if (get('hudTour') && !moving() && want.hud && !rl.hud.playing()) rl.hud.play();
-            want = chosen(get, model.in.mode || 'hy');
+            bc.tick(now); want = chosen(get, model.in.mode || 'hy');
             const instant = moving() || !get('intro');
             if (want.hud && !hudWas && !shown && !want.panel) model.restart(instant);
             hudWas = !!want.hud;
@@ -228,7 +235,7 @@ function engine(ctx) {
             const el = elNow = power(v, e, dt);
             if (BENCH && process.env.MYDASH_INTRO) { v.intro = Number(process.env.MYDASH_INTRO); v.show = 0; }      // (simulador: fixar o arranque num instante)
             assistants(now, v, d, (Number(get('pBright')) || 100) / 100);
-            gauge.tick(v, { color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
+            gauge.tick(v, { skin: get('hColor') === 'skin' ? HudColours.gauge(get('panelOn') ? want.panel : null) : null, color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
 
             // contas da viagem, sempre a andar
             const flip = [get('gFlipLat') ? -1 : 1, get('gFlipLong') ? -1 : 1], gr = [(e.gLat || 0) * flip[0], (e.gLong || 0) * flip[1]], R = Number(get('gRange')) || 1.2, g = [gr[0] / R, gr[1] / R];
@@ -271,7 +278,7 @@ function engine(ctx) {
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
     process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
-    return { drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, ct: () => ext.c.app };
+    return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, ct: () => ext.c.app };
 }
 
 if (require.main === module || !process.env.MYDASH_UNIT) {
@@ -280,7 +287,7 @@ if (require.main === module || !process.env.MYDASH_UNIT) {
         // "Ligar com o carro" desligado: nada até se abrir a app
         background(bg) { const wait = bg.app && String(bg.app.startReason) === 'AUTOSTART' && bg.settings.get('autoStart') === false; if (!wait) up = engine(bg); return up; },
         start(ctx) {
-            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./menu').start(ctx, { drive: () => (up && up.drive ? up.drive() : null), mode: () => (up && up.mode ? up.mode() : null), status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), preview: () => { if (up) up.preview(); }, slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
+            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./menu').start(ctx, { drive: () => (up && up.drive ? up.drive() : null), mode: () => (up && up.mode ? up.mode() : null), bc: () => (up && up.bc ? up.bc() : null), status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), preview: () => { if (up) up.preview(); }, slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
             if (up) return;
             const go = () => { if (!up) up = engine(ctx); };
             if (ctx.app && String(ctx.app.startReason) === 'AUTOSTART' && ctx.settings.get('autoStart') === false && ctx.ui && ctx.ui.onVisible) ctx.ui.onVisible((n, on) => { if (on) go(); }); else go();

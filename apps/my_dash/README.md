@@ -37,7 +37,10 @@ Todos os painéis e todos os esquemas do HUD mostram a carga da bateria e a auto
 ## O menu
 O menu no ecrã central tem a disposição do Redline, com as nossas cores:
 - **Rotações, Passagens, Aprendido, Tempos, Força, Kickdown, Frio e quente**: as páginas do Redline. Nas Rotações, a potência elétrica e a regeneração estão sempre por baixo da escala, e a escala passa a kW quando só há tração elétrica.
-- **Painel, HUD, Assistentes**: o estúdio do Redline. À esquerda a pré-visualização, à direita as skins, em cima o modo de condução, em baixo os subseparadores com os controlos. As nossas nove skins de HUD aparecem como imagem; as dez do Redline mexem e mostram as suas cores e valores.
+- **Painel, HUD, Assistentes**: o estúdio do Redline. À esquerda a pré-visualização, à direita as skins, em cima o modo de condução, em baixo os subseparadores com os controlos. As nossas nove skins de HUD aparecem como imagem; já com as suas cores; as dez do Redline mexem e mostram também os valores.
+- **Cores do HUD**: acompanham a skin do painel, e mudam com ela (`hud_colours.js`). Nas skins que mudam de cor com o modo, e com o painel original da BMW, são as do modo. Em *HUD > Aspeto* e *HUD > Cores* muda-se tudo ou parte a parte.
+- **Painel original da BMW com o nosso HUD**: em *Painel* escolhe-se *Painel da BMW*; o HUD continua a ser o que estiver escolhido em *HUD*.
+- **Botão BC do volante** (`bc.js`): cinco toques seguidos passam ao painel seguinte, cinco segundos carregado passam ao HUD seguinte. Em *Botão BC* liga-se, desliga-se e escolhe-se que skins entram na volta. O botão continua a fazer o que faz na BMW: cada toque muda também a página do computador de bordo, e mantê-lo carregado pode repor médias ou distâncias. Os sinais são os que o BCS CLUSTER lê; neste carro ainda não foram vistos.
 - **Definições > Ecrã central > Cores do menu**: My Dash, Racing, Elétrico, Cobre, Neon, Titânio ou *Como o painel*, que segue a skin do painel.
 
 ## Assistentes da BMW

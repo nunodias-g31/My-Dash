@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -2720,6 +2720,58 @@
       }
     },
     {
+      "key": "bcTaps",
+      "label": "Botão BC: 5 toques mudam de painel",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcHold",
+      "label": "Botão BC: 5 segundos mudam de HUD",
+      "type": "bool",
+      "default": true,
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcP",
+      "label": "bcP",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bcH",
+      "label": "bcH",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
       "key": "asP",
       "label": "asP",
       "type": "object",
@@ -3994,8 +4046,12 @@
       "key": "hColor",
       "label": "Cor do mostrador",
       "type": "choice",
-      "default": "auto",
+      "default": "skin",
       "options": [
+        [
+          "skin",
+          "A da skin"
+        ],
         [
           "auto",
           "Conforme o modo"
@@ -4040,8 +4096,12 @@
       "key": "hudPalette",
       "label": "Cor dos valores",
       "type": "choice",
-      "default": "colour",
+      "default": "skin",
       "options": [
+        [
+          "skin",
+          "As da skin"
+        ],
         [
           "colour",
           "Branco"
@@ -4114,7 +4174,7 @@
       "key": "hudRpmFormat",
       "label": "Rotações",
       "type": "choice",
-      "default": "k",
+      "default": "10",
       "options": [
         [
           "10",

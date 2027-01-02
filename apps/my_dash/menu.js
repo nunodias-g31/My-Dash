@@ -9,8 +9,8 @@
  */
 const path = require('path'), zlib = require('zlib');
 const G = require('./kit/gauges'), { withAlpha } = require('./kit/canvas'), { makePicture } = require('./kit/record');
-const Hud = require('./hud'), Draw = require('./hud-draw'), Tyres = require('./hud-tyres'), Sig = require('./hud-signals'), Redline = require('./redline'), As = require('./assist_draw'), Skins = require('./menu_skins'), SPEC = require('./page_data');
-const Shift = require('./shiftpages');
+const Hud = require('./hud'), Draw = require('./hud-draw'), Tyres = require('./hud-tyres'), Sig = require('./hud-signals'), Redline = require('./redline'), Colours = require('./hud_colours'), As = require('./assist_draw'), Skins = require('./menu_skins'), SPEC = require('./page_data');
+const Shift = require('./shiftpages'), MODEL = require('./model');
 require('./menu_pt');
 let THUMBS = {}, pack = null;
 try { THUMBS = require('./thumbs'); } catch (e) { /* sem imagens: só nomes */ }
@@ -26,11 +26,20 @@ const hex = (c) => '#' + c.map((n) => ('0' + Math.round(Math.max(0, Math.min(1, 
 /* ---------- imagens ---------- */
 const pics = new Map();
 function keep(k, make) { if (pics.has(k)) { const v = pics.get(k); pics.delete(k); pics.set(k, v); return v; } const v = make(); pics.set(k, v); if (pics.size > 220) pics.delete(pics.keys().next().value); return v; }
-const thumb = (id) => keep(id, () => { const t = THUMBS[id]; return t && makePicture ? makePicture(t[0], t[1], () => zlib.inflateSync(Buffer.from(t[2], 'base64'))) : null; });
+const thumb = (id, q) => keep(id + (q ? JSON.stringify(q) : ''), () => { const t = THUMBS[id]; return t && makePicture ? makePicture(t[0], t[1], () => { const d = zlib.inflateSync(Buffer.from(t[2], 'base64')); if (q) for (let i = 0; i < d.length; i += 4) { const o = tinted(d[i], d[i + 1], d[i + 2], q); d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; } return d; }) : null; });
+/**
+ * As imagens dos nossos nove mostradores estão em azul: aqui o azul passa à cor do mostrador, o vermelho à da zona vermelha e o branco à dos valores.
+ * tint: { c: [escura, viva, clara], red, text }, cada cor [r,g,b]
+ */
+function tinted(r, g, b, q) {
+    const V = Math.max(r, g, b), m = Math.min(r, g, b), s = V ? (V - m) / V : 0; if (V < 6) return [r, g, b];
+    if (b >= V - 2 && s > 0.16) { const w = r / b, k = Math.max(0, Math.min(1, (w - 0.22) / 0.46)), d = Math.max(0, Math.min(1, (0.22 - w) / 0.1)), e = Math.max(0.01, Math.max.apply(null, q.c[0])); return [0, 1, 2].map((i) => { const a = q.c[1][i] + (q.c[2][i] - q.c[1][i]) * k; return Math.min(255, V * (a + (q.c[0][i] / e - a) * d * 0.5)); }); }
+    if (r >= V - 2 && s > 0.35) return q.red.map((c) => Math.min(255, V * c)); return q.text.map((c) => V * c);
+}
 /** Uma imagem grande de previews.pack: paleta e índices. */
-const big = (id) => keep('big' + id, () => {
+const big = (id, q) => keep('big' + id + (q ? JSON.stringify(q) : ''), () => {
     const o = pack && pack.has(id + '.json') ? pack.json(id + '.json') : null; if (!o || !o.w) return null;
-    return makePicture(o.w, o.h, () => { const e = pack.json(id + '.json'), pal = Buffer.from(e.pal, 'base64'), px = Buffer.from(e.px, 'base64'), d = Buffer.alloc(px.length * 4); for (let i = 0; i < px.length; i++) { const k = px[i] * 3; d[i * 4] = pal[k]; d[i * 4 + 1] = pal[k + 1]; d[i * 4 + 2] = pal[k + 2]; d[i * 4 + 3] = 255; } return d; });
+    return makePicture(o.w, o.h, () => { const e = pack.json(id + '.json'), pal = Buffer.from(Buffer.from(e.pal, 'base64')), px = Buffer.from(e.px, 'base64'), d = Buffer.alloc(px.length * 4); if (q) for (let i = 0; i < pal.length; i += 3) { const o = tinted(pal[i], pal[i + 1], pal[i + 2], q); pal[i] = o[0]; pal[i + 1] = o[1]; pal[i + 2] = o[2]; } for (let i = 0; i < px.length; i++) { const k = px[i] * 3; d[i * 4] = pal[k]; d[i * 4 + 1] = pal[k + 1]; d[i * 4 + 2] = pal[k + 2]; d[i * 4 + 3] = 255; } return d; });
 });
 /** O ícone de uma skin com as cores pedidas: no ficheiro estão a opacidade e as partes de cor e de detalhe (o resto é o fundo do ícone). */
 function icon(style, name, c, d, bg) {
@@ -58,9 +67,9 @@ function drawIcon(cv, i, hud, skin, x, y, s) {
  * uma fila: a lista; 0..1 depois de um controlo: a largura que leva. */
 const HUD_TABS = {
     look: ['Aspeto', 'Cores dos valores e do mostrador, letra da mudança e como se leem as rotações', [
-        ['Letra', [['c', 'hudPalette', 'Cor dos valores'], ['c', 'hudGearFont', 'Letra da mudança', { auto: 'Do esquema' }]], [['c', 'hudLabels', 'Etiquetas'], ['c', 'hudRpmFormat', 'Rotações']]],
-        ['Cor e brilho', [['c', 'hColor', 'Mostrador', { auto: 'Do modo' }]], [['n', 'hBright', 'Brilho'], ['c', 'hudGlide', 'Fluidez'], ['c', 'hudUnlit', 'Apagadas']]]]],
-    colours: ['Cores', 'Parte a parte, em todos os esquemas'],
+        ['Letra', [['c', 'hudPalette', 'Cor dos valores', { skin: 'Da skin' }], ['c', 'hudGearFont', 'Letra da mudança', { auto: 'Do esquema' }]], [['c', 'hudLabels', 'Etiquetas'], ['c', 'hudRpmFormat', 'Rotações']]],
+        ['Cor e brilho', [['c', 'hColor', 'Mostrador', { skin: 'Da skin', auto: 'Do modo' }]], [['n', 'hBright', 'Brilho'], ['c', 'hudGlide', 'Fluidez'], ['c', 'hudUnlit', 'Apagadas']]]]],
+    colours: ['Cores', 'De origem, as da skin do painel; aqui muda-se parte a parte'],
     gauge: ['Mostrador', 'As luzes de passagem e as partes do mostrador', [
         ['', [['c', 'hudLightStyle', 'Luzes', { gt3: 'De fora p/ dentro', bar: 'Da esquerda', off: 'Sem luzes' }], ['c', 'lights', 'Cores', { m: 'Semáforo' }]], [['s', 'Mostrar', [['hudShowBar', 'Barra'], ['hudShowGear', 'Mudança'], ['hudShowMode', 'Modo da caixa'], ['hudIndicators', 'Piscas']]]]]]],
     readouts: ['Valores', 'Mostram-se até quatro, por esta ordem; um frio ou quente guarda o lugar', [
@@ -75,6 +84,7 @@ const HUD_TABS = {
         ['Setas', [['s', '', [['hudIndicators', 'Mostrar no HUD']]], ['c', 'hudIndColour', 'Cor'], ['c', 'hudIndIdle', 'A outra seta']], [['c', 'hudIndMiddle', 'Ao meio', { hold: 'Hold', clock: 'Horas', clocktemp: 'Horas e °', clockunder: 'Horas / °', clockrange: 'Horas / km', range: 'Autonomia', frost: 'Gelo' }], ['c', 'hudIndGap', 'Espaço']]],
         ['Horas', [['c', 'hudIndClockColour', 'Cor das horas'], ['c', 'hudIndClockSize', 'Tamanho das horas']], [['n', 'hudIndShift', 'Adiantar o piscar']]],
         ['Ângulo morto', [['s', '', [['hudIndBlind', 'Aviso']]], ['c', 'hudIndBlindLook', 'Forma'], ['n', 'hudIndBlindSize', 'Tamanho']], [['n', 'hudIndBlindGap', 'Distância'], ['n', 'hudIndBlindY', 'Altura']]]]],
+    bc: ['Botão BC', 'Manter o botão BC do volante carregado 5 segundos passa ao HUD seguinte'],
     place: ['Lugar', 'O tamanho e o lugar de cada parte no vidro; a que se está a mudar tem moldura', [
         ['Mostrador', [['n', 'hudSize', 'Tamanho'], ['b', 'hudTest', 'Imagem de teste']], [['n', 'hudX', 'Esquerda / direita'], ['n', 'hudY', 'Cima / baixo']]],
         ['Valores', [['s', '', [['hudRoApart', 'Em sítio próprio']]], ['n', 'hudRoSize', 'Tamanho']], [['n', 'hudRoX', 'Esquerda / direita'], ['n', 'hudRoY', 'Cima / baixo']]],
@@ -95,6 +105,7 @@ const PANEL_TABS = {
     film: ['Arranque', 'O filme de cada skin quando o carro liga, ou com o carro parado', [
         ['', [['s', '', [['intro', 'Com filme'], ['autoStart', 'Ligar com o carro']]], ['c', 'introLen', 'Duração', { full: 'Completo, 8 s', short: 'Curto, 4 s', open: 'Só a abertura' }]], [['b', 'introPlay', 'Ver o arranque agora']]]]],
 };
+PANEL_TABS.bc = ['Botão BC', 'Cinco toques seguidos no botão BC do volante passam ao painel seguinte'];
 const AS_TABS = { icon: ['Ícone', 'O tamanho e a cor de cada um, só nesta skin'], place: ['Lugar', 'A vermelho, os lugares dos avisos da BMW, da câmara e das luzes: nenhum ícone entra aí'], bmw: ['Prioridade da BMW', 'Os avisos de segurança da BMW passam sempre à frente; isso não se desliga'] };
 const SIZES = [50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200], ACOL = [['', 'Origem']].concat(['verde', 'branco', 'azul', 'ciano', 'ambar', 'laranja', 'violeta', 'rosa'].map((c) => [c, { ambar: 'Âmbar' }[c] || c[0].toUpperCase() + c.slice(1)]));
 const HC = [['hcText', 'Números'], ['hcBar', 'Rotações'], ['hcMid', 'Aviso'], ['hcRed', 'Zona vermelha'], ['hcLine', 'Escala'], ['hcArrow', 'Reduções'], ['hcPeak', 'Pico'], ['hcCold', 'Frio']];
@@ -103,9 +114,16 @@ const FIXED = ['limit', 'pass', 'crash', 'hands', 'check', 'blindL', 'blindR'];
 function start(ctx, app) {
     const { ui, settings, log } = ctx, get = (k) => settings.get(k);
     const st = { page: 0, mode: null, ptab: 'look', htab: 'look', atab: 'icon', grp: {}, off: {}, slot: 1, ct: null, part: 'hcText', hud: false, as: 'drive', step: 10, note: '', t0: Date.now(), cue: {}, drawnAt: 0 };
-    const face = Redline.facade(settings, { style: () => hudSkin() });
+    const face = Redline.facade(settings, { style: () => hudSkin(), panel: () => panelNow(), mode: () => (st.mode || 'Hy').toLowerCase() });
     const set = (k, v) => { settings.set(k, v); return render(); }, mph = () => get('speedUnit') === 'mph', on = (k) => get(k) === true;
+    /** As cores que o nosso mostrador teria agora no vidro. */
+    function tintNow() {
+        const part = (k) => (Draw.COLOURS[get(k)] ? rgb(Draw.COLOURS[get(k)]) : null), mode = (st.mode || 'Hy').toLowerCase(), three = (b) => [b.map((n) => n * 0.45), b, b.map((n) => n * 0.4 + 0.6)], own = part('hcBar'), P = MODEL.PALETTES, hc = get('hColor'), base = get('hudPalette');
+        const c = own ? three(own) : (hc === 'skin' && Colours.gauge(panelNow())) || (P[hc] || P[mode === 'bc' ? 'hy' : mode] || P.hy).c, text = part('hcText') || (base === 'skin' ? rgb(Colours.of(panelNow(), mode).text) : rgb((Draw.PALETTES[base] || Draw.PALETTES.colour).text));
+        return { c, red: part('hcRed') || [1, 0.24, 0.27], text };
+    }
     const names = (hud) => (hud ? SPEC.hud : SPEC.panel), nameFor = (hud, id) => (names(hud).find((o) => o[0] === id) || ['', id])[1];
+    const panelNow = () => { const p = get('panel' + (st.mode || 'Hy')); return get('panelOn') && p !== 'off' ? p : null; };
     /** O HUD do modo que se está a ver, com "como o painel" já resolvido. */
     function hudSkin() { let s = get('hud' + (st.mode || 'Hy')); if (s === 'same') { const p = get('panel' + (st.mode || 'Hy')); s = (require('./motores').LIST[p] || require('./panels').PANELS[p] || {}).hud || 'minimal'; } return s === 'off' ? 'none' : s; }
 
@@ -172,7 +190,7 @@ function start(ctx, app) {
         arrow(846, -1, o.at > 0, key + '<'); arrow(x0 + TC * tp - 8, 1, o.at < max, key + '>');
     }
     const skinTile = (cv, t, pre) => (l, x, y, w, h, sel) => {
-        const p = cv.picture ? thumb(pre + l[0]) : null, c = sel ? t.accent : t.dim;
+        const p = cv.picture ? thumb(pre + l[0], pre === 'h_' && Draw.OURS[l[0]] ? tintNow() : null) : null, c = sel ? t.accent : t.dim;
         if (p) { const ih = 62, iw = Math.min(w - 12, ih * p.w / p.h); cv.picture(p, x + (w - iw) / 2, y + 4, iw, iw * p.h / p.w, 5); } else cv.text({ off: 'BMW', none: 'Sem mostrador', same: 'A condizer' }[l[0]] || l[1], x + w / 2, y + 43, 20, c, { align: 'center', font: 'bold' });
         cv.text({ off: pre === 'p_' ? 'Painel da BMW' : 'HUD da BMW', none: 'Só valores e direções', same: 'Como o painel' }[l[0]] || l[1].replace(/^R\. /, 'Redline '), x + w / 2, y + 80, 15, c, { align: 'center', font: 'bold' });
     };
@@ -192,10 +210,11 @@ function start(ctx, app) {
         const key = 'panel' + st.mode, id = get(key), name = nameFor(false, id), L = id !== 'off' && id[0] === 'c' && id[1] === '_' ? app.slots(id) : null;
         strip(cv, t, [[get('panelOn') ? 'Painel ligado' : 'Ligar o painel', () => set('panelOn', !get('panelOn')), 'panelOn', !!get('panelOn')], demoButton(), ['Ver arranque', () => (app.moving() ? null : set('introPlay', true)), 'film']]);
         box(cv); const p = cv.picture && id !== 'off' ? big('p_' + id) : null;
-        if (p) cv.picture(p, 64, 48, 736, 276, 12); else { cv.text(id === 'off' ? 'Neste modo está o painel da BMW' : name, 432, 186, 28, t.text, { align: 'center', font: 'bold' }); if (id === 'off') cv.text('Com todos os assistentes e avisos dela', 432, 220, 18, t.dim, { align: 'center' }); }
+        if (p) cv.picture(p, 64, 48, 736, 276, 12); else { cv.text(id === 'off' ? 'Neste modo está o painel da BMW' : name, 432, 186, 28, t.text, { align: 'center', font: 'bold' }); if (id === 'off') cv.text('Com todos os assistentes e avisos dela. O HUD é à parte:', 432, 220, 18, t.dim, { align: 'center' }), cv.text('no separador HUD escolhe qualquer um, também com este painel', 432, 246, 18, t.dim, { align: 'center' }); }
         say(cv, t, !get('panelOn') ? 'O painel está desligado: ligue-o aqui em cima' : app.status(), !get('panelOn'));
         tabs(cv, t, PANEL_TABS, st.ptab, (k) => { st.ptab = k; }, PANEL_TABS[st.ptab][1]);
         const skins = () => tiles(cv, t, SPEC.panel, id, (v) => settings.set(key, v), 'pskin_' + st.mode, skinTile(cv, t, 'p_'));
+        if (st.ptab === 'bc') { skins(); round(cv, t, false, id); return; }
         if (st.ptab !== 'values') { skins(); groups(cv, t, PANEL_TABS, st.ptab); return; }
         if (id === 'off') { skins(); cv.text('O painel da BMW não tem valores para trocar.', 40, COL.R1 + 27, LAB, t.dim, B); return; }
         const places = (list, cur, pick) => { const n = Math.ceil(list.length / 2) < 5 ? 4 : Math.ceil(list.length / 2), w = (1536 - 10 * (n - 1)) / n; list.forEach((o, i) => { const x = 40 + (i % n) * (w + 10), y = i < n ? COL.R1 : COL.R2, sel = o[0] === cur, S = t.sel || t.accent; cv.roundRect(x, y, w, 40, 8, withAlpha('#ffffff', 0.05)); if (sel) { cv.card(x, y, w, 40, 8, [[0, withAlpha(S, 0.06)], [1, withAlpha(S, 0.40)]]); cv.strokeRoundRect(x, y, w, 40, 8, 1.5, S); } let fs = 17; while (fs > 12 && cv.textWidth(o[1], fs, { font: 'bold' }) > w - 20) fs -= 0.5; cv.text(o[1], x + w / 2, y + 26, fs, sel ? t.text : t.dim, { align: 'center', font: 'bold' }); cv.target(x, y, w, 40, () => { pick(o[0]); return render(); }, 'pl_' + o[0], 8); }); };
@@ -217,15 +236,15 @@ function start(ctx, app) {
         if (st.htab === 'indicators') { const s = Sig.styleOf(face), k = Math.min(3, 800 / s.w, 180 / s.h); Sig.draw(Draw.scaled(cv, k, 432 - s.w * k / 2, 180 - s.h * k / 2), SIGVIEW(), s); return get('hudIndicators') ? 'Um exemplo: o pisca da esquerda' : 'Desligado: não aparece no HUD'; }
         if (st.htab === 'tyres') { const w = Tyres.widgetOf(face), live = D && D.tyres(); Tyres.drawWidget(Draw.scaled(cv, 3, 432 - Tyres.TW * 1.5, 180 - Tyres.TH * 1.5), live || Tyres.SAMPLE, w, skin === 'vfd' ? 'vfd' : o.palette); return w.show === 'off' ? 'Desligado: não aparece no HUD' : live ? 'Os seus pneus agora' : 'Um exemplo'; }
         if (st.htab === 'place') { placeMap(cv, t, f); return ''; }
-        const own = Draw.OURS[skin] && skin !== 'none', p = own && cv.picture ? big('h_' + skin) : null;
-        if (p) { const k = Math.min(800 / p.w, 264 / p.h); cv.picture(p, 432 - p.w * k / 2, 186 - p.h * k / 2, p.w * k, p.h * k, 8); return 'Imagem da skin; para ver as suas cores e valores, use Mostrar no HUD'; }
+        const own = Draw.OURS[skin] && skin !== 'none', p = own && cv.picture ? big('h_' + skin, tintNow()) : null;
+        if (p) { const k = Math.min(800 / p.w, 264 / p.h); cv.picture(p, 432 - p.w * k / 2, 186 - p.h * k / 2, p.w * k, p.h * k, 8); return 'Imagem da skin com as suas cores; os valores escolhidos vêem-se com Mostrar no HUD'; }
         Draw.drawLayer(Draw.scaled(cv, 2, 32 + sh[0] * 2, 56 + sh[1] * 2), Object.assign({}, f, { opts: Object.assign({}, f.opts, { roApart: false }) })); return '';
     }
     /** O vidro em pequeno, com cada parte no seu sítio. */
     function placeMap(cv, t, f) {
         const sc = Hud.scene(), k = Math.min(780 / sc.w, 252 / sc.h), ox = Math.round(432 - sc.w * k / 2), oy = Math.round(186 - sc.h * k / 2), r = (q) => [ox + q.x * k, oy + q.y * k, q.w * k, q.h * k], part = ['gauge', 'readouts', 'indicators', 'directions'][st.grp.hplace || 0], at = { gauge: Hud.placeOf(face), directions: Hud.navPlaceOf(face) };
         cv.strokeRoundRect(ox, oy, sc.w * k, sc.h * k, 4, 1, withAlpha(t.dim, 0.6)); if (sc.window && (sc.window.w !== sc.w || sc.window.h !== sc.h)) { const b = r(sc.window); cv.strokeRoundRect(b[0], b[1], b[2], b[3], 4, 1, withAlpha(t.dim, 0.35)); }
-        const skin = hudSkin(), g = at.gauge, p = Draw.OURS[skin] && skin !== 'none' && cv.picture ? big('h_' + skin) : null;
+        const skin = hudSkin(), g = at.gauge, p = Draw.OURS[skin] && skin !== 'none' && cv.picture ? big('h_' + skin, tintNow()) : null;
         if (p) { const b = r(g), w = Math.min(b[2], b[3] * p.w / p.h); cv.picture(p, b[0] + (b[2] - w) / 2, b[1], w, w * p.h / p.w, 0); } else Draw.drawLayer(Draw.scaled(cv, k * g.w / Draw.IW, ox + g.x * k, oy + g.y * k), f);
         if (f.opts.roApart) { const q = at.readouts = Hud.readoutsPlaceOf(face, f.opts.style); Draw.drawReadoutsBox(Draw.scaled(cv, k * q.w / Draw.RW, ox + q.x * k, oy + q.y * k), f); }
         if (get('hudIndicators')) { const s = Sig.styleOf(face), q = at.indicators = Hud.signalsPlaceOf(face, s); Sig.draw(Draw.scaled(cv, k * q.w / s.w, ox + q.x * k, oy + q.y * k), SIGVIEW(), s); }
@@ -240,9 +259,19 @@ function start(ctx, app) {
         const many = ['hudShowPct', 'hudShowHvSoc', 'hudShowHvRange', 'hudShowRpm', 'hudShowSpeed', 'hudBoost', 'hudShowTorque', 'hudShowPower', 'hudShowG', 'hudShowOil', 'hudShowWater', 'hudShowOutside', 'hudShowTyres', 'hudShowLimit', 'hudShowBattSoc', 'hudShowHvTemp', 'hudShowHvVolt', 'hudShowHvPower', 'hudShowBattVolt', 'hudShowGearbox', 'hudShowIat', 'hudShowFuel', 'hudShowKnock'].filter(on).length, over = st.htab === 'readouts' && many > Hud.MAX_READOUTS, out = st.htab === 'place' ? Hud.outsideGlass(Hud.placeOf(face), hudSkin()) : {}, side = { left: 'esquerda', right: 'direita', top: 'cima', bottom: 'baixo' }, far = Object.keys(out).map((k) => (side[k] || k) + ' ' + out[k] + ' px').join(', ');
         tabs(cv, t, HUD_TABS, st.htab, (k) => { st.htab = k; }, over ? many + ' ligados: mostram-se os primeiros ' + Hud.MAX_READOUTS + ' que tiverem valor' : far ? 'Parte fica fora do vidro (' + far + ')' : HUD_TABS[st.htab][1], over || far);
         tiles(cv, t, SPEC.hud, id, (v) => settings.set(key, v), 'hskin_' + st.mode, skinTile(cv, t, 'h_'));
+        if (st.htab === 'bc') { round(cv, t, true, id); return; }
         if (st.htab !== 'colours') { groups(cv, t, HUD_TABS, st.htab); return; }
         const back = 1576 - 150; cv.text('Parte', 40, COL.R1 + 27, LAB, t.dim, B); G.segment(cv, t, 110, COL.R1, back - 120, 40, HC.map((o) => ({ label: o[1], run: () => { st.part = o[0]; return render(); }, on: st.part === o[0], key: o[0] }))); G.button(cv, t, back, COL.R1, 150, 40, 'Repor todas', () => { HC.forEach((o) => settings.set(o[0], 'auto')); return render(); }, { key: 'hcreset' });
         swatches(cv, t, COL.R2, SPEC.colours.map((o) => [o[0], o[0] === 'auto' ? 'Origem' : o[1], Draw.COLOURS[o[0]]]), get(st.part), (v) => settings.set(st.part, v), 40, 1576);
+    }
+    /** O botão BC: ligar, e que skins entram na volta (guarda-se só o que fica de fora). */
+    function round(cv, t, hud, id) {
+        const on_ = hud ? 'bcHold' : 'bcTaps', key = hud ? 'bcH' : 'bcP', out = get(key) || {}, list = names(hud).map((o) => o[0]).filter((k) => k !== 'same' && k !== 'none'), skin = hud && id === 'same' ? hudSkin() : id, can = list.indexOf(skin) >= 0, n = list.filter((k) => !out[k]).length, put = (o) => settings.set(key, o); let x = 40;
+        x += oneSwitch(cv, t, x, COL.R1, hud ? '5 segundos mudam de HUD' : '5 toques mudam de painel', get(on_) !== false, () => settings.set(on_, get(on_) === false), on_, 18) + 14;
+        if (can) x += oneSwitch(cv, t, x, COL.R1, 'Esta skin entra na volta', !out[skin], () => { const o = Object.assign({}, out); if (o[skin]) delete o[skin]; else o[skin] = 1; put(o); }, 'bcin', 18) + 14;
+        x += G.button(cv, t, x, COL.R1, 130, 40, 'Todas', () => { put({}); return render(); }, { key: 'bcall' }) + 14; G.button(cv, t, x, COL.R1, 190, 40, 'Tirar as outras', () => { const o = {}; list.forEach((k) => { if (k !== skin) o[k] = 1; }); put(o); return render(); }, { key: 'bcnone', busy: !can });
+        const h = app.bc ? app.bc() : null, s = h ? Math.round((Date.now() - h.at) / 1000) : 0, heard = h ? (h.what === 'hold' ? 'Ouvido: 5 segundos' : 'Ouvido: um toque') + ', há ' + (s < 90 ? s + ' s' : Math.round(s / 60) + ' min') : 'Ainda não ouvi o botão BC neste arranque';
+        cv.text((n < 2 ? 'Com menos de duas na volta, passam todas.' : n + ' na volta, com ' + (hud ? 'o HUD original' : 'o painel original') + ' da BMW incluído' + (out.off ? ' só se o ligar.' : '.')) + '  Muda no modo em que o carro está.   ' + heard + '.', 40, COL.R2 + 27, LAB, t.dim, { font: 'bold' });
     }
     function swatches(cv, t, y, list, cur, pick, x0, x1) { const w = (x1 - x0 - 6 * (list.length - 1)) / list.length, S = t.sel || t.accent; list.forEach((o, i) => { const x = x0 + i * (w + 6), sel = o[0] === cur; cv.roundRect(x, y, w, 40, 8, withAlpha('#ffffff', 0.06)); if (o[2]) cv.roundRect(x + 6, y + 6, w - 12, 8, 4, o[2]); let fs = 14; while (fs > 10 && cv.textWidth(o[1], fs, { font: 'bold' }) > w - 8) fs -= 0.5; cv.text(o[1], x + w / 2, y + (o[2] ? 32 : 26), fs, sel ? t.text : t.dim, { align: 'center', font: 'bold' }); if (sel) cv.strokeRoundRect(x, y, w, 40, 8, 2.5, S); cv.target(x, y, w, 40, () => { pick(o[0]); return render(); }, 'sw' + o[0], 8); }); }
 
@@ -253,7 +282,7 @@ function start(ctx, app) {
         { const y = cv.chrome ? 6 : 325, x = 60 + MODES.reduce((a, m) => a + Math.round(cv.textWidth(m[1], 16, B)) + 40, 0); segmented(cv, t, x + 10, y, [['p', 'No painel'], ['h', 'No HUD']], hud ? 'h' : 'p', (v) => { st.hud = v === 'h'; st.note = ''; }, 'where_'); }
         box(cv); tabs(cv, t, AS_TABS, st.atab, (k) => { st.atab = k; }, st.note || AS_TABS[st.atab][1], !!st.note);
         if (skin === 'off') { cv.text('Neste modo está o painel da BMW', 432, 186, 28, t.text, { align: 'center', font: 'bold' }); cv.text('Com os assistentes dela', 432, 220, 18, t.dim, { align: 'center' }); return; }
-        const VW = hud ? 800 : 1920, VH = hud ? 480 : 720, k = 276 / VH, bx = 432 - VW * k / 2, p = cv.picture ? big((hud ? 'f_' : 'p_') + skin) : null, full = Object.assign({}, As.sample, { crash: 'warn' }), list = As.itemsOf(full, skin, mine, hud, {}), cur = list.find((i) => i.id === id);
+        const VW = hud ? 800 : 1920, VH = hud ? 480 : 720, k = 276 / VH, bx = 432 - VW * k / 2, p = cv.picture ? big((hud ? 'f_' : 'p_') + skin, hud && Draw.OURS[skin] ? tintNow() : null) : null, full = Object.assign({}, As.sample, { crash: 'warn' }), list = As.itemsOf(full, skin, mine, hud, {}), cur = list.find((i) => i.id === id);
         if (p) cv.picture(p, bx, 48, VW * k, 276, hud ? 4 : 12);
         if (st.atab === 'place') As.KEEP[hud ? 'hud' : 'panel'].forEach((z) => { const a = Math.max(0, z[0]), b = Math.max(0, z[1]), c = Math.min(VW, z[2]), d = Math.min(VH, z[3]); if (c > a && d > b) cv.roundRect(bx + a * k, 48 + b * k, (c - a) * k, (d - b) * k, 3, withAlpha('#ff4030', 0.30)); });
         if (st.atab === 'bmw' && !hud) { const w = As.WIN; cv.roundRect(bx + w[0] * k, 48 + w[1] * k, w[2] * k, w[3] * k, 6, '#06080c'); cv.strokeRoundRect(bx + w[0] * k, 48 + w[1] * k, w[2] * k, w[3] * k, 6, 2, t.accent); cv.text('Imagem original da BMW', bx + (w[0] + w[2] / 2) * k, 48 + (w[1] + w[3] / 2) * k, 16, t.text, { align: 'center', font: 'bold' }); cv.text('faixas, carro à frente, pedidos', bx + (w[0] + w[2] / 2) * k, 68 + (w[1] + w[3] / 2) * k, 13, t.dim, { align: 'center' }); }

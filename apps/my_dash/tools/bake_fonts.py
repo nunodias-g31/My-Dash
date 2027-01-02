@@ -3,7 +3,7 @@ Chaves: B enorme, M grande, S valores, N escalas (um carácter); W: etiquetas in
 import base64, json, os, zlib
 from PIL import Image, ImageDraw, ImageFont
 D = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(D, '..')
-WORDS = ['km/h', 'km', 'POTÊNCIA', 'POTÊNCIA kW', 'RPM x1000', 'BATERIA', 'COMBUSTÍVEL', 'ELÉTRICA', 'AUTONOMIA', 'EXTERIOR', 'ÓLEO', 'HORAS', 'FORÇA G', 'VELOCIDADE',
+WORDS = ['km/h', 'km', 'POTÊNCIA', 'POTÊNCIA kW', 'RPM', 'BATERIA', 'COMBUSTÍVEL', 'ELÉTRICA', 'AUTONOMIA', 'EXTERIOR', 'ÓLEO', 'HORAS', 'FORÇA G', 'VELOCIDADE',
          'ELECTRIC', 'HYBRID', 'SPORT', 'BATTERY CONTROL', 'ELÉTRICO', 'A RECUPERAR', 'MOTOR A GASOLINA', 'PRONTO',
          'mph', 'mi', 'TURBO', 'BINÁRIO', 'ÁGUA', 'CAIXA', 'ADMISSÃO', 'MÉDIA', 'PONTO', 'PASSAGEM', 'PERFEITA', 'CEDO', 'TARDE', 'LIMITE', 'MOTOR FRIO', 'MELHOR', 'PICO', 'TEMPO',
          'PNEU FE', 'PNEU FD', 'PNEU TE', 'PNEU TD', 'bar', 'psi', 'Nm', 'cv', 'hp', 'kW', 'g', 's', 'V', '12 V', 'A PREPARAR', 'A CONTAR', 'FEITO', '0-100 km/h', '0-60 mph', 'A TOCAR', 'FELIZ NATAL', 'FELIZ ANO NOVO', 'BOAS FESTAS', 'SANTOS POPULARES',

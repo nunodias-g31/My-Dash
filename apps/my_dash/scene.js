@@ -139,7 +139,7 @@ class PanelScene extends Layers {
         const ty = x.tyres || { p: {}, tgt: {}, t: {} }, K = ['FL', 'FR', 'RL', 'RR'], GR = { 'SPOT ON': 'PERFEITA', EARLY: 'CEDO', LATE: 'TARDE', LIMITER: 'LIMITE', 'COLD REV': 'MOTOR FRIO' };
         const say = {
             speed: str(v.speed, km), kmh: v.speedRaw, mph, electric: el, sport: v.mode === 'sp', mode: MODE[v.mode] || 'HYBRID', modeS: v.mode === 'bc' ? 'BATERIA' : MODE[v.mode] || 'HYBRID', status: v.status.toUpperCase(), accent: v.recup ? REGEN : v.pal.accent,
-            value: el ? String(Math.round(ev.kw)) : (Math.floor(v.rpm / 100) / 10).toFixed(1), valueName: el ? 'POTÊNCIA kW' : 'RPM x1000', rpmK: (Math.floor(v.rpm / 100) / 10).toFixed(1), pct: Math.round(Math.abs(v.signed) * 100) + '%',
+            value: el ? String(Math.round(ev.kw)) : String(Math.round(v.rpm / 10) * 10), valueName: el ? 'POTÊNCIA kW' : 'RPM', rpmK: String(Math.round(v.rpm / 10) * 10), pct: Math.round(Math.abs(v.signed) * 100) + '%',
             soc: str(d.soc, (n) => Math.round(n) + '%'), fuel: str(d.fuel, (n) => Math.round(n * 100) + '%'), range: str(d.range, km), erange: str(d.erange, km), temp: str(d.outside, (n) => (deg(n) > 0 ? '+' : '') + deg(n) + '°'),
             clock: d.clock ? (o.h12 ? String(d.clock.h % 12 || 12) : pad2(d.clock.h)) + ':' + pad2(d.clock.m) : DASH, oil: T(x.oil), coolant: T(x.coolant), gearbox: T(x.gearbox), intake: T(x.iat), gear: x.gear || DASH[0],
             boost: str(x.boost, bar), torque: el ? '0' : str(x.torque, (n) => Math.round(n / 5) * 5), power: el ? '0' : str(kw, (n) => Math.round(n * pf)), uPow: { ps: 'cv', hp: 'hp', kw: 'kW' }[o.power] || 'cv', uPowL: 'POTÊNCIA',
@@ -153,7 +153,7 @@ class PanelScene extends Layers {
         const blink = Math.floor(Date.now() / 300) % 2 === 0, hot = (n, lim, cold, warm) => (typeof n !== 'number' ? 0 : lim > 0 && n >= lim ? (blink ? 3 : 0) : o.smart && n < cold ? 4 : o.smart && n < warm ? 5 : 0);
         const tone = { 'ÓLEO': hot(x.oil, o.warnOil, 50, 80), 'ÁGUA': hot(x.coolant, o.warnCoolant, 50, 75), TURBO: hot(x.boost, o.warnBoost, -9, -9), 'COMBUSTÍVEL': d.fuel !== null && d.fuel < 0.1 ? 3 : 0, EXTERIOR: o.smart && d.outside !== null && d.outside <= 3 ? 4 : 0 };
         const SLOT = { range: ['AUTONOMIA', say.range, 1], erange: ['ELÉTRICA', say.erange, 1], soc: ['BATERIA', say.soc], fuel: ['COMBUSTÍVEL', say.fuel], temp: ['EXTERIOR', say.temp], clock: ['HORAS', say.clock], oil: ['ÓLEO', say.oil], coolant: ['ÁGUA', say.coolant], gearbox: ['CAIXA', say.gearbox], intake: ['ADMISSÃO', say.intake],
-            boost: ['TURBO', say.boost], torque: ['BINÁRIO', say.torque], power: ['POTÊNCIA', say.power], g: ['FORÇA G', say.g], gbest: ['MELHOR', say.gBest], avg: ['MÉDIA', say.avg], peak: ['PICO', say.peakBoost], point: ['PONTO', say.point], last: ['PASSAGEM', say.lastRpm], rpm: ['RPM x1000', say.rpmK], best: ['TEMPO', x.drag.best ? x.drag.best.toFixed(2) : DASH],
+            boost: ['TURBO', say.boost], torque: ['BINÁRIO', say.torque], power: ['POTÊNCIA', say.power], g: ['FORÇA G', say.g], gbest: ['MELHOR', say.gBest], avg: ['MÉDIA', say.avg], peak: ['PICO', say.peakBoost], point: ['PONTO', say.point], last: ['PASSAGEM', say.lastRpm], rpm: ['RPM', say.rpmK], best: ['TEMPO', x.drag.best ? x.drag.best.toFixed(2) : DASH],
             fl: ['PNEU FE', say.tyres[0]], fr: ['PNEU FD', say.tyres[1]], rl: ['PNEU TE', say.tyres[2]], rr: ['PNEU TD', say.tyres[3]] };
         let slotN = 0;
         const paint = (list, c) => list.map((i) => { i[4] = c; return i; }), A = v.show * bright, unit = mph ? 'mi' : 'km';
@@ -234,7 +234,7 @@ class HudGauge extends Layers {
     tick(v, o) {
         const f = this.f; if (!this.refs.gauge || !f) return;
         const rpm = (isFinite(f.d.rpm) ? f.d.rpm : 0) / MAXR, p = this.playing, cue = f.cue, flash = f.opts.lights && (cue.shift || cue.limiter) ? (f.blink ? 1 : -1) : 0;
-        const hex = (c) => (COLOURS[c] ? [1, 3, 5].map((i) => parseInt(COLOURS[c].slice(i, i + 2), 16) / 255) : null), own = hex(o.bar), pal = own ? { c: [own.map((n) => n * 0.45), own, own.map((n) => n * 0.4 + 0.6)] } : o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
+        const hex = (c) => (COLOURS[c] ? [1, 3, 5].map((i) => parseInt(COLOURS[c].slice(i, i + 2), 16) / 255) : null), own = hex(o.bar), pal = own ? { c: [own.map((n) => n * 0.45), own, own.map((n) => n * 0.4 + 0.6)] } : o.skin ? { c: o.skin } : o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
         this.u('gauge', 'u_rd', hex(o.red) || [0.92, 0.22, 0.25]);
         this.u('gauge', 'u_v', p ? [0, Math.min(1, rpm), Math.min(1, rpm), 0] : [v.a, v.b, v.m, v.regen]); this.u('gauge', 'u_w', p ? [1, rpm, -1, 0] : [v.width, v.power, v.pulse, v.electric]);
         this.u('gauge', 'u_k', [ZERO, f.redline / MAXR, this.kind === 'dial' ? 1 : 0.62, v.phase]); this.u('gauge', 'u_al', [o.bright]);
