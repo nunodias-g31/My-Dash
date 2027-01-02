@@ -1,16 +1,45 @@
 # My Dash
 
-Painéis e HUD próprios para o BMW G31 530e (iDrive 7, MGU), mais as apps abertas que lhes servem de base e de ponto de partida para remakes.
+**Personal BMW G31 530e plug-in hybrid project — iDrive 7 / MGU**
 
-| Pasta | O que é | Origem | Licença |
+My Dash is an independently maintained personal-use dashboard and head-up display (HUD) remake and integration project. It was created for the author's own BMW G31 530e hybrid, not as a commercial product or an official BMW application.
+
+It is **not an unmodified copy, repackaging or rebranding of any single existing application**. My Dash has its own application identity (`my_dash`), original dashboard and HUD designs, hybrid-specific features, settings and integration logic. It also deliberately reuses and adapts open-source components and selected themes from other projects under their respective licences. It is not a clean-room implementation, and no ownership of upstream code, artwork or designs is claimed.
+
+The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.11.0, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
+
+## Respect for upstream projects
+
+My Dash is intended to complement, not replace or impersonate, the existing iDrive application ecosystem.
+
+- **BCS CLUSTER:** the five selected BCS themes retain their original visual identity and rendering approach as closely as possible. They are credited as BCS designs, not My Dash originals. The adaptations include BMW warning and driver-assistance overlays, plug-in hybrid instrumentation, localisation, startup integration and other compatibility changes. Certain logos, branded artwork and themes with unconfirmed distribution rights are excluded. The changes are documented in the [application's NOTICE](apps/my_dash/NOTICE) and [BCS import script](apps/my_dash/tools/import_bcs.js).
+- **Redline:** the HUD engine, existing HUD layouts and related features are credited to the upstream Redline project; My Dash adds its own HUD designs and hybrid-specific integration.
+- **Cluster Themes:** the selected layouts and their rendering code are credited to bimmer-lab.
+- **Rendering infrastructure:** My Dash uses the existing shared `cluster-render` and `idrive7-renderd` infrastructure and the upstream rendering protocol. Its application and theme clients have their own identities, without requesting exclusive ownership of the BCS panel in the imported theme path. The intention is coexistence with other applications, not a dedicated exclusive rendering channel that blocks or disables them. Concurrent overlays on the same display may still conflict; compatibility with every application has not been validated.
+
+The project is independent and is not affiliated with, endorsed by or sponsored by BMW AG, BCS Automotive Solutions, Redline's authors, bimmer-lab, Robert Nisipeanu or any other upstream contributor. Their names are used for identification and attribution. All third-party copyright and trademark rights remain with their respective holders.
+
+## Repository contents and licences
+
+| Path | Description | Upstream source | Licence |
 |---|---|---|---|
-| `apps/my_dash` | A nossa app: 21 painéis com arranque próprio, leituras de híbrido e HUD com os esquemas e funções do Redline (só testada em simulador) | deste repositório, com temas do BCS CLUSTER e do Cluster Themes | GPL-3.0-or-later; partes de terceiros em `apps/my_dash/NOTICE` |
-| `apps/*` (as outras), `kit`, `deploy`, `third_party` | 16 apps e o kit para as construir | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | MIT (`LICENSE-idrive7-apps`); o que tem licença própria traz-na na pasta |
-| `idrive-apps` | Maps on cluster, `cluster-render` e `waze-on-cluster` | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | ver `idrive-apps/LICENSE` e `idrive-apps/LICENSES` |
+| [`apps/my_dash`](apps/my_dash) | My Dash: 21 dashboard skins, 19 HUD layouts, hybrid instrumentation and driver-assistance integration | Original My Dash contributions and adaptations from BCS CLUSTER, Redline and Cluster Themes | [GPL-3.0-or-later](apps/my_dash/LICENSE); third-party terms in [NOTICE](apps/my_dash/NOTICE) |
+| `apps/*` (other apps), `kit`, `deploy`, `third_party` | Imported applications and build kit | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | [MIT](LICENSE-idrive7-apps), with component-specific licences where applicable |
+| `idrive-apps` | Maps on cluster, cluster-render and waze-on-cluster | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | See [LICENSE](idrive-apps/LICENSE) and [LICENSES](idrive-apps/LICENSES) |
 
-As versões importadas estão em [UPSTREAM.md](UPSTREAM.md). A documentação original do kit está em `docs/idrive7-apps`.
+Additional upstream sources: [BCS Automotive Solutions / bcs-apps](https://github.com/bcs-asia/bcs-apps) (the selected GPL-3.0-or-later BCS CLUSTER components) and [bimmer-lab / apps](https://github.com/bimmer-lab/apps) (MIT). Imported repository revisions are recorded in [UPSTREAM.md](UPSTREAM.md); the original kit documentation is in [docs/idrive7-apps](docs/idrive7-apps).
 
-## Ao refazer uma app
-- Dar-lhe um `id` novo em `app.json` e o mesmo nome à pasta, para não substituir a original no carro.
-- Manter a licença e os créditos de origem.
-- Nunca enviar para aqui a pasta `oap-sdk` nem ficheiros `.mgu`: contêm software da BMW.
+This project's personal-use motivation describes its development scope; it does not impose additional restrictions on the rights granted by the applicable open-source licences. Third-party licence texts and copyright notices must be retained. No permission is implied for proprietary software, third-party trademarks, artwork or other assets outside those licences.
+
+## Experimental status and safety
+
+My Dash is experimental and is not a certified instrument cluster or driver-assistance system. Its aim is to preserve the original BMW information and give factory warnings priority. This behaviour, including fault and communication-loss handling, still needs validation. Do not rely on the experimental displays for driving or safety-critical information; keep the original BMW displays available. See the [application README](apps/my_dash/README.md) for requirements, known limitations and the current testing status.
+
+## Contribution and distribution guidelines
+
+- Give each new application a unique ID in `app.json` and a matching folder name so it does not overwrite the original application.
+- Preserve upstream copyright notices, licence files, attribution and change records. Respect the separate terms applying to each component.
+- Do not upload proprietary BMW software, the `oap-sdk` directory, `.mgu` files, confidential data or assets for which distribution rights have not been established.
+- Do not present upstream work as original My Dash work or imply endorsement by another project.
+
+If a copyright holder or upstream maintainer identifies a specific attribution, licensing or asset concern, please contact the repository maintainer through GitHub with the relevant file or path so that it can be reviewed and, where necessary, corrected.
