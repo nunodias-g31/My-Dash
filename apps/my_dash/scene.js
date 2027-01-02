@@ -122,21 +122,20 @@ class PanelScene extends Layers {
         const N = (n, f) => (typeof n === 'number' && isFinite(n) ? f(n) : null), str = (n, f) => { const r = N(n, f); return r === null ? DASH : String(r); }, w = (n) => Math.max(0, Math.min(1, n || 0));
         const deg = (c) => Math.round(o.fahrenheit ? c * 9 / 5 + 32 : c), T = (c) => str(c, (n) => deg(n) + '°'), km = (n) => Math.round(mph ? n * 0.621371 : n), bar = (b) => (o.press === 'psi' ? String(Math.round(b * 14.5038)) : o.press === 'kpa' ? String(Math.round(b * 100)) : b.toFixed(1));
         const pf = { ps: 1.35962, hp: 1.34102, kw: 1 }[o.power] || 1.35962, kw = x.torque === null || el ? null : x.torque * v.rpm / 9549, soc = d.soc === null ? 0 : d.soc / 100;
-        this.u('art', 'u_a', [Math.min(1, v.speedRaw / 260) * open, v.signed * open, v.rpm / MAXR * open, v.electric]);
+        this.open = open; this.redAt = o.redline / MAXR; this.nightAt = o.night ? 1 : 0; this.gAt = x.g; this.ready = true;
         this.u('art', 'u_b', [soc * open, (d.fuel || 0) * open, bright, this.mapA * w((v.intro - 0.74) / 0.26)]);      // (o mapa abre no fim do arranque)
-        this.u('art', 'u_c', [x.g[0], x.g[1], v.phase, MODE_NO[v.mode] || 0]);
         this.u('art', 'u_e', [o.strip ? 1 : 0, v.intro, x.lights.flash && !el ? 1 : 0, el ? w(Math.abs(v.signed)) : x.lights.count]);
         let slide = 0;
         if (def.history) {        // uma amostra a cada 0,4 s; o gráfico desliza entre duas
             this.histT += dt;
             while (this.histT >= 0.4) { this.histT -= 0.4; this.hist.push([Math.min(1, v.speedRaw / 200), el ? v.signed : v.rpm / MAXR]); this.hist.shift(); }
-            slide = this.histT / 0.4;
+            slide = this.histT / 0.4; this.slideAt = Date.now();
             this.u('art', 'u_h', [].concat.apply([], this.hist.slice(1)), { type: 'vec4' });
         }
         if (def.curve) this.u('art', 'u_h', x.curve.uniform({ kw: 200, nm: 500 }), { type: 'vec4' });
         if (def.g) { const t = []; for (let i = 0; i < 12; i++) { const q = (o.trail && x.trail[i]) || x.g; t.push(q[0], q[1]); } this.u('art', 'u_g', t, { type: 'vec4' }); this.u('art', 'u_gm', x.gMax.map((n) => Math.min(1, n))); }
         this.ink = o.night && def.inkN ? def.inkN : def.ink;
-        this.u('art', 'u_d', [v.speedRaw, o.night ? 1 : 0, o.redline / MAXR, slide]); this.u('art', 'u_ac', v.pal.accent);
+        this.slide = slide; this.u('art', 'u_ac', v.pal.accent); this.move(v);
 
         const ty = x.tyres || { p: {}, tgt: {}, t: {} }, K = ['FL', 'FR', 'RL', 'RR'], GR = { 'SPOT ON': 'PERFEITA', EARLY: 'CEDO', LATE: 'TARDE', LIMITER: 'LIMITE', 'COLD REV': 'MOTOR FRIO' };
         const say = {
@@ -194,6 +193,12 @@ class PanelScene extends Layers {
         this.text('signNo', d.limit === null ? [] : row(F, chars('S', d.limit), 46, 46 + 0.36 * 34, 0.5, 0, 25 / Math.abs(F.g.S0[5])), [0.07, 0.07, 0.07], a);
         const wa = d.warnings && !o.assist && !(o.strip && !def.warn) ? v.show : 0;
         this.u('warn', 'u_p', [wa]); this.text('warnNo', d.warnings ? row(F, chars('S', d.warnings), 8, 36) : [], [1, 0.74, 0.16], wa);
+    }
+    /** Só o que se mexe: chamado 60 vezes por segundo; o resto (draw), 30. */
+    move(v) {
+        if (!this.ready) return; const k = this.open, g = this.gAt;
+        this.u('art', 'u_a', [Math.min(1, v.speedAt / 260) * k, v.signed * k, v.rpm / MAXR * k, v.electric]); this.u('art', 'u_c', [g[0], g[1], v.phase, MODE_NO[v.mode] || 0]);
+        this.u('art', 'u_d', [v.speedAt, this.nightAt, this.redAt, this.def.history ? Math.min(1, this.slide + (Date.now() - this.slideAt) / 400) : this.slide]);
     }
     /** A música a tocar: uma imagem pequena, enviada só quando muda. */
     song(m, alpha) {

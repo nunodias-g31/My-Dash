@@ -3,6 +3,7 @@
  * O que a Maré mostra, a partir dos sinais do carro: sem desenho nem ligações, para se poder testar sozinho.
  *   const m = new Model();  m.set({ speed, rpm, drive, regen, mode, oil, ready })  m.step(dt) -> o que desenhar
  */
+const { Chase } = require('./chase');
 const MAXR = 7000;
 const ENGINE_RPM = 400;                     // abaixo disto o motor está parado
 const ZERO = 0.30;                          // o zero elétrico na fita (à esquerda: recuperação)
@@ -55,14 +56,16 @@ class Model {
     constructor() {
         this.in = { speed: null, rpm: null, drive: 0, regen: 0, mode: null, oil: null, ready: false };
         this.p = 0; this.r = 0; this.mix = 1; this.phase = 0; this.pulse = 9; this.boot = 0; this.was = false; this.pal = PALETTES.hy;
-        this.modeWas = null; this.motion = 1;
+        this.modeWas = null; this.motion = 1; this.chase = { p: new Chase(-1, 1), r: new Chase(0, 9000), s: new Chase(0, 320) }; this.s = 0;
     }
     set(o) { Object.keys(o).forEach((k) => { if (o[k] !== undefined) this.in[k] = o[k]; }); }
     /** O arranque do painel; now: já completo (em andamento, ou arranques desligados). */
     restart(now) { this.boot = now ? 9 : 0; }
     engine() { return isNum(this.in.rpm) && this.in.rpm > ENGINE_RPM; }
 
-    step(dt) {
+    /* now: para os testes */
+    step(dt, now) {
+        const t = now || Date.now();
         const i = this.in, on = this.engine(), mode = i.mode || 'hy', target = PALETTES[mode === 'bc' ? 'hy' : mode], k = Math.min(1, dt * 4);
         const blend = (a, b) => a.map((x, n) => (Array.isArray(x) ? blend(x, b[n]) : mix(x, b[n], k)));
         this.pal = { c: blend(this.pal.c, target.c), accent: blend(this.pal.accent, target.accent), tint: blend(this.pal.tint, target.tint) };
@@ -70,8 +73,10 @@ class Model {
         if ((on && !this.was) || (this.modeWas && mode !== this.modeWas)) this.pulse = 0;
         this.was = on; this.modeWas = mode;
         const net = (i.regen > 0.01 && !(i.drive > 0.01)) ? -i.regen : i.drive || 0;
-        this.p += (net - this.p) * Math.min(1, dt * 10);
-        this.r += ((on ? i.rpm : 0) - this.r) * Math.min(1, dt * 14);
+        // (chase.js: o movimento entre leituras; o filtro curto apaga o degrau de o motor ligar ou parar)
+        this.p += (this.chase.p.at(net, t) - this.p) * Math.min(1, dt * 30);
+        this.r += (on ? this.chase.r.at(i.rpm, t) - this.r : -this.r) * Math.min(1, dt * (on && this.r > ENGINE_RPM ? 60 : 14)); if (!on) this.chase.r.reset();
+        this.s = isNum(i.speed) ? this.chase.s.at(Math.max(0, i.speed), t) : (this.chase.s.reset(), 0);
         this.mix += ((on ? 0 : 1) - this.mix) * Math.min(1, dt * 4);
         this.phase = (this.phase + dt * this.motion * ((i.speed || 0) / 45 + Math.abs(this.p) * 1.3)) % 6283.1853;    // volta certa: sem salto
         return this.view();
@@ -95,7 +100,7 @@ class Model {
             width: ease(0, 1.1, this.boot), pulse: this.pulse < 0.95 ? this.pulse / 0.95 * 1.2 - 0.1 : -1,
             show: ease(1.7, 2.6, this.boot), intro: clamp(this.boot / 3, 0, 1), pal: this.pal,
             speed: isNum(i.speed) ? Math.round(Math.max(0, i.speed)) : null,
-            signed: p, mode: i.mode || 'hy', gLat: i.gLat || 0, gLong: i.gLong || 0, speedRaw: isNum(i.speed) ? Math.max(0, i.speed) : 0, rpm: this.r,
+            signed: p, mode: i.mode || 'hy', gLat: i.gLat || 0, gLong: i.gLong || 0, speedRaw: isNum(i.speed) ? Math.max(0, i.speed) : 0, speedAt: this.s, rpm: this.r,
             status: on ? 'Motor a gasolina' : recup ? 'A recuperar' : i.ready && standing ? 'Pronto' : 'Elétrico',
             percent: on ? null : Math.round(Math.abs(p) * 100), recup,
             oil: on && isNum(i.oil) ? Math.round(i.oil) : null,

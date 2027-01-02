@@ -20,7 +20,7 @@ const { OURS } = require('./hud-draw'), HudColours = require('./hud_colours'), {
 const Extras = require('./extras');
 const Redline = require('./redline'), Film = require('./film');
 
-const TICK_MS = 33, MAP_STATUS = '/run/waze-on-cluster/status.json';
+const BEAT_MS = 1000 / 60, MAP_STATUS = '/run/waze-on-cluster/status.json';
 const SOCKET = '/dev/shm/cluster-render/render.sock', BCS_SOCKET = '/dev/shm/bcs-nav-render/render.sock';
 const DEMO = [[0, 0], [2, 0], [9, 50], [15, 50], [23, 105], [33, 120], [38, 120], [45, 50], [51, 0], [54, 0]], DEMO_S = 54;
 const RATIO = [0, 118, 72, 48, 36, 28, 23, 19, 15.5];      // rpm por km/h em cada mudança, só para a demonstração
@@ -237,8 +237,17 @@ function engine(ctx) {
         return mapIs;
     }
 
-    let hudWas = false;
-    const timer = setInterval(() => {
+    let hudWas = false, lastE = {}, gaugeO = null, trackO = null;
+    /*
+     * 60 passos por segundo, contados de um compasso certo (um atraso não empurra os seguintes): num, o ciclo inteiro; no outro, só o que se mexe
+     * (as agulhas, a faixa da potência, o mostrador do HUD), com os valores do carro já lidos. Tudo numa só mensagem por passo.
+     */
+    function moving_() {
+        const now = Date.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; if (failed || guard.drop()) return;
+        const v = model.step(dt), el = elNow = power(v, lastE, dt); if (gaugeO) gauge.tick(v, gaugeO);
+        if (!shown || !cr || !cr.ready || shown !== want.panel) return; if (trackO) track(el, LIST[shown] ? ext.top(shown, el.max) : el.max, trackO[0], LIST[shown] ? trackO[1] : v.show); if (!LIST[shown] && scene && !filming()) scene.move(v);
+    }
+    function full() {
         try {
             const now = Date.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
             const c = car.data(), demoOn = !!get('demoDrive') && !moving() && !c.demo;      // nunca por cima de um carro em andamento
@@ -259,10 +268,10 @@ function engine(ctx) {
             hudWas = !!want.hud;
             model.motion = { calm: 0.5, normal: 1, lively: 1.8 }[get('motion')] || 1;
             const v = model.step(dt), d = rl.data(), e = rl.extras(), boost = rl.boost();
-            const el = elNow = power(v, e, dt);
+            const el = elNow = power(v, e, dt); lastE = e; trackO = null;
             if (BENCH && process.env.MYDASH_INTRO) { v.intro = Number(process.env.MYDASH_INTRO); v.show = 0; }      // (simulador: fixar o arranque num instante)
             fitting(now, dt); Fit.free(() => assistants(now, v, d, (Number(get('pBright')) || 100) / 100));
-            gauge.tick(v, { max: Number(get('evMax')) || 80, skin: get('hColor') === 'skin' ? HudColours.gauge(get('panelOn') ? want.panel : null) : null, color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
+            gaugeO = { max: Number(get('evMax')) || 80, skin: get('hColor') === 'skin' ? HudColours.gauge(get('panelOn') ? want.panel : null) : null, color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 }; gauge.tick(v, gaugeO);
 
             // contas da viagem, sempre a andar
             const flip = [get('gFlipLat') ? -1 : 1, get('gFlipLong') ? -1 : 1], gr = [(e.gLat || 0) * flip[0], (e.gLong || 0) * flip[1]], R = Number(get('gRange')) || 1.2, g = [gr[0] / R, gr[1] / R];
@@ -288,7 +297,7 @@ function engine(ctx) {
                 // a bateria, a autonomia elétrica e a potência, lidas uma vez e iguais para todos os temas
                 const inf = demoOn ? DEMO_INFO(now) : data.view(now, 46), hv = { soc: inf.soc, far: inf.erange, gain: el.kw < -1, pct: Math.round(el.kw), max: el.max, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
                 if (shown[0] === 'c') { if (!badge && cr.ready) badge = new HybridBadge(cr); if (badge) badge.draw(hv, v.pal.accent, (Number(get('pBright')) || 100) / 100); }
-                track(el, ext.top(shown, el.max), cr.ready && ext.ready() && !(veil && (veil.film || veil.b < 0.9)));
+                trackO = [cr.ready && ext.ready() && !(veil && (veil.film || veil.b < 0.9))]; track(el, ext.top(shown, el.max), trackO[0]);
                 const why = ext.tick({ hv, ev: el, assist: get('asPanel') !== false, cc: assist.control(now), id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
                 if (why) { failed = 'o cluster-render não desenhou: ' + why; log.warn(failed); }
                 return;
@@ -301,10 +310,17 @@ function engine(ctx) {
             };
             scene.map(!!get('mapOn') && mapShowing(now));
             scene.draw(v, demoOn ? DEMO_INFO(now) : data.view(now, Number(get('tank')) || 46), Object.assign(options(get, now), { redline: rl.redline() }), dt, x, el);
-            track(el, el.max, v.show > 0.5, v.show);
+            trackO = [v.show > 0.5]; track(el, el.max, v.show > 0.5, v.show);
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
-    }, TICK_MS);
-    process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
+    }
+    let beat = Date.now(), odd = false, timer = null;
+    const corked = (c, fn) => { const k = c && c.sock, one = k && k.cork && k.uncork; if (one) k.cork(); try { fn(); } finally { if (one) k.uncork(); } };
+    const pump = () => {
+        odd = !odd; corked(cr, () => corked(gauge.cr !== cr ? gauge.cr : null, () => { if (odd) full(); else { try { moving_(); } catch (e) { log.error('falha ao mover: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); } } }));
+        const now = Date.now(); beat = beat + 2 * BEAT_MS < now || beat > now + BEAT_MS ? now + BEAT_MS : beat + BEAT_MS; timer = setTimeout(pump, Math.max(1, Math.round(beat - now)));
+    };
+    timer = setTimeout(pump, BEAT_MS);
+    process.on('exit', () => { clearTimeout(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
     /* uma linha para o menu: porque é que o painel não se vê, ou qual está */
     function status() {
         if (!shown || !cr) return said; if (!cr.ready) return there(SOCKET) ? 'À espera do cluster-render' : said;

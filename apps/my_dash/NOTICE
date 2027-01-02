@@ -437,3 +437,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+2027-01-02, My Dash 0.12.5: ct_hud.js ticks 60 times a second instead of 20, and its revs and speed move with chase.js; hud.js draws at 60 by default and its
+movement between readings is chase.js's. chase.js uses follow() of bcs_glide.js (Copyright (C) 2026 BCS Automotive Solutions, GPL-3.0-or-later).

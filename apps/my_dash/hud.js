@@ -33,6 +33,7 @@
  * "HUD position and size"; hudLead (also the screen's lights). README.md lists them.
  */
 const fs = require('fs');
+const { Chase } = require('./chase');
 const path = require('path');
 const { Canvas, withAlpha } = require('./kit/canvas');
 // the drawing: layouts, palettes, readouts (hud-draw.js); this file decides what to show and when
@@ -54,7 +55,7 @@ try { ClusterRender = require('./cluster_render_client').ClusterRender; } catch 
 // the tach image (400x130); where it sits at 100 % is the scene's (SCENE below)
 const IW = 400, IH = 130;
 // frames a second: setting "hudFps" (10 / 20 / 30); the layer is made for the most, the timer paces it
-const FPS_MAX = 60, FPS_DEFAULT = 30;
+const FPS_MAX = 60, FPS_DEFAULT = 60;
 const READOUT_MS = 250;          // the readouts row is refreshed at most this often
 const START_LOOK_MS = 30000;
 const ELEC_ON_MS = 3000, ELEC_OFF_MS = 2000;   // a hybrid's engine off this long: the electric setup; running this long: back     // after a head-unit start: how long the standing HUD app is looked for
@@ -1232,7 +1233,7 @@ function start(ctx, src) {
         const sp = src.shiftPoint(d.oil, d.gear), redline = src.redline();
         // the lights count into the shift and flash for it, early by the reaction time; 5 Hz flash
         const was = cueState.on, lead = leadMs();
-        const show = glide(smooth(d.rpm, now, Math.min(redline - 50, src.maxRpm())), now);
+        const show = glide(smooth(d.rpm, now), now, Math.min(redline - 50, src.maxRpm()));
         const cue = shiftCue(cueState, d.rpm, now, sp.rpm, redline, lead, d.gear, show, o.rev);
         // the reaction time is learned only from flashes the driver could see: lights on, HUD shown (not from the
         // plain rev bar's flash at the redline: it has no lead)
@@ -1285,17 +1286,9 @@ function start(ctx, src) {
         return ro.v;
     }
 
-    /*
-     * The car sends rpm 10-20 times a second; the HUD draws up to 30. Between two samples the bar is
-     * moved on along the last climb (or fall), for at most 1.2 sample intervals and 150 ms, so it
-     * moves smoothly instead of in steps; a new sample replaces the estimate. A gap over 300 ms is
-     * no climb, nor is a jump faster than 8000 rpm/s (a glitch, not a climb); after the window the
-     * real reading is drawn (revs held on the point must not run on into the limiter), and the
-     * estimate never goes past the redline. Also measured: how often samples come (logged once, then every 10 minutes).
-     */
+    /* (My Dash) How often the car's rpm comes: logged once, then every 10 minutes. The movement between two readings is glide's. */
     const sm = { r: null, t: 0, rate: 0, dt: 0, n: 0, logged: 0 };
-    function smooth(rpm, now, max) {
-        // max: the redline (the estimate stops there; the real reading may be above it)
+    function smooth(rpm, now) {
         if (!isNum(rpm)) { sm.r = null; return rpm; }
         if (rpm !== sm.r || now - sm.t >= 500) {
             const dt = now - sm.t;
@@ -1309,17 +1302,17 @@ function start(ctx, src) {
             }
             return rpm;
         }
-        const win = Math.min(sm.dt ? sm.dt * 1.2 : 100, 150);
-        if (Math.abs(sm.rate) < 200 || now - sm.t > win) return rpm;
-        const est = clamp(Math.round(rpm + sm.rate * (now - sm.t) / 1000), 0, Math.max(rpm, max || 9000));
-        return sm.rate > 0 ? Math.max(rpm, Math.min(est, max || 9000)) : est;
+        return rpm;
     }
-    /* Fluidez (hudGlide): o desenhado aproxima-se do valor em vez de saltar para ele: 'direct' sem espera, 'normal' 35 ms, 'soft' 90 ms. Os alertas e as luzes usam sempre o valor do carro. */
-    const gl = { v: null, t: 0 };
-    function glide(rpm, now) {
-        const ms = { direct: 0, normal: 35, soft: 90 }[settings.get('hudGlide')], dt = now - gl.t; gl.t = now;
-        if (!isNum(rpm) || !ms || gl.v === null || dt > 300 || dt < 0) { gl.v = isNum(rpm) ? rpm : null; return rpm; }
-        gl.v += (rpm - gl.v) * (1 - Math.exp(-dt / ms)); if (Math.abs(rpm - gl.v) < 4) gl.v = rpm; return Math.round(gl.v);
+    /*
+     * Fluidez (hudGlide): 'direct' o valor do carro, tal como chega; 'normal' o movimento entre leituras (chase.js); 'soft' o mesmo, com mais 60 ms de suavidade.
+     * Nunca passa da linha vermelha por conta própria (max). Os alertas e as luzes usam sempre o valor do carro.
+     */
+    const gl = { v: null, t: 0, c: new Chase(0, 9000) };
+    function glide(rpm, now, max) {
+        const how = settings.get('hudGlide'), dt = now - gl.t; gl.t = now; if (!isNum(rpm) || how === 'direct') { gl.c.reset(); gl.v = null; return rpm; }
+        const x = Math.min(gl.c.at(rpm, now), Math.max(rpm, max || 9000)); if (how !== 'soft' || gl.v === null || dt > 300 || dt < 0) gl.v = x; else gl.v += (x - gl.v) * (1 - Math.exp(-dt / 60));
+        return Math.round(gl.v);
     }
     const fps = () => { const v = num('hudFps', FPS_DEFAULT); return v >= 60 ? 60 : v >= 45 ? 45 : v >= 30 ? 30 : v >= 20 ? 20 : 10; };
 

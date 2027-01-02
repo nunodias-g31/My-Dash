@@ -262,6 +262,7 @@
 const fs = require('fs');
 const path = require('path');
 const sensors = require('./ct_sensors');
+const { Chase } = require('./chase');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client.js');
 const Layouts = require('./ct_layouts');
 const { THEMES, M_STRIPE, LIGHTS, VERDICT, color } = require('./ct_hud_themes');
@@ -308,7 +309,7 @@ const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 3
 const MAP_SLOT = [416, 120, 1088, 480];
 const PIXEL_BYTES = 16 * 1024 * 1024;   // cluster-render's pixel memory for every app's images together (CompositorLimits.pixel_bytes)
 const SHEET_AREA_FRAC = 4;       // the first sheet size limit: 1/4 of the target area (see the header)
-const TICK_MS = 50;              // 20 Hz: shift bar and gauges
+const TICK_MS = 1000 / 60;       // (My Dash: was 50, 20 Hz) shift bar and gauges; a value that stands still sends nothing
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const TARGET_SIZES = { hud: [800, 480], panel: [1920, 720] };
 const MODE_KEY = { comfort: 'inComfort', sport: 'inSport', eco: 'inEco' };
@@ -1741,6 +1742,9 @@ class HudApp {
         return Object.prototype.hasOwnProperty.call(d, name) ? d[name] : null;
     }
 
+    /** (My Dash) The needle's speed: moved between the car's readings (chase.js). The digits stay the car's own. */
+    _speedNow() { return (this.chaseS = this.chaseS || new Chase(0, 400)).at(this._raw('speed'), Date.now()); }
+
     /** Where the red and orange marks start on a rev scale that ends at `max` rpm, as fractions 0..1: red from the
      *  redline, but always covering at least the last 500 rpm (the M40i's scale ends right at its 7000 redline),
      *  orange over the 700 rpm before the red. */
@@ -2674,7 +2678,7 @@ class HudApp {
         const dt = this.lastTickT ? Math.min(500, now - this.lastTickT) : 0;
         this.lastTickT = now;
         if (!isNum(raw)) { this.rpmF = null; this.rpmShown = null; return; }
-        this.rpmF = isNum(this.rpmF) ? this.rpmF + (raw - this.rpmF) * (1 - Math.exp(-dt / 120)) : raw;
+        this.rpmF = (this.chaseR = this.chaseR || new Chase(0, 12000)).at(raw, now);      // (My Dash: was a 120 ms filter; chase.js)
         if (!isNum(this.rpmShown) || Math.abs(this.rpmF - this.rpmShown) >= 40) this.rpmShown = Math.max(0, Math.round(this.rpmF / 50) * 50);
     }
 
@@ -2810,7 +2814,7 @@ class HudApp {
         } else if (w.type === 'ribbon') {
             const rpm = this._raw('rpm');
             const v = isNum(rpm) ? Math.min(1, Math.max(0, rpm / this._barMax())) : 0;
-            const q = Math.round(v * 400) / 400;                    // 400 steps along the line: smooth, few messages
+            const q = Math.round(v * 2000) / 2000;                  // (My Dash: was 400 steps) finer than a pixel
             const key = q + (this.flash ? 'f' : '');
             if (!force && key === x.last) return;
             x.last = key;
@@ -2837,7 +2841,7 @@ class HudApp {
             let raw = sig ? this._raw(sig) : null;
             if (ab && isNum(raw)) raw = Math.abs(raw);
             const v = isNum(raw) && mx !== mn ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
-            const q = Math.round(v * 200) / 200;
+            const q = Math.round(v * 1000) / 1000;
             const pk = w.peak ? this._peakHold(x, q, now, w.peak) : -1;
             const key = q + '|' + pk;
             if (!force && key === x.last) return;
@@ -2846,8 +2850,8 @@ class HudApp {
             if (w.peak) x.c.uniform(x.ref, 'u_peak', [pk > q ? pk : -1]);
         } else if (w.type === 'sdash') {
             const us = this.setting('units') === 'us';
-            const sp = this._raw('speed'), rpm = this._raw('rpm'), fuel = this._raw('fuel'), oil = this._raw('oil');
-            const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 500) / 500;
+            const sp = this._speedNow(), rpm = this._raw('rpm'), fuel = this._raw('fuel'), oil = this._raw('oil');
+            const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 5000) / 5000;
             const vals = [
                 q(isNum(sp) ? scaleFrac(us ? sp * 0.621371 : sp, SPEED_SCALE[us ? 'us' : 'metric']) : 0),
                 q(isNum(rpm) ? rpm / (w.rpmMax || 8000) : 0),
@@ -2859,7 +2863,7 @@ class HudApp {
                 const now = Date.now(), dt = x.roadT ? Math.min(1, (now - x.roadT) / 1000) : 0;
                 x.roadT = now;
                 x.roadPhase = ((x.roadPhase || 0) + (isNum(sp) ? Math.max(0, sp) / 3.6 : 0) * dt / ROAD_DASH_M) % 1;
-                vals.push(Math.round(x.roadPhase * 64) / 64);
+                vals.push(Math.round(x.roadPhase * 256) / 256);
             }
             const key = vals.join('|');
             if (!force && key === x.last) return;
@@ -2870,7 +2874,7 @@ class HudApp {
             x.c.uniform(x.ref, 'u_fuel', [vals[2]]);
             x.c.uniform(x.ref, 'u_oil', [vals[3]]);
         } else if (w.type === 'vdash') {
-            const T = w.tach, q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 400) / 400;
+            const T = w.tach, q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 2000) / 2000;
             const frac = (g) => { const v = g && g.signal ? this._raw(g.signal) : null; return isNum(v) ? q((v - g.min) / (g.max - g.min)) : 0; };
             const rpm = this._raw('rpm');
             const rings = [0, 1, 2, 3].map((i) => (w.rings || [])[i]), bars = [0, 1, 2].map((i) => (w.bars || [])[i]);
@@ -2892,8 +2896,8 @@ class HudApp {
             x.c.uniform(x.ref, 'u_prog', x.prog.concat([pv]));
         } else if (w.type === 'mview') {
             const us = this.setting('units') === 'us';
-            const sp = this._raw('speed'), rpm = this._raw('rpm'), fuel = this._raw('fuel'), oil = this._raw('oil');
-            const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+            const sp = this._speedNow(), rpm = this._raw('rpm'), fuel = this._raw('fuel'), oil = this._raw('oil');
+            const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 5000) / 5000;
             const vals = [q(isNum(sp) ? (us ? sp * 0.621371 : sp) / MVIEW_SPEED[us ? 'us' : 'metric'] : 0),
                 q(isNum(rpm) ? rpm / MVIEW_RPM : 0), q(isNum(fuel) ? fuel : 0), q(isNum(oil) ? (oil - 50) / 100 : 0)];
             const key = vals.join('|');
