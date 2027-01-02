@@ -4,7 +4,7 @@
 
 My Dash is a separate, independently maintained application (`my_dash`), combining original designs and hybrid-specific functionality with attributed, licensed open-source components. It is not an unmodified copy or a rebranding of any single existing application, nor is it a clean-room implementation.
 
-Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.12.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
+Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.12.1, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
@@ -93,7 +93,14 @@ The aim is to preserve the original BMW warning and assistance information rathe
 - `assist_draw.js` provides individual indicator designs for the 22 dashboard and 20 HUD layouts, with adjustable placement, size and colours. Warning colours and factory-display regions are protected by placement logic. Real-world layout and signal behaviour remain unverified.
 - The BCS-derived layouts retain the native BMW speed-limit sign when the corresponding setting is enabled. Availability of no-overtaking and other signs depends on the received vehicle data.
 
-**Known limitations, unchanged in v0.12.0:** older BMW display-data interfaces do not distinguish every critical cruise-control state correctly; stale cruise-control or no-overtaking data may persist after loss of updates; the new-content priority heuristic may stop exposing a persistent factory warning after its time window. These issues must be resolved and vehicle validation completed before any road use. Factory warning indicators, gear information and original safety systems must remain available. Never rely on My Dash as a replacement for them.
+**How stale and critical information is handled (since v0.12.1):**
+
+- **Critical states:** the critical state of the older display-data interface is treated as a driver alarm, like the newer one's take-over request. A lamp state My Dash does not recognise also gives the whole screen to BMW. An alarm from one source is not cancelled by another source, nor by silence; it ends when the same source reports another state or the car is switched off.
+- **Stale data:** signals that can be re-read are read again every four seconds and expire shortly after they stop answering (10 s for cruise control, 15 s for signs). Signals that only report changes are dropped when their vehicle service becomes unavailable.
+- **BMW content:** anything in the cluster's slots that My Dash does not know keeps the whole screen with BMW for as long as it is there, including content already present at start-up. There is no time window. If the renderer stops reporting the slots for five seconds, BMW's display is shown too.
+- **Accepting a view:** some ordinary BMW views are not in the known list, so on a first drive the dashboard may wait. *Assistants > BMW priority* shows the identifier and lets the driver accept it as a normal view, only when parked and with no active Check Control message. The seat-belt warning can never be accepted.
+
+**Remaining limitations:** when only the FASuS interface reports cruise control, a critical state cannot be told from an active one, and a lost update is noticed only if the service itself goes away. Lane, collision and hands-on-wheel states have no verified signal. Warnings drawn by the instrument cluster itself are expected to take My Dash off the screen through the cluster's own slot lock, as documented by the renderer project; this has not been verified on the target car. Vehicle validation must be completed before any road use. Factory warning indicators, gear information and original safety systems must remain available. Never rely on My Dash as a replacement for them.
 
 ## Rendering and compatibility
 

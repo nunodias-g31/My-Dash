@@ -90,7 +90,7 @@ GROUP = 'Assistentes'
 flag('asPanel', 'Ícones no painel', True)
 flag('asHud', 'Ícones no HUD', True)
 choice('asWin', 'Imagem da BMW ao centro (faixas, carro à frente, pedidos)', 'auto', [('auto', 'Com a condução assistida ativa'), ('alert', 'Só em avisos')])
-flag('bcTaps', 'Botão BC: 5 toques mudam de painel', True, hidden=True); flag('bcHold', 'Botão BC: 5 segundos mudam de HUD', True, hidden=True); add('fitP', 'fitP', 'object', {}, hidden=True); add('bcP', 'bcP', 'object', {}, hidden=True); add('bcH', 'bcH', 'object', {}, hidden=True); add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
+flag('bcTaps', 'Botão BC: 5 toques mudam de painel', True, hidden=True); flag('bcHold', 'Botão BC: 5 segundos mudam de HUD', True, hidden=True); add('fitP', 'fitP', 'object', {}, hidden=True); add('bmwOk', 'bmwOk', 'object', {}, hidden=True); add('bcP', 'bcP', 'object', {}, hidden=True); add('bcH', 'bcH', 'object', {}, hidden=True); add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
 GROUP = 'Painel: avisos'
 flag('smartTemps', 'Cor nas temperaturas frias e a aquecer', True)
 num('warnOil', 'Aviso do óleo', 130, [0, 110, 115, 120, 125, 130, 135, 140, 145, 150], '°C', {'0': 'Desligado'})
@@ -175,7 +175,7 @@ for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
 app = dict(id='my_dash', title='My Dash', description='21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.12.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+           version='0.12.1', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_PREV', 'Página anterior'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]

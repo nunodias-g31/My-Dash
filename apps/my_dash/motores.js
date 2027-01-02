@@ -71,7 +71,7 @@ class Bcs {
         }
         const d = q.demo ? this.demoNow(q) : this.car.now(this.units());
         if (!q.demo) { const m = { ev: 'ELECTRIC', hy: 'HYBRID', bc: 'BATTERY' }[q.mode]; if (m) d.modeName = m; d.nm = q.electric ? 0 : d.nm; }
-        if (q.assist) d.cc = null;      // (os ícones dos assistentes são os do My Dash: assist_draw.js)
+        if (q.assist) d.cc = null; else if (!q.demo) d.cc = q.cc;      // (os ícones são os do My Dash; sem eles, o do tema com a nossa leitura, que não guarda dados antigos: assist.js)
         this.ev = q.ev; this.kwScale(d);
         const turbo = q.demo ? q.demo.boost : this.o.boost(); if (typeof turbo === 'number') d.boost = turbo;      // (o ID7 M deles não conhecia o sinal)
         // a bateria: a que o My Dash leu, se o tema não a reconheceu sozinho; o texto é o escolhido em "Híbrido"

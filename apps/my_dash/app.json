@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -2796,6 +2796,19 @@
     {
       "key": "fitP",
       "label": "fitP",
+      "type": "object",
+      "default": {},
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "bmwOk",
+      "label": "bmwOk",
       "type": "object",
       "default": {},
       "hidden": true,

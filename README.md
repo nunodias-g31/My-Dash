@@ -6,7 +6,7 @@ My Dash is an independently maintained personal-use dashboard and head-up displa
 
 It is **not an unmodified copy, repackaging or rebranding of any single existing application**. My Dash has its own application identity (`my_dash`), original dashboard and HUD designs, hybrid-specific features, settings and integration logic. It also deliberately reuses and adapts open-source components and selected themes from other projects under their respective licences. It is not a clean-room implementation, and no ownership of upstream code, artwork or designs is claimed.
 
-The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.12.0, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
+The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.12.1, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
 
 ## Development gallery
 

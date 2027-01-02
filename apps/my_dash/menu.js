@@ -309,6 +309,16 @@ function start(ctx, app) {
     function swatches(cv, t, y, list, cur, pick, x0, x1) { const w = (x1 - x0 - 6 * (list.length - 1)) / list.length, S = t.sel || t.accent; list.forEach((o, i) => { const x = x0 + i * (w + 6), sel = o[0] === cur; cv.roundRect(x, y, w, 40, 8, withAlpha('#ffffff', 0.06)); if (o[2]) cv.roundRect(x + 6, y + 6, w - 12, 8, 4, o[2]); let fs = 14; while (fs > 10 && cv.textWidth(o[1], fs, { font: 'bold' }) > w - 8) fs -= 0.5; cv.text(o[1], x + w / 2, y + (o[2] ? 32 : 26), fs, sel ? t.text : t.dim, { align: 'center', font: 'bold' }); if (sel) cv.strokeRoundRect(x, y, w, 40, 8, 2.5, S); cv.target(x, y, w, 40, () => { pick(o[0]); return render(); }, 'sw' + o[0], 8); }); }
 
     /* ---------- Assistentes ---------- */
+    /* o que a BMW tem no quadrante e não conhecemos: com o carro parado e sem avisos, o condutor pode dizer que é uma vista normal */
+    function bmwViews(cv, t, y) {
+        const b = app.bmw(), n = b.list.filter((q) => !q.alert)[0], ok = get('bmwOk') || {}, some = Object.keys(ok).length;
+        if (b.list.some((q) => q.alert)) { cv.text('O aviso do cinto está no quadrante: o ecrã é da BMW.', 40, y + 27, LAB, t.text, { font: 'bold' }); return; }
+        if (n) {
+            const hex16 = '0x' + n.id.toString(16), can = !app.moving() && !b.check; cv.text('A BMW mostra ' + hex16 + ': o nosso painel espera.', 40, y + 27, LAB, t.text, { font: 'bold' });
+            if (can) G.button(cv, t, 800, y, 400, 40, 'É uma vista normal, não um aviso', () => { const now = app.bmw(); if (app.moving() || now.check || !now.list.some((q) => q.id === n.id)) return render(); settings.set('bmwOk', Object.assign({}, ok, { [n.id]: 1 })); return render(); }, { key: 'bmwok' }); else cv.text('Só com o carro parado e sem avisos ativos', 800, y + 27, LAB, t.dim, B);
+        } else cv.text('Com um aviso, ou algo que não conheça, o ecrã é da BMW até acabar.', 40, y + 27, LAB, t.text, { font: 'bold' });
+        if (some) G.button(cv, t, 1216, y, 330, 40, 'Esquecer vistas aceites', () => { settings.set('bmwOk', {}); return render(); }, { key: 'bmwno' });
+    }
     function drawAssist(cv, t) {
         const hud = st.hud, key = hud ? 'asH' : 'asP', raw = hud ? hudSkin() : get('panel' + st.mode), skin = hud && raw === 'none' ? 'minimal' : raw, all = get(key) || {}, mine = all[skin] || {}, id = st.as, q = mine[id] || {}, mode = hud ? 'asHud' : 'asPanel';
         strip(cv, t, [[get(mode) !== false ? 'Ícones ligados' : 'Ligar os ícones', () => set(mode, get(mode) === false), 'ason', get(mode) !== false], ['Mostrar no ecrã', () => { app.preview(); return null; }, 'show']]);
@@ -341,7 +351,7 @@ function start(ctx, app) {
         } else if (st.atab === 'place') {
             const go = (dx, dy) => () => move({ x: (q.x || 0) + dx * st.step, y: (q.y || 0) + dy * st.step }); cv.text('Mover', 40, R1 + 27, LAB, t.dim, B); [['Esquerda', -1, 0, 'x-'], ['Direita', 1, 0, 'x+'], ['Cima', 0, -1, 'y-'], ['Baixo', 0, 1, 'y+']].forEach((b, i) => G.button(cv, t, 130 + i * 152, R1, 142, 40, b[0], go(b[1], b[2]), { key: b[3] }));
             cv.text('Passo', 40, R2 + 27, LAB, t.dim, B); G.segment(cv, t, 130, R2, 446, 40, [2, 10, 40].map((n) => ({ label: n + ' px', run: () => { st.step = n; return render(); }, on: st.step === n, key: 'p' + n }))); G.button(cv, t, 800, R1, 200, 40, 'Repor o lugar', () => save({ x: undefined, y: undefined }), { key: 'rpl' });
-        } else { row(cv, t, R1, [['c', 'asWin', 'Abrir a imagem da BMW ao centro', { auto: 'Com a condução assistida', alert: 'Só em avisos' }]], 1100); cv.text('Um aviso agudo ou uma janela nova da BMW tira o nosso painel e o nosso HUD da frente, inteiros, até ela acabar.', 40, R2 + 27, LAB, t.text, { font: 'bold' }); }
+        } else { row(cv, t, R1, [['c', 'asWin', 'Abrir a imagem da BMW ao centro', { auto: 'Com a condução assistida', alert: 'Só em avisos' }]], 1100); bmwViews(cv, t, R2); }
     }
 
     /* ---------- Rotações, Passagens, Aprendido ---------- */

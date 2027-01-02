@@ -15,7 +15,7 @@ const { Data, find } = require('./data');
 const { PanelScene, HudGauge, Layers } = require('./scene');
 const { PANELS, curtain } = require('./panels'), Fit = require('./fit'), Lang = require('./lang');
 const { LIST, Motores, Slots } = require('./motores'), { HybridBadge } = require('./hybrid_badge'), { Electric, PowerTrack, TRACK } = require('./power');
-const { Assist, Guard: Bmw, openFor } = require('./assist'), As = require('./assist_draw');
+const { Assist, Guard: Bmw, openFor, reason, LINKS } = require('./assist'), As = require('./assist_draw');
 const { OURS } = require('./hud-draw'), HudColours = require('./hud_colours'), { Bc, next: nextOf } = require('./bc'), { NAMES: HUD_NAMES } = require('./hud_skins');
 const Extras = require('./extras');
 const Redline = require('./redline'), Film = require('./film');
@@ -54,8 +54,17 @@ function engine(ctx) {
     const media = new Extras.Media(log), drag = new Extras.Drag(ctx.dataDir, log), curve = new Extras.Curve(), trip = new Extras.Trip();
     const seen = {}, first = (what, raw) => { const k = what + JSON.stringify(raw); if (!seen[k] && Object.keys(seen).length < 40) { seen[k] = 1; log.info(what + ': ' + JSON.stringify(raw)); } };
     /* os assistentes da BMW, lidos uma vez para tudo (assist.js), e a guarda que lhes dá passagem */
-    const assist = new Assist({ log, signals: ctx.signals, kept: () => get('ccSteps'), keep: (v) => settings.set('ccSteps', v) }), bmw = new Bmw(log);
-    let asView = null, previewTo = 0, signs = null, hudSigns = null, win = null, open = '', cuts = {}, askAt = 0;
+    const assist = new Assist({ log, signals: ctx.signals, kept: () => get('ccSteps'), keep: (v) => settings.set('ccSteps', v) }), bmw = new Bmw(log, () => get('bmwOk'));
+    let asView = null, previewTo = 0, signs = null, hudSigns = null, win = null, open = '', cuts = {}, askAt = 0, rereadAt = 0, asking = {};
+    /* de 4 em 4 s: que serviços respondem, e o que dizem agora os que se podem reler. Só leitura, e só com o carro ligado */
+    function reread(now) {
+        if (now - rereadAt < 4000) return; rereadAt = now; if (guard.drop()) { assist.reset(); return; }
+        LINKS.forEach((q) => {
+            const s = car.subs[q[0]] && car.subs[q[0]].sub, k = q.join('.'); if (!s || !s.proxy) return; assist.link(q[0], s.available); if (!s.available || asking[k]) return;
+            let f = null; try { f = (ctx.signals.loadConfig(q[0]).fields || {})[q[1]]; } catch (e) { /* este carro não o tem */ } if (!f || !f.getter) return;
+            const end = () => { asking[k] = false; }; asking[k] = true; s.proxy.getValue(q[1], 3000).then((v) => { end(); assist.reread(q[0], q[1], v, Date.now()); }).catch(end);
+        });
+    }
     /* o botão BC: a skin seguinte do painel ou do HUD, no modo em que o carro está; 'off' é o original da BMW */
     const bc = new Bc({ log, skin: () => turn('panel', 'bcTaps', 'bcP', ['off'].concat(Object.keys(LIST), Object.keys(PANELS).filter((k) => k !== 'grelha'))), hud: () => turn('hud', 'bcHold', 'bcH', ['off'].concat(HUD_NAMES, LAYOUTS)) });
     function turn(what, set, skip, list) {
@@ -165,9 +174,10 @@ function engine(ctx) {
     function assistants(now, v, d, al) {
         const blind = rl.blind(), demoOn = !!demoNow && testT <= 0, show = previewTo > now && !moving(), real = assist.view(now, { kmh: d.speed, blind });
         assist.speed(d.speed, now); asView = show ? As.sample : demoOn && !show ? Assist.demo(demoT) : real;
-        const ask = cr && cr.ready ? cr : gauge.live && gauge.cr && gauge.cr.ready ? gauge.cr : null; if (ask && now - askAt >= 400) { askAt = now; if (ask !== cr && !ask.asked) { ask.asked = true; ask.on('status', (t) => bmw.feed(t, Date.now())); } ask.status(); }
+        const ask = cr && cr.ready ? cr : gauge.live && gauge.cr && gauge.cr.ready ? gauge.cr : null; if (ask && now - askAt >= 400) { askAt = now; if (ask !== cr && !ask.asked) { ask.asked = true; ask.on('status', (t) => bmw.feed(t, Date.now())); } ask.status(); bmw.asked(now); }
+        reread(now);
         // (a prioridade vem sempre do carro, nunca da demonstração)
-        const was = open; open = openFor(real, bmw, now, get('asWin')); if (open !== was && open === 'all') { log.info('o ecrã é da BMW: ' + (real.alarm ? 'aviso ao condutor' : 'janela nova')); lift(); }
+        const was = open; open = openFor(real, bmw, now, get('asWin')); if (open !== was && open === 'all') { log.info('o ecrã é da BMW: ' + { alarm: 'aviso ao condutor', unsure: 'estado por conhecer', fresh: 'algo no quadrante que não conhecemos', blind: 'não se sabe o que está no quadrante' }[reason(real, bmw, now)]); lift(); }
         if (cr && shown) { cut(cr, 'panel', 1, open === 'cc' || open === 'view' && real.check.fresh ? [740, 570, 580, 78] : null); cut(cr, 'panel', 4, open === 'view' ? As.WIN : null); cut(cr, 'panel', 5, open === 'all' ? [0, 0, 1920, 720] : null); }
         if (gauge.live && gauge.cr) cut(gauge.cr, 'hud', 6, open === 'all' ? [0, 0, 800, 480] : null);
         const mph = get('speedUnit') === 'mph', blink = Math.floor(now / 250) % 2 === 0, ready = shown && cr && cr.ready && !filming() && (!LIST[shown] || ext.ready());
@@ -275,7 +285,7 @@ function engine(ctx) {
                 const inf = demoOn ? DEMO_INFO(now) : data.view(now, 46), hv = { soc: inf.soc, far: inf.erange, gain: el.kw < -1, pct: Math.round(el.kw), max: el.max, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
                 if (shown[0] === 'c') { if (!badge && cr.ready) badge = new HybridBadge(cr); if (badge) badge.draw(hv, v.pal.accent, (Number(get('pBright')) || 100) / 100); }
                 track(el, ext.top(shown, el.max), cr.ready && ext.ready() && !(veil && (veil.film || veil.b < 0.9)));
-                const why = ext.tick({ hv, ev: el, assist: get('asPanel') !== false, id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
+                const why = ext.tick({ hv, ev: el, assist: get('asPanel') !== false, cc: assist.control(now), id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
                 if (why) { failed = 'o cluster-render não desenhou: ' + why; log.warn(failed); }
                 return;
             }
@@ -291,7 +301,7 @@ function engine(ctx) {
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
     process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
-    return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, ct: () => ext.c.app };
+    return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, bmw: () => ({ list: bmw.list(), check: assist.ids.length }), ct: () => ext.c.app };
 }
 
 if (require.main === module || !process.env.MYDASH_UNIT) {
@@ -300,7 +310,7 @@ if (require.main === module || !process.env.MYDASH_UNIT) {
         // "Ligar com o carro" desligado: nada até se abrir a app
         background(bg) { const wait = bg.app && String(bg.app.startReason) === 'AUTOSTART' && bg.settings.get('autoStart') === false; if (!wait) up = engine(bg); return up; },
         start(ctx) {
-            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./menu').start(ctx, { drive: () => (up && up.drive ? up.drive() : null), mode: () => (up && up.mode ? up.mode() : null), bc: () => (up && up.bc ? up.bc() : null), status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), preview: () => { if (up) up.preview(); }, slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
+            if (ctx.ui && ctx.canvas) { const sl = new Slots(ctx.dataDir, () => (up ? up.ct() : null)); require('./menu').start(ctx, { drive: () => (up && up.drive ? up.drive() : null), mode: () => (up && up.mode ? up.mode() : null), bc: () => (up && up.bc ? up.bc() : null), status: () => (up ? up.status() : ''), moving: () => !!up && up.moving(), bmw: () => (up && up.bmw ? up.bmw() : { list: [], check: 0 }), preview: () => { if (up) up.preview(); }, slots: (id) => sl.list(id), setSlot: (a, b, c) => sl.set(a, b, c), sensors: () => sl.sensors() }); }
             if (up) return;
             const go = () => { if (!up) up = engine(ctx); };
             if (ctx.app && String(ctx.app.startReason) === 'AUTOSTART' && ctx.settings.get('autoStart') === false && ctx.ui && ctx.ui.onVisible) ctx.ui.onVisible((n, on) => { if (on) go(); }); else go();
