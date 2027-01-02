@@ -1,8 +1,8 @@
 {
   "id": "my_dash",
   "title": "My Dash",
-  "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.12.1",
+  "description": "22 dashboard skins and 20 independent HUD layouts for the BMW G31 530e plug-in hybrid (iDrive 7). Hybrid data, optional navigation and driver-assistance display. Experimental; simulator tested only.",
+  "version": "0.12.2",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",

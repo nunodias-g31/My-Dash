@@ -4,11 +4,17 @@
 
 My Dash is a separate, independently maintained application (`my_dash`), combining original designs and hybrid-specific functionality with attributed, licensed open-source components. It is not an unmodified copy or a rebranding of any single existing application, nor is it a clean-room implementation.
 
-Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.12.1, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
+Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.12.2, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
 See the [development gallery on the repository's front page](../../README.md#development-gallery) for simulator previews of the cluster skins, HUDs and configuration menus.
+
+## Installation and validation
+
+The public Store catalogue lists only My Dash. For v0.12.2, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
+
+**v0.12.2 offline checks:** the manifest generator, simulator/unit suite, upstream MGU Store catalogue and icon reader, preview staging, and package structure (using an explicitly non-installable mock SDK) pass. A build with an authorised BMW SDK and installation on the target MGU remain unconfirmed.
 
 ## Upstream attribution and theme preservation
 
