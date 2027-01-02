@@ -14,7 +14,7 @@ It is not affiliated with, endorsed by or sponsored by YouTube, Google, BMW or B
 
 - **My Dash's look:** tabs along the top, the same keys, letters and six colour themes, and a loading dial made of the blades of My Dash's *Turbina*.
 - **Picture on the instrument cluster and the HUD**, set in the app itself (*Settings > Cluster and HUD*): on or off, size, position, edge fade, and whether everything else there is hidden. It goes over any skin or HUD while a video is in use. No other app is needed besides `cluster-render`.
-- **No activation:** BCS's licence lock, its store check and its logo are not included.
+- **Free for everyone, with no lock:** no activation, no licence check, no expiry, no particular store or car required by a check. BCS's lock, its store check and its logo are not included.
 - **Nothing is sent to the developer:** there is no log server.
 - **Driving:** see below.
 
