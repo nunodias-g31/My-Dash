@@ -8,6 +8,8 @@ Its development and testing scope is exclusively the author's BMW G31 530e hybri
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
+See the [development gallery on the repository's front page](../../README.md#development-gallery) for simulator previews of the cluster skins, HUDs and configuration menus.
+
 ## Upstream attribution and theme preservation
 
 - **BCS CLUSTER 1.48.1**, Copyright (C) 2026 BCS Automotive Solutions, [bcs-asia/bcs-apps](https://github.com/bcs-asia/bcs-apps), GPL-3.0-or-later: the five selected themes retain their recognisable visual designs and original rendering approach. They are derived BCS themes, not My Dash originals. My Dash adds BMW warnings and driver-assistance overlays which were not fully integrated in the selected layouts, hybrid information and power/regeneration scales, localisation, startup integration and non-exclusive renderer integration. There are also changes to certain logos, artwork, fonts and other theme details; these are not represented as byte-for-byte unchanged themes. Branded emblems and assets with unconfirmed redistribution rights are excluded as documented in [NOTICE](NOTICE).

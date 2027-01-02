@@ -8,6 +8,60 @@ It is **not an unmodified copy, repackaging or rebranding of any single existing
 
 The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.12.0, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
 
+## Development gallery
+
+**My Dash v0.12.0 — simulator and demo previews.** These screenshots come from the application's own [preview pack](apps/my_dash/previews.pack) and [menu rendering code](apps/my_dash/menu.js), not from concept mockups or photographs of a vehicle. The values and navigation shown are simulated. The examples below do not establish that the corresponding vehicle signals have been validated on the road.
+
+### Digital instrument cluster
+
+**Maré (Tide) — new My Dash skin in v0.12.0**
+
+![Maré hybrid cluster with navigation, speed, RPM, battery and power scale](docs/my-dash/gallery/cluster-mare.png)
+
+| Apex — My Dash | Híbrido (Hybrid) — My Dash |
+|---|---|
+| ![Apex skin](docs/my-dash/gallery/cluster-apex.png) | ![Hybrid skin](docs/my-dash/gallery/cluster-hybrid.png) |
+| **Blade — My Dash** | **Costa Sul (South Coast) — My Dash** |
+| ![Blade skin](docs/my-dash/gallery/cluster-blade.png) | ![South Coast skin](docs/my-dash/gallery/cluster-south-coast.png) |
+| **M Sport — BCS CLUSTER (adapted)** | **Vector — Cluster Themes (adapted)** |
+| ![BCS CLUSTER M Sport theme with My Dash adaptations](docs/my-dash/gallery/cluster-bcs-m-sport.png) | ![Cluster Themes Vector layout with My Dash adaptations](docs/my-dash/gallery/cluster-ct-vector.png) |
+
+### Head-up display
+
+A selection of My Dash's HUD designs, with hybrid battery and electric range readouts. HUD and cluster skins can be selected independently.
+
+| Maré (Tide) | Órbita (Orbit) |
+|---|---|
+| ![Maré HUD with a wave-shaped RPM scale](docs/my-dash/gallery/hud-mare.png) | ![Orbit HUD](docs/my-dash/gallery/hud-orbit.png) |
+| **Lâminas (Blades)** | **Turbina (Turbine)** |
+| ![Blades HUD](docs/my-dash/gallery/hud-blades.png) | ![Turbine HUD](docs/my-dash/gallery/hud-turbine.png) |
+
+### Central display and configuration
+
+The menu screens below were rendered in the new English interface with simulated telemetry. Pre-baked skin images retain their original labels.
+
+**Cluster studio — skin selection and hybrid instrumentation**
+
+![Cluster studio with electric range, charge, power and regeneration settings](docs/my-dash/gallery/menu-cluster.png)
+
+**HUD studio — independent HUD skins and colour customisation**
+
+![HUD studio with HUD style and colour controls](docs/my-dash/gallery/menu-hud.png)
+
+**Driver-assistance studio — cluster**
+
+![Cluster assistant settings for speed limits, ACC, cruise control, Assisted Driving, lane and blind spot warnings](docs/my-dash/gallery/menu-cluster-assistants.png)
+
+**Driver-assistance studio — HUD**
+
+![HUD assistant settings with sample warning icons and navigation directions](docs/my-dash/gallery/menu-hud-assistants.png)
+
+**Revs and shift performance**
+
+![Demo screen showing revs, gear, shift target, engine temperatures and regenerative power](docs/my-dash/gallery/menu-revs.png)
+
+The adapted BCS CLUSTER and Cluster Themes screenshots retain their upstream attribution. The central menu and Redline-derived features are credited to Redline's authors; the original and adapted components remain subject to the licences and notices described below. See the [application NOTICE](apps/my_dash/NOTICE) for details.
+
 ## Respect for upstream projects
 
 My Dash is intended to complement, not replace or impersonate, the existing iDrive application ecosystem.
