@@ -1,5 +1,7 @@
 # My Tube
 
+![My Tube application icon](icon.png)
+
 **Video in the car for the BMW G31 530e (iDrive 7, MGU): an unofficial client for YouTube, with the look of [My Dash](../my_dash).**
 
 My Tube is a fork of **BCS TUBE 1.0.23** by BCS Automotive Solutions, itself a fork of **[RideTube](https://github.com/JustAnotherPU/ridetube)** by JustAnotherPU and its contributors. The player, the fetcher, search, feeds, downloads, captions, comments, the phone remote and the battery protection are theirs, kept as close to the original as possible. See [NOTICE](NOTICE).
@@ -9,6 +11,34 @@ It is not affiliated with, endorsed by or sponsored by YouTube, Google, BMW or B
 **Tested in a simulator only.** My Tube has not run in a car yet.
 
 **Experimental Store build available.** On an iDrive 7 MGU, add `nunodias-g31/My-Dash` with channel `branch:main` to the MGU Store, alongside the original dependency sources in Requirements below. Install **My Tube** with its `my-tube-d` dependency. The service is built and checked for ID7 in GitHub Actions; the app builds with the head unit's own SDK. Physical BMW validation is still pending. The centre screen, cluster and HUD video are intended for stationary evaluation.
+
+## Interface previews
+
+The following 1920 × 720 previews were rendered from the published My Tube 0.1.0 app code using its head-unit simulator and locally supplied sample data. The example thumbnails and playback frame are My Dash cockpit previews, not live YouTube results. These are development previews, not photographs or evidence of playback on a physical BMW.
+
+### Home
+
+![My Tube Home with recommended sample videos](../../docs/my-tube/home.webp)
+
+### Search
+
+![My Tube search results with example automotive videos](../../docs/my-tube/search.webp)
+
+### Library
+
+![My Tube library with Watch later, Playlists, History and Downloads](../../docs/my-tube/library.webp)
+
+### Full-screen player
+
+![My Tube player showing playback, seek, quality, captions and picture-size controls over a local sample frame](../../docs/my-tube/player.webp)
+
+### Settings
+
+![My Tube playback and driving settings, with video while driving switched off](../../docs/my-tube/settings.webp)
+
+### Cluster and HUD
+
+![My Tube parked-only cluster and HUD configuration, with size, position, edge fade and background options](../../docs/my-tube/cluster-hud.webp)
 
 ## What is different from BCS TUBE
 

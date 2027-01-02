@@ -27,6 +27,10 @@ The installation/build has not yet been confirmed on a physical BMW. See the [ap
 
 **My Tube 0.1.0** is an experimental video application for stationary evaluation. The same `branch:main` source offers My Tube and its qualified ID7 service. Keep the original MGU Store dependency sources, including RideTube for `jap-node22`. Installation on a physical BMW has not yet been confirmed. See the [My Tube README](apps/my_tube/README.md) for requirements, testing and upstream attribution.
 
+[![My Tube interface preview](docs/my-tube/home.webp)](apps/my_tube/README.md#interface-previews)
+
+*Simulator preview using sample content. [View all six interface previews](apps/my_tube/README.md#interface-previews).*
+
 ## Development gallery
 
 **My Dash v0.12.0 — simulator and demo previews.** These screenshots come from the application's own [preview pack](apps/my_dash/previews.pack) and [menu rendering code](apps/my_dash/menu.js), not from concept mockups or photographs of a vehicle. The values and navigation shown are simulated. The examples below do not establish that the corresponding vehicle signals have been validated on the road.
