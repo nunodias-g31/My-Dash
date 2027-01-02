@@ -4,7 +4,7 @@
 
 My Dash is a separate, independently maintained application (`my_dash`), combining original designs and hybrid-specific functionality with attributed, licensed open-source components. It is not an unmodified copy or a rebranding of any single existing application, nor is it a clean-room implementation.
 
-Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.11.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
+Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.12.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
@@ -31,13 +31,26 @@ This is a voluntary community principle and a request from the maintainer, not a
 
 ## Dashboard and HUD
 
-- **21 dashboard skins**, each with its own startup sequence:
+- **22 dashboard skins**, each with its own startup sequence:
   - BCS CLUSTER adaptations: M Sport, M Road, ID7 M, Neon Coast and Pocket Racer.
   - Cluster Themes adaptations: M, M view, Vector, Sport and Retro 80s.
-  - Original My Dash designs: Costa Sul, Apex, GT, Telemetria, Pista, Carbono, Híbrido, Stealth, Blade, Turbina and Rota.
-- **19 independent HUD layouts:** ten from Redline and nine original My Dash designs.
+  - Original My Dash designs: Costa Sul, Apex, GT, Telemetria, Pista, Carbono, Híbrido, Stealth, Blade, Turbina, Rota and Maré.
+- **20 independent HUD layouts:** ten from Redline and ten original My Dash designs.
 - Select a dashboard and HUD independently for Electric, Hybrid, Sport and Battery Control.
 - The original BMW instrument cluster can be retained while using the selected My Dash HUD.
+
+**Maré** has a bladed speedometer, a city in perspective with a blue route when no map is shown, and a wavy ribbon that carries the revs, or kW in electric operation, with regeneration in green on the same ribbon. The Maré HUD has the same ribbon with a scale: 0 to 7, or kW with zero 30% of the way along.
+
+## Size, position and map
+
+Each dashboard skin has its own settings under *Dashboard > Size and place* (`fit.js`):
+
+- **The cluster:** width, height and position, with *Fill the screen* and *Fill every skin*. BMW's own places (gear, lamps and driver camera) do not move; they are cut out of the resized dashboard. On resized BCS layouts the lamp cut-out can hide small parts of the drawing.
+- **The map** (Waze or Google Maps, through *Maps on cluster*): size, position and edge fade. On the BCS and Cluster Themes layouts it is an additional My Dash map placed over the theme.
+
+## Language
+
+*Língua / Language* in the settings selects Portuguese or English for the menu, dashboards, HUD and readings (`lang.js`). Skin pictures in the menu are fixed and show Portuguese text. In Portuguese, Cluster Themes labels have no accents, because their typefaces lack them.
 
 ## Startup
 
@@ -45,7 +58,7 @@ The full sequence lasts approximately eight seconds: coloured bands, skin symbol
 
 ## Plug-in hybrid instrumentation
 
-The dashboard skins and HUD layouts support battery charge and electric range. On the eleven original My Dash dashboards these are always visible; BCS and Cluster Themes layouts allow selection of charge, range, both or neither. HUD values are individually configurable. Unavailable vehicle values are omitted. On the Standard, Pill, Digital and Arc HUD layouts, the shift-rating overlay may temporarily cover one or both hybrid values.
+The dashboard skins and HUD layouts support battery charge and electric range. On the twelve original My Dash dashboards these are always visible; BCS and Cluster Themes layouts allow selection of charge, range, both or neither. HUD values are individually configurable. Unavailable vehicle values are omitted. On the Standard, Pill, Digital and Arc HUD layouts, the shift-rating overlay may temporarily cover one or both hybrid values.
 
 - A power/regeneration track beside the tachometer follows its shape, blue for propulsion and green for regeneration, with a kW value. ID7 M, M and Pista use separate branches; Híbrido uses the left ring; Pocket Racer uses solid and striped fills.
 - With the combustion engine stopped, the tachometer can change to a kW scale, without the redline or shift lights. This may be restricted to Electric mode or disabled.
@@ -63,7 +76,7 @@ The HUD includes adaptive shift lights, learned shift points by gear, shift rati
 The central-screen menu follows the Redline-style organisation, with My Dash colours and additional settings.
 
 - **RPM, Shifts, Learned, Times, Force, Kickdown, Cold and hot:** performance pages; RPM also displays electric power and regeneration, changing to kW during electric propulsion.
-- **Dashboard, HUD and Assistants:** preview skins, select a driving mode, and configure dashboard, HUD and individual assistant indicators. The ten Redline HUD previews are animated; the nine original HUD previews use images with their skin colours.
+- **Dashboard, HUD and Assistants:** preview skins, select a driving mode, and configure dashboard, HUD and individual assistant indicators. The ten Redline HUD previews are animated; the ten original HUD previews use images with their skin colours.
 - **HUD colours:** follow the selected dashboard skin or driving mode by default; change the palette or individual colours.
 - **BC stalk button (`bc.js`):** five consecutive presses cycle the dashboard; holding for five seconds cycles the HUD. Both behaviours and the selectable skins can be configured. This does not suppress the original BMW BC function; presses can change onboard-computer pages and a long press may reset averages or distances. These signals have not yet been observed on the target vehicle.
 - **Central-screen themes:** My Dash, Racing, Electric, Copper, Neon, Titanium or matching the dashboard.
@@ -75,10 +88,10 @@ The aim is to preserve the original BMW warning and assistance information rathe
 - A common, read-only assistant-data module (`assist.js`) processes available traffic-sign speed limits, no-overtaking indications, ACC, conventional cruise control, limiter, set speed, following distance, lead vehicle, blind spot and Check Control information.
 - The BMW-priority mechanism is designed to expose the original BMW display when driver-intervention requests, critical warnings or new BMW content are detected. Check Control has its own viewing window. The mechanism requires further validation; its detection logic does not guarantee that all original warnings will always remain visible.
 - Assisted Driving, lane guidance, collision and hands-on-wheel states do not yet have fully verified readable signals. A window is intended to show the native BMW assistance graphic when available. Custom indicators are only used when a recognised state is received.
-- `assist_draw.js` provides individual indicator designs for the 21 dashboard and 19 HUD layouts, with adjustable placement, size and colours. Warning colours and factory-display regions are protected by placement logic. Real-world layout and signal behaviour remain unverified.
+- `assist_draw.js` provides individual indicator designs for the 22 dashboard and 20 HUD layouts, with adjustable placement, size and colours. Warning colours and factory-display regions are protected by placement logic. Real-world layout and signal behaviour remain unverified.
 - The BCS-derived layouts retain the native BMW speed-limit sign when the corresponding setting is enabled. Availability of no-overtaking and other signs depends on the received vehicle data.
 
-**Known limitations in v0.11.0:** older BMW display-data interfaces do not distinguish every critical cruise-control state correctly; stale cruise-control or no-overtaking data may persist after loss of updates; the new-content priority heuristic may stop exposing a persistent factory warning after its time window. These issues must be resolved and vehicle validation completed before any road use. Factory warning indicators, gear information and original safety systems must remain available. Never rely on My Dash as a replacement for them.
+**Known limitations, unchanged in v0.12.0:** older BMW display-data interfaces do not distinguish every critical cruise-control state correctly; stale cruise-control or no-overtaking data may persist after loss of updates; the new-content priority heuristic may stop exposing a persistent factory warning after its time window. These issues must be resolved and vehicle validation completed before any road use. Factory warning indicators, gear information and original safety systems must remain available. Never rely on My Dash as a replacement for them.
 
 ## Rendering and compatibility
 
@@ -100,8 +113,8 @@ Coexistence is a design goal, not a guarantee of simultaneous use on the same su
 ## Development
 
 - `motores.js`: BCS and Cluster Themes integration; `panels.js`, `scene.js`: original dashboard rendering; `film.js`, `marks.js`, `boots.js`: startup; `hybrid_badge.js`: hybrid data on adapted Cluster Themes.
-- `assist.js`, `assist_draw.js`: assistant data and indicators; `bc.js`: BC controls; `menu.js`, `menu_skins.js`, `menu_pt.js`, `previews.pack`: central-screen menu.
-- `lab.js`, `shiftlab.js`, `kickdown.js`, `shiftdemo.js`, `shiftpages.js`: adapted Redline performance features; `power.js`, `kw.js`: electrical power and kW scale; `hud*.js`, `redline.js`: HUD.
+- `assist.js`, `assist_draw.js`: assistant data and indicators; `bc.js`: BC controls; `menu.js`, `menu_skins.js`, `previews.pack`: central-screen menu; `fit.js`: size, position and map; `lang.js`: languages.
+- `lab.js`, `shiftlab.js`, `kickdown.js`, `shiftdemo.js`, `shiftpages.js`: adapted Redline performance features; `power.js`, `kw.js`: electrical power and kW scale; `hud*.js`, `seg.js`, `redline.js`: HUD.
 - Generated `bcs_*` and `ct_*` files should be updated via `tools/import_bcs.js` and `tools/import_ct.js`, keeping upstream notices and the adaptation record intact.
 - Build tools: `tools/bake_fonts.py`, `tools/make_manifest.py`, `tools/make_thumbs.py`, `tools/make_previews.py`, `tools/bake_marks.py`.
 - Simulator/unit tests: `node kit/tools/test_my_dash.js` from the repository root.

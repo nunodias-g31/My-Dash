@@ -379,7 +379,7 @@ function lightsRow(x, y, w, d) {
  * As skins do My Dash: o mostrador é uma camada própria (hud_skins.js); aqui ficam a mudança, as setas de redução, os valores,
  * a nota da passagem e a barra da bateria. OURS: 'band' (faixa em cima), 'dial' (mostrador à direita, a mudança lá dentro), 'bare' (sem mostrador).
  */
-const OURS = { led: 'band', laminas: 'band', barra: 'band', escala: 'band', linha: 'band', ponteiro: 'dial', orbita: 'dial', arco: 'dial', turbina: 'dial', none: 'bare' };
+const OURS = { led: 'band', laminas: 'band', barra: 'band', escala: 'band', linha: 'band', mare: 'band', ponteiro: 'dial', orbita: 'dial', arco: 'dial', turbina: 'dial', none: 'bare' };
 const DIAL_C = [334, 50];
 function drawOurs(cv, f, layer) {
     const o = f.opts, P = palette(o.palette), fg = layer !== 'bg', dial = OURS[o.style] === 'dial', meter = meterOf(f);

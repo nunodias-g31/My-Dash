@@ -21,6 +21,7 @@ FILES.forEach((n) => {
         must("            case 'rpm': case 'rpm10': return", "            case 'rpm': case 'rpm10': if (this.kwOn) return '0'; return");
         must("            case 'eRange':", "            case 'kwUnit': return this.kwOn ? 'KW' : 'RPM';\n            case 'eRange':");
         must("    _resolve(template) { return", "    _resolve(template) { if (String(template).charAt(0) === '~') { const p = String(template).slice(1).split('|'); return p[1] === undefined ? String(Number(p[0]) * (this.kwOn ? this.kwStep : 1)) : p[this.kwOn ? 1 : 0]; } return");
+        must("    _resolve(template) {", "    _resolve(template) { return require('./lang').ct(this._plainText(template)); }\n    _plainText(template) {");      // (as etiquetas em português: lang.js)
         must("            const label = String(i);\n", "            const label = String(i * (this.kwOn ? this.kwStep : 1));\n");
         must("w.redFrom && i * 1000 >= red ? hot", "w.redFrom && !this.kwOn && i * 1000 >= red ? hot");
         must("    _update(x, now, force) {\n        const w = x.w;\n", `    _update(x, now, force) {

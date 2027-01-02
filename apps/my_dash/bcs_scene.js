@@ -605,7 +605,7 @@ class ClusterScene extends EventEmitter {
 
     /* ---------- the values ---------- */
     _say(k, s) {
-        s = String(s);
+        s = require('./lang').tr(s);
         const g = this.G[k];
         if ((!this.L[k] && !g) || this.said[k] === s) return;
         this.said[k] = s;
@@ -695,6 +695,7 @@ class ClusterScene extends EventEmitter {
 
     /* the names of a page of four rows: one layer for them all, at: { x, y: the rows' middles } */
     names(at, list) {
+        list = list.map(require('./lang').tr);
         const key = list.join();
         if (this.said.g_names === key) return;
         this.said.g_names = key;

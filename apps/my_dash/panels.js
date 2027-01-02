@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT OR GPL-3.0-or-later
 'use strict';
 /**
- * Os onze painéis desenhados por nós e a grelha de calibração; os outros vêm do BCS CLUSTER e do Cluster Themes (motores.js). Ecrã todo (1920 x 720), fundo preto, luz só onde há informação. Cada um tem a sua disposição.
+ * Os doze painéis desenhados por nós e a grelha de calibração; os outros vêm do BCS CLUSTER e do Cluster Themes (motores.js). Ecrã todo (1920 x 720), fundo preto, luz só onde há informação. Cada um tem a sua disposição.
  *   map: a janela do mapa [x, y, largura, altura]; fs: o desenho num só shader; text(v, t): o que se escreve (posições do painel).
  * As luzes de aviso da BMW ficam sempre por cima. A letra P/R/N/D é a da BMW: tapá-la faz o carro desenhar uma caixa preta com
  * ela a meio do painel, por isso fica uma janela em GEAR.
@@ -18,6 +18,7 @@ uniform vec4 u_b;
 uniform vec4 u_c;
 uniform vec4 u_d;
 uniform vec4 u_map;
+uniform float u_ms;
 uniform vec3 u_ac;
 uniform vec4 u_e;
 uniform vec4 u_x;
@@ -44,9 +45,11 @@ vec3 bar(vec3 c, vec2 p, vec3 r, float v, vec3 col) { float k = (p.x - r.x) / r.
 // o arranque deste painel (boots.js), e a saída: brilho, e a faixa de baixo da BMW livre se pedida
 vec3 boot(vec3 c, vec2 p) { float b = u_e.y; if (b >= 1.0) return c; float e = smoothstep(0.0, 0.76, b); /*BOOT*/ }
 vec4 last(vec2 p, vec3 c, float a) { c = boot(c, p); return vec4(max(c, 0.0) * u_b.z, a * (1.0 - u_e.x * step(648.0, p.y))); }
+// a abertura do mapa; u_ms: o degradê escolhido pelo condutor, em píxeis (menos de zero: o do painel)
+float hole(vec2 p, float soft, float rad) { float s = u_ms < 0.0 ? soft : u_ms, r = max(rad, s); return u_b.w * (1.0 - smoothstep(-s - 0.75, 0.75, box(p, u_map, min(r, min(u_map.z, u_map.w) * 0.5)))); }
 void done(vec2 p, vec3 c, float soft, float rad) {
     c += (hash(floor(p)) - 0.5) / 190.0;
-    float m = u_b.w * (1.0 - smoothstep(-soft - 0.75, 0.75, box(p, u_map, rad))), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
+    float m = hole(p, soft, rad), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
     gl_FragColor = last(p, c, 1.0 - max(m, g));
 }
 void main() {
@@ -107,7 +110,7 @@ const PANELS = {
         float fb = atan(A ? q.x : -q.x, q.y) / 1.30 + 0.5, sv = A ? u_b.y : u_b.x; c = mix(c, mix(vec3(0.10), A ? W * 0.75 : u_ac, step(fb, sv)), aa(abs(d - R) - 2.0) * step(0.0, fb) * step(fb, 1.0));
     }
     c = mix(c, vec3(0.006, 0.007, 0.010), 0.0);
-    c += (hash(floor(p)) - 0.5) / 190.0; float m = u_b.w * md * (1.0 - smoothstep(-90.0, 0.0, box(p, u_map, 60.0))), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
+    c += (hash(floor(p)) - 0.5) / 190.0; float m = u_ms < 0.0 ? u_b.w * md * (1.0 - smoothstep(-90.0, 0.0, box(p, u_map, 60.0))) : hole(p, 0.0, 20.0) * md, g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
     gl_FragColor = last(p, c, 1.0 - max(m, g));`),
         text(v, t) {
             t.put('num', [150, 145, 480, 480], [0, 40, 80, 120, 160, 200, 240].map((n) => { const a = (n / 240 - 0.5) * 4.5; return t.dim(t.c('N', n, 390 + Math.sin(a) * 186, 385 - Math.cos(a) * 186 + 9)); }));
@@ -247,7 +250,7 @@ const PANELS = {
     float shade = smoothstep(R + 50.0, R + 6.0, d) * smoothstep(0.62, 0.52, abs(f - 0.5)); c = mix(c, vec3(0.005, 0.006, 0.009), shade); c = mix(c, vec3(0.075, 0.084, 0.098), aa(e - 5.0) * in_); c = mix(c, col * (0.30 + 0.70 * f / max(a, 0.02)) + 0.4 * exp(-pow((f - a) * 40.0, 2.0)), aa(e - 5.0) * in_ * on); c += col * on * in_ * 0.36 * gl(e - 5.0, 12.0) * f / max(a, 0.02);
     float n = mix(35.0, 40.0, step(0.5, u_a.w)), j = floor(f * n + 0.5); c = mix(c, mix(W * 0.5, RED, hot(j / n + 0.001)), ln((f - j / n) * 0.95 * d, 0.3) * step(d, R - 12.0) * step(R - 20.0 - 6.0 * step(mod(j, 5.0), 0.5), d) * step(-0.002, f) * step(f, 1.002));
     c = bar(c, p, vec3(1500.0, 330.0, 240.0), u_b.x, u_ac); c = bar(c, p, vec3(1500.0, 450.0, 240.0), u_b.y, W * 0.8);
-    c += (hash(floor(p)) - 0.5) / 190.0; float m = u_b.w * smoothstep(300.0, 640.0, p.x) * smoothstep(1620.0, 1330.0, p.x) * smoothstep(60.0, 150.0, p.y) * (1.0 - shade), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
+    c += (hash(floor(p)) - 0.5) / 190.0; float m = u_ms < 0.0 ? u_b.w * smoothstep(300.0, 640.0, p.x) * smoothstep(1620.0, 1330.0, p.x) * smoothstep(60.0, 150.0, p.y) * (1.0 - shade) : hole(p, 0.0, 20.0) * (1.0 - shade), g = aa(box(p, vec4(${GEAR.map((n) => n + '.0').join(', ')}), 8.0));
     gl_FragColor = last(p, c, 1.0 - max(m, g));`),
         text(v, t) {
             t.put('vel', [120, 190, 440, 270], [t.l(v.mode, 150, 222, 0, 1), t.v('B', v.speed, 138, 366), t.l('km/h', 152, 406), t.l(v.status, 152, 446)]);
@@ -288,6 +291,41 @@ const PANELS = {
             t.put('vel', [1190, 190, 560, 280], [t.r('B', v.speed, 1560, 436, -4), t.l('km/h', 1578, 436), t.v('M', v.gear, 1578, 330), t.l(v.mode, 1578, 240, 0, 1)]); t.put('val', [1190, 520, 660, 66], [t.v('S', v.value, 1212, 566), t.l(v.valueName, 1330, 564), t.r('S', v.clock, 1700, 566), t.r('S', v.temp, 1828, 566)]);
             t.put('bar', [100, 544, 500, 48], [t.l('BATERIA', 114, 572), t.r('S', v.soc, 340, 580), t.l('COMB', 355, 572), t.r('S', v.fuel, 582, 580)]);
             t.info('a', [100, 606, 440, 106], [['ELÉTRICA', v.erange, 1, 116], ['AUTONOMIA', v.range, 1, 300]], 2); t.info('b', [830, 606, 480, 106], [['ÓLEO', v.oil, 0, 860], ['ÁGUA', v.coolant, 0, 1000], ['TURBO', v.boost, 0, 1140]], 2); t.info('c', [1440, 606, 420, 106], [['BINÁRIO', v.torque, 0, 1470], ['FORÇA G', v.g, 0, 1640]], 2);
+        } },
+    /* 11. Maré: a fita ondulada da potência e das rotações, a cidade em perspetiva com a rota, e a velocidade dentro de um manómetro de lâminas. */
+    mare: { name: 'Maré', font: 'mare', map: [560, 140, 800, 356], hud: 'mare', sign: [1700, 226], warn: [640, 640],
+        fs: fs(`
+    vec2 gq = (p - vec2(960.0, 380.0)) / vec2(1050.0, 360.0); c += u_ac * vec3(0.10, 0.17, 0.22) * exp(-dot(gq, gq) * 1.7);
+    // a cidade (só sem o mapa do telemóvel): um raio por entre quarteirões, e a rota a azul
+    vec2 mc = u_map.xy + u_map.zw * 0.5, mq = (p - mc) / (u_map.zw * 0.5); float vis = (1.0 - u_b.w) * smoothstep(1.0, 0.45, length(mq * vec2(0.98, 0.92)));
+    if (vis > 0.003) {
+        vec2 s = vec2(mq.x * u_map.z / u_map.w, mq.y) * 0.62; vec3 ro = vec3(0.0, 3.3, 0.0), rd = normalize(vec3(s.x, -s.y - 0.46, 1.0)); float run = mod(u_c.z * 0.55, 64.0), T = 1e3, top = 0.0, fc = 0.0; vec2 cell = floor(vec2(ro.x, run)), st = vec2(rd.x < 0.0 ? -1.0 : 1.0, 1.0), iv = 1.0 / max(abs(rd.xz), vec2(1e-4)), nx = (vec2(rd.x < 0.0 ? fract(ro.x) : 1.0 - fract(ro.x), 1.0 - fract(run))) * iv; float t0 = 0.0;
+        for (int i = 0; i < 30; i++) { float wz = cell.y + 0.5 - run, cx = cell.x + 0.5, road = -0.030 * max(wz - 3.5, 0.0) * max(wz - 3.5, 0.0), far = abs(cx - road), h = (0.16 + 1.05 * pow(hash(mod(cell, 64.0)), 2.2)) * smoothstep(0.75, 1.7, far) * step(0.12, hash(mod(cell, 64.0) + 7.0));
+            if (h > 0.03) { vec3 lo = vec3(cell.x + 0.17, 0.0, cell.y + 0.15 - run), hi = vec3(cell.x + 0.85, h, cell.y + 0.84 - run), ird = 1.0 / rd, ta = (lo - ro) * ird, tb = (hi - ro) * ird, tn = min(ta, tb), tf = max(ta, tb); float a = max(tn.x, max(tn.y, tn.z)), b = min(tf.x, min(tf.y, tf.z)); if (a < b && a > 0.0) { T = a; fc = a == tn.y ? 2.0 : a == tn.z ? 1.0 : 0.0; top = h; break; } }
+            if (nx.x < nx.y) { nx.x += iv.x; cell.x += st.x; } else { nx.y += iv.y; cell.y += 1.0; } }
+        float tg = -ro.y / rd.y; vec3 k = vec3(0.0); float fog = exp(-min(T, max(tg, 0.0)) / 11.0);
+        if (T < tg) { float hy = (ro.y + rd.y * T) / max(top, 0.01); k = (fc > 1.5 ? vec3(0.34, 0.46, 0.62) : fc > 0.5 ? vec3(0.17, 0.24, 0.34) * (0.45 + 0.55 * hy) : vec3(0.10, 0.145, 0.215) * (0.40 + 0.60 * hy)) * (0.75 + 0.5 * u_ac); }
+        else { vec2 g = ro.xz + rd.xz * tg; float road = -0.030 * max(g.y - 3.5, 0.0) * max(g.y - 3.5, 0.0), e = abs(g.x - road), w = 0.15 + 0.004 * g.y; vec2 gr = abs(fract(vec2(g.x, g.y + run)) - 0.5); k = vec3(0.020, 0.032, 0.050) + vec3(0.030, 0.045, 0.065) * step(0.40, max(gr.x, gr.y)); vec3 rt = mix(u_ac, vec3(0.72, 0.90, 1.0), 0.45); k = mix(k, rt, 1.0 - smoothstep(w, w + 0.03, e)); k += u_ac * 0.55 * exp(-max(e - w, 0.0) / 0.16); fog = max(fog, 0.55 * step(e, w)); }
+        c = mix(c, k, vis * fog * smoothstep(-0.10, -0.24, rd.y));
+        vec2 ar = p - vec2(mc.x, mc.y + u_map.w * 0.30); float ad = max(abs(ar.x) * 0.90 - ar.y * 0.42 - 9.0, ar.y + abs(ar.x) * -0.35 - 12.0); c = mix(c, vec3(1.0), aa(ad) * vis); c += u_ac * 0.35 * exp(-length(ar) / 22.0) * vis; }
+    // o manómetro: lâminas que se acendem com a velocidade
+    { vec2 q = p - vec2(330.0, 306.0); float d = length(q), th = atan(q.x, -q.y), f = th / 4.9 + 0.5, a = min(u_d.x / 260.0, 1.0), R0 = 116.0, R1 = 186.0, rr = (d - R0) / (R1 - R0), sw = th + rr * 0.34, n = 64.0, kf = sw / 4.9 + 0.5, id = (floor(kf * n) + 0.5) / n, in_ = step(0.0, id) * step(id, 1.0), on = step(id, a), ph = fract(kf * n) - 0.5, wv = 4.9 / n * d, e = max(abs(ph) * wv - wv * 0.33, abs(d - (R0 + R1) * 0.5) - (R1 - R0) * 0.5), sh = 0.30 + 0.70 * smoothstep(-0.4, 0.4, ph), rim = smoothstep(0.0, 1.0, rr), lead = exp(-pow((id - a) * 16.0, 2.0));
+      c = mix(c, vec3(0.004, 0.006, 0.010), 0.72 * aa(d - 200.0)); c = mix(c, vec3(0.110, 0.130, 0.160) * sh * (0.4 + 0.6 * rim), aa(e) * in_); vec3 col = mix(u_ac, vec3(0.75, 0.92, 1.0), 0.25 * id); c = mix(c, col * sh * (0.35 + 0.65 * rim) * mix(0.40, 1.0, id / max(a, 0.02)) + 0.45 * lead * sh * rim, aa(e) * in_ * on); c += col * on * in_ * 0.22 * gl(abs(d - 151.0) - 35.0, 13.0) * (0.35 + 0.65 * lead);
+      float spin = pow(0.5 + 0.5 * cos(th * 3.0 - u_c.z * 1.4), 10.0); c += W * 0.11 * spin * aa(e) * in_; c = mix(c, vec3(0.006, 0.009, 0.014), aa(d - 108.0)); c += W * 0.34 * ln(d - 108.0, 0.5) * (0.35 + 0.65 * smoothstep(0.4, -1.0, q.y / 108.0)); c += W * 0.16 * ln(d - 199.0, 0.3) * step(0.0, f) * step(f, 1.0) + u_ac * 0.9 * ln(d - 199.0, 1.1) * step(f, a) * step(0.0, f); }
+    // a fita
+    { float k = (p.x - 60.0) / 1800.0, y = p.y - 548.0, E = u_a.w, Z = 0.30, P = u_a.y, el = P >= 0.0 ? Z + P * (1.0 - Z) : Z + P * Z, hd = mix(u_a.z, el, E), fa = mix(0.0, min(Z, el), E), fb = mix(u_a.z, max(Z, el), E), ph = u_time * 0.8 + u_c.z, near = exp(-pow((k - hd) / 0.085, 2.0)), pw = mix(u_a.z, abs(P), E);
+      float mid = 7.0 * sin(k * 9.2 + 0.6 - ph * 0.35) - 4.0 * sin(k * 19.0 - ph * 0.6), h = max(1.0, 11.0 + 4.0 * sin(k * 7.0 + 1.0 - ph * 0.5) + (12.0 + 14.0 * pw) * near), s = (y - mid) / h, a = k * 11.0 - ph * 0.45, u = s; for (int i = 0; i < 4; i++) u = clamp(u - (0.28 * sin(a + 2.4 * u) + 0.78 * u - s) / (0.672 * cos(a + 2.4 * u) + 0.78), -1.0, 1.0);
+      float slope = 0.672 * cos(a + 2.4 * u) + 0.78, ins = aa((s - 0.78 - 0.28 * sin(a + 2.4)) * h) * aa((0.28 * sin(a - 2.4) - 0.78 - s) * h), body = ins * mix(0.75, 0.45 + 0.6 * pow(0.5 + 0.5 * cos(u * 50.0), 2.0), smoothstep(11.0, 24.0, h)) * clamp(0.62 / slope, 0.3, 2.4), ou = max(0.0, abs(s) - 0.95) * h, gw = 0.42 * exp(-ou / 7.0) + 0.16 * exp(-ou / 22.0), lit = step(fa, k) * step(k, fb) * step(0.004, fb - fa), q = clamp((k - fa) / max(0.001, fb - fa), 0.0, 1.0), rgk = step(P, -0.002) * E, red = (1.0 - E) * step(u_d.z, k);
+      vec3 on = q < 0.55 ? mix(u_ac * vec3(0.55, 0.55, 1.0), u_ac, q / 0.55) : mix(u_ac, mix(u_ac, vec3(1.0), 0.72), (q - 0.55) / 0.45); on = mix(mix(on, RG, rgk), RED, red * 0.8); vec3 off = mix(mix(vec3(0.31, 0.43, 0.50), vec3(0.24, 0.47, 0.38), E * step(k, Z)), vec3(0.86, 0.20, 0.24), red);
+      float gain = mix(0.30 + 0.22 * red + 0.25 * near, 0.80 + 0.45 * mix(q, 1.0 - q, rgk), lit); vec3 col = mix(mix(off, on, lit), vec3(1.0), clamp(lit * ins * clamp(0.62 / slope - 0.9, 0.0, 0.55), 0.0, 1.0)); float al = (body + gw * mix(0.35, 1.0, lit)) * gain * smoothstep(0.0, 0.03, k) * (1.0 - smoothstep(0.97, 1.0, k)) * smoothstep(92.0, 70.0, abs(y));
+      c = mix(c, col, clamp(al, 0.0, 1.0)); float hand = aa(abs((k - hd) * 1800.0) - 2.0) * aa(abs(y - mid) - h - 10.0); c = mix(c, vec3(1.0), hand); c += u_ac * 0.5 * exp(-abs((k - hd) * 1800.0) / 7.0) * aa(abs(y - mid) - h - 6.0);
+      float n = mix(14.0, 20.0, step(0.5, E)), tj = E > 0.5 ? (k - Z) / (1.0 - Z) * 16.0 : k * n, td = abs(tj - floor(tj + 0.5)) / (E > 0.5 ? 16.0 / (1.0 - Z) : n) * 1800.0; c = mix(c, W * 0.55, ln(td, 0.3) * step(588.0, p.y) * step(p.y, 595.0) * step(0.0, k) * step(k, 1.0) * step(E > 0.5 ? Z - 0.001 : 0.0, k)); }
+    done(p, c, 46.0, 60.0);`),
+        text(v, t) {
+            t.put('vel', [200, 210, 260, 200], [t.l(v.mode === 'BATTERY CONTROL' ? 'BATERIA' : v.mode, 330, 244, 0.5, 1), t.c('B', v.speed, 330, 348, -3), t.l('km/h', 330, 382, 0.5)]);
+            t.ribbon(60, 1800, 616, 0.30);
+            t.put('dir', [1400, 190, 260, 300], [t.c('B', v.gear, 1530, 302), t.c('M', v.value, 1530, 404), t.l(v.valueName, 1530, 438, 0.5), t.l(v.status, 1530, 478, 0.5, 1)]);
+            t.info('esq', [96, 618, 400, 100], [['BATERIA', v.soc, 0, 130], ['ELÉTRICA', v.erange, 1, 320]]); t.info('pe', [790, 618, 520, 100], [['EXTERIOR', v.temp, 0, 830], ['HORAS', v.clock, 0, 990], ['ÓLEO', v.oil, 0, 1160]]); t.info('pd', [1424, 618, 430, 100], [['COMBUSTÍVEL', v.fuel, 0, 1450], ['AUTONOMIA', v.range, 1, 1650]]);
         } },
     grelha: { name: 'Grelha de calibração', font: 'hud', map: [100, 150, 1088, 480], hud: 'none', sign: [960, 400], hidden: true,
         fs: fs(`

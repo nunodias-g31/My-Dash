@@ -56,6 +56,8 @@ const FONTS = {}, FONT_FILE`, n);
     if (n === 'pocket') s = must(s, "s.group('figs', 'pkrev', r, ink, parts, { n: 12,", "s.group('figs', 'pkrev', r, ink, parts, { n: 40,", n);
     if (n === 'badges') s = must(s, "hv: h ? (a.how", "hv: h ? h.text !== undefined ? h.text : (a.how", n);      // (o texto da bateria: motores.js)
     if (n === 'badges') s = must(s, 'h: 34, hh: 34, ink: [0.024', 'h: 34, hh: 21, ink: [0.024', n), s = must(s, 'hv: [506, 262], one: true', 'hv: [484, 256], one: true', n);      // (Pocket Racer: cabe ao lado de uma velocidade de três algarismos)
+    if (n === 'scene') s = must(s, '    _say(k, s) {\n        s = String(s);', "    _say(k, s) {\n        s = require('./lang').tr(s);", n);      // (a língua escolhida: lang.js)
+    if (n === 'scene') s = must(s, 'names(at, list) {\n        const key', "names(at, list) {\n        list = list.map(require('./lang').tr);\n        const key", n);
     if (n === 'neon') s = must(s, 'if (u_mark > 0.5 && z.x > 0.0', 'if (false && z.x > 0.0', n);      // (o logótipo deles ao fundo: nas cores M)
     if (n === 'id7_m') { s = s.split("'Values since'").join("'Valores desde'").split("'Values'").join("'Valores'").split("'Door open'").join("'Porta aberta'"); }
     if (/^art_(msport|mroad|id7_m)$/.test(n)) s = blank(n, s);

@@ -77,11 +77,15 @@ def turbina():
     for i in range(12):
         a = i * math.pi / 6; f = lambda r, o: (c + r * math.sin(a + o), e - r * math.cos(a + o)); m.poly(*([f(r, r * 1.5) for r in np.linspace(0.19, 0.48, 9)] + [f(r, r * 1.5 + 0.30) for r in np.linspace(0.48, 0.19, 9)]))
     return m.disc(c, e, 0.12)
+def mare():        # três ondas
+    m = M()
+    for j, (y, w, k) in enumerate(((0.22, 0.10, 0.10), (0.50, 0.13, 0.13), (0.79, 0.10, 0.10))): m.line([(0.02 + 1.38 * i / 60, y + k * math.sin(i / 60 * 9.4 + j * 0.7)) for i in range(61)], w)
+    return m
 def rota():        # o percurso e o ponto de chegada
     m = M(); m.line([(0.05, 0.94), (0.40, 0.94), (0.52, 0.86), (0.52, 0.66), (0.64, 0.56), (0.98, 0.56)], 0.10); m.disc(1.02, 0.30, 0.28); m.poly((0.79, 0.44), (1.25, 0.44), (1.02, 0.86)); return m.disc(1.02, 0.30, 0.12, c=0)
-ALL = dict(b_msport=msport, b_mroad=mroad, b_id7=id7, b_neon=neon, b_pocket=pocket, costa=costa, c_m=m_, c_mview=mview, c_vector=vector, c_sport=sport, c_retro=retro, apex=apex, gt=gt, telemetria=telemetria, pista=pista, carbono=carbono, hibrido=hibrido, stealth=stealth, blade=blade, turbina=turbina, rota=rota)
+ALL = dict(b_msport=msport, b_mroad=mroad, b_id7=id7, b_neon=neon, b_pocket=pocket, costa=costa, c_m=m_, c_mview=mview, c_vector=vector, c_sport=sport, c_retro=retro, apex=apex, gt=gt, telemetria=telemetria, pista=pista, carbono=carbono, hibrido=hibrido, stealth=stealth, blade=blade, turbina=turbina, rota=rota, mare=mare)
 R = 0.12 * U       # 0,24 da altura de ponta a ponta do campo
-o, sheet = [], Image.new('L', (7 * 200, 3 * 150))
+o, sheet = [], Image.new('L', (7 * 200, 4 * 150))
 for n, (k, f) in enumerate(ALL.items()):
     a = np.array(f().im) > 127; sd = edt(a) - edt(~a); px = np.clip(0.5 + sd / (2 * R), 0, 1); im = Image.fromarray((px * 255).astype(np.uint8)).resize((W, H), Image.BOX)
     o.append("    %s: '%s',\n" % (k, base64.b64encode(zlib.compress(im.tobytes(), 9)).decode())); sheet.paste(im.point(lambda v: 255 if v > 127 else 0), (n % 7 * 200 + 4, n // 7 * 150 + 3))

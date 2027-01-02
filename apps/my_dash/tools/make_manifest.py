@@ -4,8 +4,8 @@ import json, os
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 RL = json.load(open(os.path.join(D, '..', 'redline', 'app.json'), encoding='utf8')); RS = {s['key']: s for s in RL['settings']}
 PN = [('b_msport', 'M Sport'), ('b_mroad', 'M Road'), ('b_id7', 'ID7 M'), ('b_neon', 'Neon Coast'), ('b_pocket', 'Pocket Racer'), ('costa', 'Costa Sul'), ('c_m', 'M'), ('c_mview', 'M view'), ('c_vector', 'Vector'), ('c_sport', 'Sport'), ('c_retro', 'Retro 80s'),
-      ('apex', 'Apex'), ('gt', 'GT'), ('telemetria', 'Telemetria'), ('pista', 'Pista'), ('carbono', 'Carbono'), ('hibrido', 'Híbrido'), ('stealth', 'Stealth'), ('blade', 'Blade'), ('turbina', 'Turbina'), ('rota', 'Rota')]
-HD = [('led', 'LED'), ('laminas', 'Lâminas'), ('barra', 'Barra'), ('escala', 'Escala'), ('linha', 'Linha'), ('ponteiro', 'Ponteiro'), ('orbita', 'Órbita'), ('arco', 'Arco'), ('turbina', 'Turbina'),
+      ('apex', 'Apex'), ('gt', 'GT'), ('telemetria', 'Telemetria'), ('pista', 'Pista'), ('carbono', 'Carbono'), ('hibrido', 'Híbrido'), ('stealth', 'Stealth'), ('blade', 'Blade'), ('turbina', 'Turbina'), ('rota', 'Rota'), ('mare', 'Maré')]
+HD = [('led', 'LED'), ('laminas', 'Lâminas'), ('barra', 'Barra'), ('escala', 'Escala'), ('linha', 'Linha'), ('mare', 'Maré'), ('ponteiro', 'Ponteiro'), ('orbita', 'Órbita'), ('arco', 'Arco'), ('turbina', 'Turbina'),
       ('standard', 'Redline: normal'), ('minimal', 'Redline: só luzes'), ('wings', 'Redline: asas'), ('digital', 'Redline: digital'), ('vfd', 'Redline: VFD'), ('vector', 'Redline: contornos'), ('arc', 'Redline: Arc'), ('ramp', 'Redline: Ramp'), ('dial', 'Redline: Dial'), ('pill', 'Redline: cápsula')]
 MODES = [('Ev', 'Electric', 'b_mroad'), ('Hy', 'Hybrid', 'b_id7'), ('Sp', 'Sport', 'b_msport'), ('Bc', 'Battery Control', 'rota')]
 COL = [('auto', 'Conforme o modo'), ('azul', 'Azul'), ('agua', 'Verde-água'), ('laranja', 'Laranja'), ('branco', 'Branco'), ('ambar', 'Âmbar'), ('vermelho', 'Vermelho'), ('violeta', 'Violeta')]
@@ -48,6 +48,8 @@ flag('hudOn', 'HUD: ligar', False)
 WHEN = H
 for k, n, p in MODES: choice('hud' + k, 'HUD em ' + n, 'same', [('off', 'HUD da BMW'), ('none', 'Só valores e direções'), ('same', 'A condizer com o painel')] + HD, hidden=True)
 
+GROUP, WHEN = None, None
+choice('lang', 'Língua / Language', 'pt', [('pt', 'Português'), ('en', 'English')])
 GROUP, WHEN = 'Ecrã central', None
 choice('theme', 'Cores do menu', 'md_pulso', [('md_pulso', 'My Dash'), ('md_racing', 'Racing'), ('md_eletrico', 'Elétrico'), ('md_cobre', 'Cobre'), ('md_neon', 'Neon'), ('md_titanio', 'Titânio'), ('md_painel', 'Como o painel')])
 GROUP, WHEN = 'Arranque', None
@@ -88,7 +90,7 @@ GROUP = 'Assistentes'
 flag('asPanel', 'Ícones no painel', True)
 flag('asHud', 'Ícones no HUD', True)
 choice('asWin', 'Imagem da BMW ao centro (faixas, carro à frente, pedidos)', 'auto', [('auto', 'Com a condução assistida ativa'), ('alert', 'Só em avisos')])
-flag('bcTaps', 'Botão BC: 5 toques mudam de painel', True, hidden=True); flag('bcHold', 'Botão BC: 5 segundos mudam de HUD', True, hidden=True); add('bcP', 'bcP', 'object', {}, hidden=True); add('bcH', 'bcH', 'object', {}, hidden=True); add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
+flag('bcTaps', 'Botão BC: 5 toques mudam de painel', True, hidden=True); flag('bcHold', 'Botão BC: 5 segundos mudam de HUD', True, hidden=True); add('fitP', 'fitP', 'object', {}, hidden=True); add('bcP', 'bcP', 'object', {}, hidden=True); add('bcH', 'bcH', 'object', {}, hidden=True); add('asP', 'asP', 'object', {}, hidden=True); add('asH', 'asH', 'object', {}, hidden=True)
 GROUP = 'Painel: avisos'
 flag('smartTemps', 'Cor nas temperaturas frias e a aquecer', True)
 num('warnOil', 'Aviso do óleo', 130, [0, 110, 115, 120, 125, 130, 135, 140, 145, 150], '°C', {'0': 'Desligado'})
@@ -173,7 +175,7 @@ for i, f in BC.items():
     was = sig.get(i); new = {k: v for k, v in f.items() if k != '_optional' or was is None or '_optional' in was}
     sig.setdefault(i, {}).update({k: v for k, v in new.items() if k not in sig[i] if i in sig} if was else new)
 app = dict(id='my_dash', title='My Dash', description='21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in',
-           version='0.11.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
+           version='0.12.0', license='GPL-3.0-or-later', vendor='custom', loggingId='OAM7', iconGlyph='gauge', autostart=True, mguHmi=['ID7'], requires={'cluster-render': '0.11.8', 'idrive7-renderd': '2.1.15'},
            config={'target': 'panel'}, signals=sig, screens=[dict(name='MAIN', kind='canvas', title='My Dash', buttons=[['BTN_PAGE', 'Página seguinte'], ['BTN_PREV', 'Página anterior'], ['BTN_SETTINGS', 'Definições']])], settings=S)
 open(os.path.join(D, 'page_data.js'), 'w', encoding='utf8', newline='\n').write("'use strict';\n// Feito por tools/make_manifest.py: as listas da página.\nmodule.exports = " + json.dumps(dict(panel=[['off', 'BMW']] + PN, hud=[['off', 'BMW'], ['none', 'Só valores'], ['same', 'Como o painel']] + [[a, b.replace('Redline: ', 'R. ')] for a, b in HD], slots=SL, pages=TP, colours=HC), ensure_ascii=False) + ';\n')
 keys = [s['key'] for s in S]; assert len(keys) == len(set(keys)), [k for k in keys if keys.count(k) > 1]

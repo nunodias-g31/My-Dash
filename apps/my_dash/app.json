@@ -2,7 +2,7 @@
   "id": "my_dash",
   "title": "My Dash",
   "description": "21 painéis com arranque próprio (os do BCS CLUSTER e do Cluster Themes, adaptados, e onze nossos) e HUD independente com as funções do Redline, por modo de condução. Com mapa e direções. Feita para híbridos plug-in",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "license": "GPL-3.0-or-later",
   "vendor": "custom",
   "loggingId": "OAM7",
@@ -348,6 +348,10 @@
         [
           "rota",
           "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
         ]
       ],
       "hidden": true,
@@ -450,6 +454,10 @@
         [
           "rota",
           "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
         ]
       ],
       "hidden": true,
@@ -552,6 +560,10 @@
         [
           "rota",
           "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
         ]
       ],
       "hidden": true,
@@ -654,6 +666,10 @@
         [
           "rota",
           "Rota"
+        ],
+        [
+          "mare",
+          "Maré"
         ]
       ],
       "hidden": true,
@@ -706,6 +722,10 @@
         [
           "linha",
           "Linha"
+        ],
+        [
+          "mare",
+          "Maré"
         ],
         [
           "ponteiro",
@@ -810,6 +830,10 @@
           "Linha"
         ],
         [
+          "mare",
+          "Maré"
+        ],
+        [
           "ponteiro",
           "Ponteiro"
         ],
@@ -910,6 +934,10 @@
         [
           "linha",
           "Linha"
+        ],
+        [
+          "mare",
+          "Maré"
         ],
         [
           "ponteiro",
@@ -1014,6 +1042,10 @@
           "Linha"
         ],
         [
+          "mare",
+          "Maré"
+        ],
+        [
           "ponteiro",
           "Ponteiro"
         ],
@@ -1076,6 +1108,22 @@
           true
         ]
       }
+    },
+    {
+      "key": "lang",
+      "label": "Língua / Language",
+      "type": "choice",
+      "default": "pt",
+      "options": [
+        [
+          "pt",
+          "Português"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
     },
     {
       "key": "theme",
@@ -2737,6 +2785,19 @@
       "label": "Botão BC: 5 segundos mudam de HUD",
       "type": "bool",
       "default": true,
+      "hidden": true,
+      "group": "Assistentes",
+      "when": {
+        "panelOn": [
+          true
+        ]
+      }
+    },
+    {
+      "key": "fitP",
+      "label": "fitP",
+      "type": "object",
+      "default": {},
       "hidden": true,
       "group": "Assistentes",
       "when": {

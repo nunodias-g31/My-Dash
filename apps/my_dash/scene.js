@@ -12,7 +12,7 @@ const { FEST } = require('./extras');
 const { Canvas } = require('./kit/canvas');
 
 const fontOf = (name) => require('./font_' + name);
-const DASH = '--';
+const DASH = '--', Lang = require('./lang');
 const MODE_NO = { ev: 0, hy: 1, sp: 2, bc: 3 };
 const MAP_SIZE = [1088, 480];
 
@@ -93,20 +93,22 @@ class PanelScene extends Layers {
         this.def = PANELS[name]; this.mapA = 0; this.live = false; this.hosted = false; this.hist = []; for (let i = 0; i < 33; i++) this.hist.push([0, 0]); this.histT = 0;
         this.sheet(fontOf(this.def.font));
         const art = this.effect('art', { x: 0, y: 0, w: 1920, h: 720 }, 0, this.def.fs, true);
-        cr.uniform(art, 'u_map', this.def.map || [-900, -900, 10, 10]);
+        this.win = this.def.map || null; this.u('art', 'u_map', this.win || [-900, -900, 10, 10]); this.u('art', 'u_ms', [-1]);
         this.effect('sign', { x: this.def.sign[0] - 46, y: this.def.sign[1] - 46, w: 92, h: 92 }, 4, SIGN);
         const at = this.def.warn || [800, 652];
         this.effect('warn', { x: at[0], y: at[1], w: 60, h: 48 }, 4, WARN);
         this.words('warnNo', { x: at[0] + 60, y: at[1], w: 60, h: 48 }, 5, TEXT, 8);
         this.words('signNo', { x: this.def.sign[0] - 46, y: this.def.sign[1] - 46, w: 92, h: 92 }, 5, TEXT, 8);
     }
+    /** O tamanho, o lugar e o degradê do mapa escolhidos pelo condutor (fit.js): m = { r, soft } ou null. */
+    window(m) { const r = m ? m.r : this.def.map || null, j = JSON.stringify(m); if (j === this.winKey) return; this.winKey = j; this.win = r; this.u('art', 'u_map', r || [-900, -900, 10, 10]); this.u('art', 'u_ms', [m ? m.soft : -1]); if (this.hosted) { this.hosted = false; this.map(true); } }
     /** Pede o mapa para a janela deste painel (ou devolve-o ao seu sítio). */
     map(on) {
-        on = on && !!this.def.map;
+        on = on && !!this.win;
         if (on === this.hosted) return;
         this.hosted = on; this.live = false;
         if (!on) { this.cr.unhost('map'); return; }
-        const m = this.def.map, k = Math.max(m[2] / MAP_SIZE[0], m[3] / MAP_SIZE[1]), sw = Math.round(m[2] / k), sh = Math.round(m[3] / k);
+        const m = this.win, k = Math.max(m[2] / MAP_SIZE[0], m[3] / MAP_SIZE[1]), sw = Math.round(m[2] / k), sh = Math.round(m[3] / k);
         this.cr.host('panel', { target: 'map', x: m[0], y: m[1], w: m[2], h: m[3], src_x: Math.round((MAP_SIZE[0] - sw) / 2), src_y: Math.round((MAP_SIZE[1] - sh) / 2), src_w: sw, src_h: sh });
     }
 
@@ -160,7 +162,7 @@ class PanelScene extends Layers {
         const wide = (list) => list.reduce((m, i) => Math.max(m, i[1] + (F.g[i[0]] ? F.g[i[0]][6] : 0) * (i[3] || 1)), 0);
         const t = {
             v: (k, s, a, y, gap) => paint(row(F, chars(k, s), a, y, 0, typeof gap === 'number' ? gap : 0), typeof gap === 'string' ? tone[gap] || 0 : 0), r: (k, s, a, y, gap) => row(F, chars(k, s), a, y, 1, gap), c: (k, s, a, y, gap) => row(F, chars(k, s), a, y, 0.5, gap),
-            l: (word, a, y, align, hi) => (word ? paint(row(F, [mph && word === 'km/h' ? 'mph' : mph && word === 'km' ? 'mi' : word], a, y, align || 0), hi ? 2 : 1) : []), dim: (list) => paint(list, 1),
+            l: (word, a, y, align, hi) => (word ? paint(row(F, [mph && word === 'km/h' ? 'mph' : mph && word === 'km' ? 'mi' : Lang.word(word)], a, y, align || 0), hi ? 2 : 1) : []), dim: (list) => paint(list, 1),
             /** Um lugar que o condutor pode trocar (definições "Valor 1..8"): [nome, valor]. */
             slot: (name, val, dist) => { const s = SLOT[o.slots[slotN++]]; return s || [name, val, dist]; },
             put: (k, r, list) => this.put(k, r, list, o.strip && r[1] >= 590 ? 0 : A, say.accent),
@@ -168,8 +170,8 @@ class PanelScene extends Layers {
             info: (k, r, list, dy) => {
                 const y = r[1] + 34 + (dy || 0), L = list.filter((i) => i[1] !== null);
                 t.put(k, r, L.map((i, n) => {
-                    const s = t.slot(i[0], i[1], i[2]), room = (L[n + 1] ? L[n + 1][3] : r[0] + r[2]) - i[3] - 10;
-                    const fit = (z) => { const a = paint(row(F, [s[0]], i[3], y, 0, 0, Math.min(1, room / F.g[s[0]][6])), 1), b = paint(row(F, chars('S', s[1]), i[3], y + 40, 0, 0, z), tone[s[0]] || 0), e = wide(b); return a.concat(b, s[2] ? paint(row(F, [unit], e + 7 * z, y + 40, 0, 0, z), 1) : []); };
+                    const s = t.slot(i[0], i[1], i[2]), nm = Lang.word(s[0]), room = (L[n + 1] ? L[n + 1][3] : r[0] + r[2]) - i[3] - 10;
+                    const fit = (z) => { const a = paint(row(F, [nm], i[3], y, 0, 0, Math.min(1, room / F.g[nm][6])), 1), b = paint(row(F, chars('S', s[1]), i[3], y + 40, 0, 0, z), tone[s[0]] || 0), e = wide(b); return a.concat(b, s[2] ? paint(row(F, [unit], e + 7 * z, y + 40, 0, 0, z), 1) : []); };
                     let out = fit(1); const over = (wide(out.slice(1)) - i[3]) / room; if (over > 1) out = fit(1 / over);
                     return out;
                 }));
@@ -181,6 +183,8 @@ class PanelScene extends Layers {
                 t.put('esc', [Math.round(cx - r - 40), Math.round(cy - r - 40), 2 * r + 80, 2 * r + 80], out);
             },
         };
+        /** A escala por baixo da fita da Maré: rotações, ou kW com o zero a meio caminho. */
+        t.ribbon = (x, w, y, zero) => t.put('fita', [x - 20, y - 24, w + 40, 34], el ? [t.l('A RECUPERAR', x + 4, y, 0)].concat([0, 0.25, 0.5, 0.75, 1].map((f) => { const at = x + (zero + f * (1 - zero)) * w; return t.dim(f === 1 ? row(F, chars('N', Math.round(f * ev.max)), at, y, 1) : t.c('N', Math.round(f * ev.max), at, y)); })) : [0, 1, 2, 3, 4, 5, 6, 7].map((n) => t.dim(t.c('N', n, Math.max(x + 8, Math.min(x + w - 8, x + n / 7 * w)), y))));
         def.text(say, t);
         if (o.badge && F.g[o.badge]) t.put('emb', [1180, 690, 150, 30], [t.l(o.badge, 1320, 714, 1)]);
         if (def.music) this.song(x.music, v.show * bright);
@@ -235,7 +239,7 @@ class HudGauge extends Layers {
         const f = this.f; if (!this.refs.gauge || !f) return;
         const rpm = (isFinite(f.d.rpm) ? f.d.rpm : 0) / MAXR, p = this.playing, cue = f.cue, flash = f.opts.lights && (cue.shift || cue.limiter) ? (f.blink ? 1 : -1) : 0;
         const hex = (c) => (COLOURS[c] ? [1, 3, 5].map((i) => parseInt(COLOURS[c].slice(i, i + 2), 16) / 255) : null), own = hex(o.bar), pal = own ? { c: [own.map((n) => n * 0.45), own, own.map((n) => n * 0.4 + 0.6)] } : o.skin ? { c: o.skin } : o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
-        this.u('gauge', 'u_rd', hex(o.red) || [0.92, 0.22, 0.25]);
+        this.u('gauge', 'u_n', [Math.round((o.max || 80) / 2)]); this.u('gauge', 'u_rd', hex(o.red) || [0.92, 0.22, 0.25]);
         this.u('gauge', 'u_v', p ? [0, Math.min(1, rpm), Math.min(1, rpm), 0] : [v.a, v.b, v.m, v.regen]); this.u('gauge', 'u_w', p ? [1, rpm, -1, 0] : [v.width, v.power, v.pulse, v.electric]);
         this.u('gauge', 'u_k', [ZERO, f.redline / MAXR, this.kind === 'dial' ? 1 : 0.62, v.phase]); this.u('gauge', 'u_al', [o.bright]);
         this.u('gauge', 'u_sh', [!p && v.electric > 0.5 ? 0 : flash, f.shift / MAXR, !p && v.electric > 0.5 ? 0 : (f.peak || 0) > f.d.rpm + 150 ? Math.min(1, f.peak / MAXR) : 0, 0]);

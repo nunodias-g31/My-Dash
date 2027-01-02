@@ -1946,7 +1946,8 @@ class HudApp {
         return p ? [p.lat, p.lon] : [tz.FALLBACK.lat, tz.FALLBACK.lon];
     }
 
-    _resolve(template) { if (String(template).charAt(0) === '~') { const p = String(template).slice(1).split('|'); return p[1] === undefined ? String(Number(p[0]) * (this.kwOn ? this.kwStep : 1)) : p[this.kwOn ? 1 : 0]; } return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
+    _resolve(template) { return require('./lang').ct(this._plainText(template)); }
+    _plainText(template) { if (String(template).charAt(0) === '~') { const p = String(template).slice(1).split('|'); return p[1] === undefined ? String(Number(p[0]) * (this.kwOn ? this.kwStep : 1)) : p[this.kwOn ? 1 : 0]; } return String(template).replace(/\{\{([a-zA-Z0-9:]+)\}\}/g, (_, t) => this._token(t)); }
 
     /* ---------------- layers ---------------- */
 

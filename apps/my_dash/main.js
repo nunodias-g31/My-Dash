@@ -13,7 +13,7 @@ const { Model, Needle, modeOf } = require('./model');
 const { Guard } = require('./guard');
 const { Data, find } = require('./data');
 const { PanelScene, HudGauge, Layers } = require('./scene');
-const { PANELS, curtain } = require('./panels');
+const { PANELS, curtain } = require('./panels'), Fit = require('./fit'), Lang = require('./lang');
 const { LIST, Motores, Slots } = require('./motores'), { HybridBadge } = require('./hybrid_badge'), { Electric, PowerTrack, TRACK } = require('./power');
 const { Assist, Guard: Bmw, openFor } = require('./assist'), As = require('./assist_draw');
 const { OURS } = require('./hud-draw'), HudColours = require('./hud_colours'), { Bc, next: nextOf } = require('./bc'), { NAMES: HUD_NAMES } = require('./hud_skins');
@@ -48,6 +48,7 @@ function options(get, now) {
 }
 
 function engine(ctx) {
+    Lang.follow(ctx.settings);
     const { log, settings } = ctx, get = (k) => settings.get(k), model = new Model(), needle = new Needle(), data = new Data(log), gauge = new HudGauge();
     const guard = new Guard(() => (BENCH ? 1e6 : os.uptime()));      // (no simulador não há arranque)
     const media = new Extras.Media(log), drag = new Extras.Drag(ctx.dataDir, log), curve = new Extras.Curve(), trip = new Extras.Trip();
@@ -90,7 +91,7 @@ function engine(ctx) {
         cr = new ClusterRender('my_dash', process.env.HUD_CLUSTER_SOCKET || SOCKET);
         cr.on('status', (t) => bmw.feed(t, Date.now()));
         cr.on('ready', () => { cuts = {}; log.info('ligada ao cluster-render (' + cr.backend + ')'); });
-        cr.on('hosting', (target, ev) => { if (target === 'map' && scene) { scene.live = ev.state === 'live'; log.info('mapa: ' + ev.state + (ev.reason ? ' (' + ev.reason + ')' : '')); } });
+        cr.on('hosting', (target, ev) => { if (target === 'map' && frame) frame.live = ev.state === 'live'; if (target === 'map' && scene) { scene.live = ev.state === 'live'; log.info('mapa: ' + ev.state + (ev.reason ? ' (' + ev.reason + ')' : '')); } });
         cr.on('disconnected', () => log.warn('o cluster-render desligou-se; a tentar de novo'));
         cr.on('refused', (op, ref, reason) => log.warn('recusado: ' + op + ' ' + ref + ': ' + reason));
         cr.on('layer', (ref, state, reason) => { if (state === 'error') { failed = String(reason); log.warn('camada ' + ref + ': ' + reason); } });
@@ -104,7 +105,7 @@ function engine(ctx) {
      */
     const OPEN_S = 1.8, SPEED = () => (get('introLen') === 'short' ? 2 : 1);
     let veil = null, filmDue = true;
-    function layer(k, fs_) { const v = new Layers(cr, 'panel'); v.effect(k, { x: 0, y: 0, w: 1920, h: 720 }, 95, fs_, false, 'overlay'); return v; }
+    function layer(k, fs_) { const v = new Layers(cr, 'panel'); Fit.free(() => v.effect(k, { x: 0, y: 0, w: 1920, h: 720 }, 95, fs_, false, 'overlay')); return v; }
     function play(id, full) {
         lift(); const boot = LIST[id] ? LIST[id].boot : null;
         if (!full && !boot && !(Film.LOOK[id] && Film.LOOK[id].plain)) return;
@@ -148,6 +149,18 @@ function engine(ctx) {
     }
     /* uma abertura por todas as camadas do cluster-render, de quem quer que sejam: por ela vê-se o que a BMW desenha por baixo */
     function cut(c, target, id, q) { const k = target + id, j = q ? q.join() : ''; if ((cuts[k] || '') === j || !c || !c.ready) return; cuts[k] = j; c._send(q ? { op: 'cutout', target, id, x: q[0], y: q[1], w: q[2], h: q[3] } : { op: 'cutout', target, id }); }
+    /* o tamanho e o lugar desta skin e do mapa dela (fit.js): com um ajuste, um fundo preto por trás e recortes nos lugares da BMW */
+    let back = null, frame = null, fitKey = '', fitNow = { on: false, map: null };
+    function fitting(now, dt) {
+        const ours = shown && !LIST[shown], key = shown ? shown + JSON.stringify((get('fitP') || {})[shown] || 0) : '';
+        if (key !== fitKey) { fitKey = key; fitNow = shown ? Fit.read(get('fitP'), shown, ours ? PANELS[shown].map : null) : { on: false, f: null, map: null }; Fit.set(fitNow.f, !!(fitNow.map && !ours)); if (scene) scene.window(fitNow.map); if (frame) { frame.drop(); frame = null; } }
+        const need = !!shown && (fitNow.on || !!(fitNow.map && !ours)), b = shown && shown[0] === 'b' && shown[1] === '_';
+        if (need && !back) back = new Fit.Back(process.env.HUD_CLUSTER_SOCKET || SOCKET); else if (!need && back) { back.close(); back = null; }
+        if (cr && cr.ready) { cut(cr, 'panel', 2, need ? (b ? Fit.HOLES.gearB : Fit.HOLES.gear) : null); cut(cr, 'panel', 3, need && b ? Fit.HOLES.lamps : null); cut(cr, 'panel', 7, need && b && shown !== 'b_id7' && get('sign') ? Fit.HOLES.sign : null); }
+        const map = !!shown && !ours && !!fitNow.map && !!get('mapOn') && mapShowing(now) && cr && cr.ready && ext.ready() && !filming();
+        if (map && !frame) { frame = new Fit.MapFrame(cr, shown, { r: Fit.inside(fitNow.map.r), soft: fitNow.map.soft }); } else if (!map && frame) { frame.drop(); frame = null; }
+        if (frame) frame.draw(frame.live, (Number(get('pBright')) || 100) / 100, dt);
+    }
     /* os assistentes: a BMW primeiro, depois os nossos ícones. Corre em todos os ciclos, com qualquer skin */
     function assistants(now, v, d, al) {
         const blind = rl.blind(), demoOn = !!demoNow && testT <= 0, show = previewTo > now && !moving(), real = assist.view(now, { kmh: d.speed, blind });
@@ -159,14 +172,14 @@ function engine(ctx) {
         if (gauge.live && gauge.cr) cut(gauge.cr, 'hud', 6, open === 'all' ? [0, 0, 800, 480] : null);
         const mph = get('speedUnit') === 'mph', blink = Math.floor(now / 250) % 2 === 0, ready = shown && cr && cr.ready && !filming() && (!LIST[shown] || ext.ready());
         if (ready && open === 'view') { if (!win) win = new As.Window(cr, shown); win.draw(v.pal.accent, al, Math.round((d.speed || 0) * (mph ? 0.621371 : 1)), mph ? 'mph' : 'km/h'); } else if (win) { win.drop(); win = null; }
-        if (ready && get('asPanel') !== false) { if (!signs) signs = new As.Signs(cr, 'panel', shown, { noSheet: shown === 'b_neon' }); signs.draw(As.itemsOf(asView, shown, (get('asP') || {})[shown], false, { mph, noSign: As.BMW_SIGN.test(shown) && !!get('sign') || !get('sign') }).filter((i) => open !== 'view' || As.outside(i)), al, blink); } else if (signs) { signs.drop(); signs = null; }
+        if (ready && get('asPanel') !== false) { if (!signs) signs = new As.Signs(cr, 'panel', shown, { noSheet: shown === 'b_neon' }); signs.draw((fitNow.on ? (l) => Fit.follow(l, fitNow.f, As.safe, As.BIG) : (l) => l)(As.itemsOf(asView, shown, (get('asP') || {})[shown], false, { mph, noSign: As.BMW_SIGN.test(shown) && !!get('sign') || !get('sign') })).filter((i) => open !== 'view' || As.outside(i)), al, blink); } else if (signs) { signs.drop(); signs = null; }
         const hk = want.hud && want.hud !== 'none' ? want.hud : 'minimal';
         if (gauge.live && gauge.cr && gauge.cr.ready && want.hud && get('asHud') !== false) {
             if (hudSigns && (hudSigns.cr !== gauge.cr || hudSigns.skin !== hk)) { if (hudSigns.cr === gauge.cr) hudSigns.drop(); hudSigns = null; } if (!hudSigns) hudSigns = new As.Signs(gauge.cr, 'hud', hk, { z: 20 });
             hudSigns.draw(As.itemsOf(asView, hk, (get('asH') || {})[hk], true, { mph }).filter((i) => get('hudIndBlind') === false || !/^blind/.test(i.id)), (Number(get('hBright')) || 100) / 100, blink);
         } else if (hudSigns) { if (hudSigns.cr.ready) hudSigns.drop(); hudSigns = null; }
     }
-    function remove(now) { if (signs) { signs.drop(); signs = null; } if (win) { win.drop(); win = null; } if (cr && cr.ready) ['panel1', 'panel4', 'panel5'].forEach((k) => { if (cuts[k]) cut(cr, 'panel', Number(k.slice(5)), null); }); if (rail) { rail.drop(); rail = null; } if (badge) { badge.drop(); badge = null; } if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
+    function remove(now) { if (frame) { frame.drop(); frame = null; } fitKey = ''; if (signs) { signs.drop(); signs = null; } if (win) { win.drop(); win = null; } if (cr && cr.ready) ['panel1', 'panel2', 'panel3', 'panel4', 'panel5', 'panel7'].forEach((k) => { if (cuts[k]) cut(cr, 'panel', Number(k.slice(5)), null); }); if (rail) { rail.drop(); rail = null; } if (badge) { badge.drop(); badge = null; } if (scene) { scene.drop(); scene = null; } lift(); ext.stop(now !== false); shown = null; }
     /** O painel fora do ecrã: a BMW volta a mostrar o seu. */
     function clear() {
         remove();
@@ -234,8 +247,8 @@ function engine(ctx) {
             const v = model.step(dt), d = rl.data(), e = rl.extras(), boost = rl.boost();
             const el = elNow = power(v, e, dt);
             if (BENCH && process.env.MYDASH_INTRO) { v.intro = Number(process.env.MYDASH_INTRO); v.show = 0; }      // (simulador: fixar o arranque num instante)
-            assistants(now, v, d, (Number(get('pBright')) || 100) / 100);
-            gauge.tick(v, { skin: get('hColor') === 'skin' ? HudColours.gauge(get('panelOn') ? want.panel : null) : null, color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
+            fitting(now, dt); Fit.free(() => assistants(now, v, d, (Number(get('pBright')) || 100) / 100));
+            gauge.tick(v, { max: Number(get('evMax')) || 80, skin: get('hColor') === 'skin' ? HudColours.gauge(get('panelOn') ? want.panel : null) : null, color: get('hColor'), bar: get('hcBar'), red: get('hcRed'), bright: (Number(get('hBright')) || 100) / 100 });
 
             // contas da viagem, sempre a andar
             const flip = [get('gFlipLat') ? -1 : 1, get('gFlipLong') ? -1 : 1], gr = [(e.gLat || 0) * flip[0], (e.gLong || 0) * flip[1]], R = Number(get('gRange')) || 1.2, g = [gr[0] / R, gr[1] / R];

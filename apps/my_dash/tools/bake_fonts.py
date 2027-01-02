@@ -8,6 +8,8 @@ WORDS = ['km/h', 'km', 'POTÊNCIA', 'POTÊNCIA kW', 'RPM', 'BATERIA', 'COMBUSTÍ
          'mph', 'mi', 'TURBO', 'BINÁRIO', 'ÁGUA', 'CAIXA', 'ADMISSÃO', 'MÉDIA', 'PONTO', 'PASSAGEM', 'PERFEITA', 'CEDO', 'TARDE', 'LIMITE', 'MOTOR FRIO', 'MELHOR', 'PICO', 'TEMPO',
          'PNEU FE', 'PNEU FD', 'PNEU TE', 'PNEU TD', 'bar', 'psi', 'Nm', 'cv', 'hp', 'kW', 'g', 's', 'V', '12 V', 'A PREPARAR', 'A CONTAR', 'FEITO', '0-100 km/h', '0-60 mph', 'A TOCAR', 'FELIZ NATAL', 'FELIZ ANO NOVO', 'BOAS FESTAS', 'SANTOS POPULARES',
          'HALLOWEEN', 'FELIZ PÁSCOA', 'DEMONSTRAÇÃO', 'MY DASH', '530e', 'G31 530e', 'BMW 530e', 'DRIVE', 'COMB', 'BAT']
+# as mesmas em inglês (lang.js)
+WORDS += [w for w in ['COOLANT', 'PS', 'POWER', 'POWER kW', 'BATTERY', 'FUEL', 'EV RANGE', 'RANGE', 'OUTSIDE', 'OIL', 'TIME', 'G-FORCE', 'SPEED', 'ELECTRIC', 'REGENERATING', 'PETROL ENGINE', 'READY', 'BOOST', 'TORQUE', 'GEARBOX', 'INTAKE', 'AVERAGE', 'SHIFT AT', 'LAST SHIFT', 'PERFECT', 'EARLY', 'LATE', 'LIMIT', 'COLD ENGINE', 'BEST', 'PEAK', 'BEST TIME', 'TYRE FL', 'TYRE FR', 'TYRE RL', 'TYRE RR', 'GET SET', 'TIMING', 'DONE', 'NOW PLAYING', 'MERRY CHRISTMAS', 'HAPPY NEW YEAR', 'HAPPY HOLIDAYS', 'JUNE FESTIVALS', 'HAPPY EASTER', 'DEMO', 'BATT'] if w not in WORDS]
 # painel: (fonte dos números, fonte dos valores, fonte das etiquetas), B, M, S, N, etiquetas, espaço entre letras
 F = {
     'apex': ('saira-300-normal', 'saira-300-normal', 'saira-500-normal', 146, 64, 38, 30, 19, 2),
@@ -21,6 +23,7 @@ F = {
     'turbina': ('rajdhani-500-normal', 'rajdhani-500-normal', 'rajdhani-500-normal', 164, 76, 42, 28, 22, 2),
     'rota': ('exo-2-300-normal', 'exo-2-300-normal', 'exo-2-500-normal', 170, 60, 36, 22, 19, 2),
     'gt3': ('barlow-condensed-600-italic', 'barlow-condensed-600-italic', 'barlow-condensed-500-normal', 250, 78, 44, 26, 22, 2),
+    'mare': ('sora-200-normal', 'sora-200-normal', 'sora-400-normal', 104, 58, 32, 20, 18, 1),
     'hud': ('sora-200-normal', 'sora-200-normal', 'sora-400-normal', 60, 44, 24, 24, 19, 1),
 }
 def render(text, font, track):

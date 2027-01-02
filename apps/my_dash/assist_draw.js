@@ -6,7 +6,7 @@
  *   STYLE[skin] = { car, wheel, road, alert: a família das formas; f: moldura; w: traço; t: acabamento; s: inclinação }      PLACE[skin]: onde ficam por omissão
  *   new Signs(cr, alvo, skin, letras).draw(itens, { brilho, piscar })      itemsOf(view, skin, escolhas, mph) -> itens
  */
-const { Layers, row } = require('./scene'), { SEG } = require('./power');
+const { Layers, row } = require('./scene'), { SEG } = require('./seg');
 const DIGITS = SEG.replace(/p -= vec2\(46\.0, 0\.0\);[\s\S]*?(?= {4}gl_FragColor)/, '\n');        // (só os algarismos)
 const IDS = ['limit', 'pass', 'drive', 'dist', 'steer', 'lane', 'crash', 'hands', 'check', 'blindL', 'blindR'];
 const NAME = { limit: 'Limite de velocidade', pass: 'Proibido ultrapassar', drive: 'ACC, cruise e limitador', dist: 'Distância e carro à frente', steer: 'Assisted Driving', lane: 'Faixa de rodagem', crash: 'Aviso de colisão', hands: 'Mãos no volante', check: 'Check Control', blindL: 'Ângulo morto esquerdo', blindR: 'Ângulo morto direito' };
@@ -20,18 +20,18 @@ const STYLE = {
     b_pocket: S('box', 'flat', 'track', 'box', SQUARE, 3.0, PIXEL), c_m: S('soft', 'flat', 'road', 'tri', UNDER, 1.9), c_mview: S('soft', 'round', 'dash', 'ring', ROUND, 1.6), c_vector: S('top', 'flat', 'track', 'box', CORNERS, 3.0, HOLLOW),
     c_sport: S('sharp', 'round', 'road', 'tri', HEX, 2.0), c_retro: S('box', 'flat', 'dash', 'box', SQUARE, 2.6, CUTS), costa: S('low', 'round', 'road', 'ring', DISC, 2.0, NEON), apex: S('low', 'flat', 'road', 'tri', RING, 1.9), gt: S('soft', 'round', 'road', 'ring', DOUBLE, 1.4),
     telemetria: S('top', 'flat', 'track', 'box', CORNERS, 1.8, LINES), pista: S('sharp', 'flat', 'road', 'tri', SLANT, 2.6, CUTS, 0.22), carbono: S('box', 'flat', 'track', 'box', ROUND, 2.8, CUTS), hibrido: S('top', 'round', 'dash', 'ring', DISC, 1.8), stealth: S('low', 'round', 'dash', 'tri', NONE, 1.1),
-    blade: S('sharp', 'flat', 'track', 'tri', SLANT, 2.6, HOLLOW, 0.36), turbina: S('soft', 'flat', 'road', 'ring', DOUBLE, 2.2), rota: S('top', 'round', 'road', 'tri', DIAMOND, 1.9),
+    blade: S('sharp', 'flat', 'track', 'tri', SLANT, 2.6, HOLLOW, 0.36), turbina: S('soft', 'flat', 'road', 'ring', DOUBLE, 2.2), rota: S('top', 'round', 'road', 'tri', DIAMOND, 1.9), mare: S('soft', 'round', 'road', 'tri', DISC, 1.5),
     // HUD: só luz, sem fundos
     ramp: S('low', 'flat', 'road', 'tri', UNDER, 2.0), arc: S('soft', 'round', 'road', 'ring', NONE, 1.9), dial: S('box', 'round', 'track', 'box', RING, 2.1), standard: S('sharp', 'flat', 'road', 'tri', NONE, 2.4), minimal: S('low', 'round', 'dash', 'tri', NONE, 1.5), wings: S('low', 'flat', 'track', 'tri', CHEVRON, 2.3),
     digital: S('box', 'flat', 'track', 'box', SQUARE, 2.4, CUTS), vfd: S('box', 'flat', 'dash', 'box', CORNERS, 2.6, PIXEL), vector: S('sharp', 'flat', 'track', 'tri', HEX, 3.0, HOLLOW), pill: S('soft', 'round', 'dash', 'ring', ROUND, 1.9), led: S('top', 'flat', 'track', 'box', SLANT, 2.6, CUTS, 0.28), laminas: S('sharp', 'flat', 'track', 'tri', SLANT, 2.2, SOLID, 0.42),
-    barra: S('soft', 'round', 'dash', 'ring', UNDER, 1.6), escala: S('top', 'round', 'road', 'tri', CORNERS, 1.6), linha: S('low', 'round', 'dash', 'tri', UNDER, 1.2), ponteiro: S('soft', 'flat', 'road', 'ring', RING, 1.7), orbita: S('top', 'round', 'dash', 'ring', DOUBLE, 1.5), arco: S('low', 'flat', 'road', 'ring', RING, 1.3, NEON), turbina_h: S('soft', 'flat', 'road', 'tri', DOUBLE, 2.0, LINES),
+    barra: S('soft', 'round', 'dash', 'ring', UNDER, 1.6), escala: S('top', 'round', 'road', 'tri', CORNERS, 1.6), linha: S('low', 'round', 'dash', 'tri', UNDER, 1.2), ponteiro: S('soft', 'flat', 'road', 'ring', RING, 1.7), orbita: S('top', 'round', 'dash', 'ring', DOUBLE, 1.5), arco: S('low', 'flat', 'road', 'ring', RING, 1.3, NEON), turbina_h: S('soft', 'flat', 'road', 'tri', DOUBLE, 2.0, LINES), mare_h: S('soft', 'round', 'road', 'tri', UNDER, 1.3, NEON),
 };
 /* lugares por omissão, por esta ordem: limite (com a proibição), velocidade programada, distância, direção, faixa, Check Control; depois o tamanho. Fora da câmara, do cinto, do travão de mão e da letra da BMW */
 const rowAt = (x, y, d, z) => ({ at: [0, 1, 2, 3, 4, 5].map((i) => [x + i * d, y]), z }), grid = (x, y, d, c, z) => ({ at: [0, 1, 2, 3, 4, 5].map((i) => [x + (i % c) * d, y + Math.floor(i / c) * Math.round(d * 1.3)]), z });        // (entre filas cabe a velocidade programada)
 const PLACE = {
     b_msport: { at: [[1724, 148], [1784, 148], [1724, 214], [1784, 214], [1724, 266], [1784, 266]], z: 46 }, b_mroad: rowAt(484, 104, 44, 40), b_id7: rowAt(216, 498, 54, 46), b_neon: { at: [[654, 400], [654, 470], [654, 540], [1268, 400], [1268, 470], [1268, 540]], z: 50 }, b_pocket: grid(556, 330, 56, 3, 46), c_m: { at: [[276, 118], [336, 118], [396, 118], [276, 188], [336, 188], [396, 188]], z: 48 }, c_mview: rowAt(808, 196, 60, 52),
     c_vector: rowAt(676, 172, 58, 48), c_sport: grid(566, 222, 62, 3, 52), c_retro: rowAt(262, 134, 54, 44), costa: rowAt(140, 170, 60, 50), apex: rowAt(186, 148, 62, 54), gt: rowAt(800, 536, 64, 54), telemetria: rowAt(660, 158, 56, 46), pista: rowAt(168, 150, 62, 54), carbono: rowAt(300, 126, 54, 44), hibrido: rowAt(176, 154, 62, 52),
-    stealth: rowAt(140, 158, 62, 52), blade: rowAt(160, 152, 60, 50), turbina: rowAt(1204, 154, 52, 44), rota: rowAt(172, 154, 60, 50),
+    stealth: rowAt(140, 158, 62, 52), blade: rowAt(160, 152, 60, 50), turbina: rowAt(1204, 154, 52, 44), rota: rowAt(172, 154, 60, 50), mare: rowAt(1338, 152, 50, 42),
 };
 ['c_m', 'c_mview', 'c_vector'].forEach((k) => { PLACE[k].blind = { blindL: [62, 322], blindR: [1858, 322] }; });
 { const { PANELS } = require('./panels'); Object.keys(PLACE).forEach((k) => { const p = PANELS[k]; if (p && p.sign) { PLACE[k].at[0] = p.sign.slice(); PLACE[k].sign = 84; } }); }
@@ -42,7 +42,7 @@ const safe = (hud, x, y, z) => { const h = z / 2; return !KEEP[hud ? 'hud' : 'pa
 const WIN = [616, 134, 688, 458], SPEED = { apex: [1322, 214], pista: [1372, 214], carbono: [1322, 262], turbina: [1330, 196], c_m: [1452, 96], c_sport: [1326, 214], c_retro: [1322, 330], b_msport: [318, 300], b_id7: [1470, 262], b_pocket: [1316, 290], costa: [1314, 246, 300, 206] };
 const SLOT = { limit: 0, pass: 0, drive: 1, dist: 2, steer: 3, lane: 4, check: 5 }, HUD_AT = { limit: [620, 148], drive: [661, 148], dist: [620, 200], steer: [661, 200], lane: [620, 246], check: [661, 246], pass: [420, 304] };
 /* as cinco com a barra de lado a lado: nada por cima dela */
-const HUD_BAND = { limit: [372, 306], pass: [416, 306], check: [372, 262], drive: [620, 196], dist: [661, 196], steer: [620, 250], lane: [661, 250] }, BANDS = ['led', 'laminas', 'barra', 'escala', 'linha'];
+const HUD_BAND = { limit: [372, 306], pass: [416, 306], check: [372, 262], drive: [620, 196], dist: [661, 196], steer: [620, 250], lane: [661, 250] }, BANDS = ['led', 'laminas', 'barra', 'escala', 'linha', 'mare'];
 /* os avisos e o ângulo morto, maiores e em sítios fixos: [x, y, quanto maiores] */
 const BIG = { crash: [960, 268, 2.0], hands: [960, 268, 2.0], blindL: [86, 470, 1.25], blindR: [1834, 470, 1.25] }, BIG_HUD = { crash: [400, 214, 2.0], hands: [400, 214, 2.0], blindL: [142, 236, 1], blindR: [661, 304, 1] };
 /* o que as skins do BCS CLUSTER têm aberto: o sinal é o da própria BMW */
@@ -125,7 +125,7 @@ const DEF = { on: 'verde', wait: 'cinza', warn: 'ambar', alarm: 'vermelho' };
 const outside = (i) => { const h = i.z / 2 + 4; return i.x + h < WIN[0] || i.x - h > WIN[0] + WIN[2] || i.y + h < WIN[1] || i.y - h > WIN[1] + WIN[3]; };
 /** O que se desenha agora. pick: as escolhas desta skin { id: { off, z, x, y, c } }; hud: no HUD. */
 function itemsOf(v, skin, pick, hud, o) {
-    const out = [], st = STYLE[hud && skin === 'turbina' ? 'turbina_h' : skin], pl = PLACE[skin] || PLACE.apex, P = pick || {}, lcd = skin === 'b_pocket', kmh = (n) => Math.round(o && o.mph ? n * 0.621371 : n);
+    const out = [], st = STYLE[hud && STYLE[skin + '_h'] ? skin + '_h' : skin], pl = PLACE[skin] || PLACE.apex, P = pick || {}, lcd = skin === 'b_pocket', kmh = (n) => Math.round(o && o.mph ? n * 0.621371 : n);
     const add = (id, state, x) => {
         const q = P[id] || {}; if (q.off) return; const big = (hud ? BIG_HUD : BIG)[id], at = (!hud && pl.blind && pl.blind[id]) || big || (hud ? (BANDS.indexOf(skin) >= 0 ? HUD_BAND : HUD_AT)[id] : pl.at[SLOT[id]]); let z = (hud ? 36 : pl.z) * (big ? big[2] : 1) * (q.z || 100) / 100; const warn = state === 'warn' || state === 'alarm';
         if (id === 'limit' || id === 'pass') { if (!hud && pl.sign) { z = pl.sign * (q.z || 100) / 100; } }

@@ -46,6 +46,7 @@ vec2 dir(float k) { float t = (k - 0.5) * 4.712389; return vec2(sin(t), -cos(t))
 const band = (body) => HEAD + 'void main() {\n    float k = v_uv.x, y = (v_uv.y - 0.5) * u_size.y / u_k.z, px = u_size.x / u_k.z, t = u_time, ph = u_time * 0.8 + u_k.w;\n    float fade = ends(k) * smoothstep(0.0, 0.10, v_uv.y) * (1.0 - smoothstep(0.90, 1.0, v_uv.y));\n' + body + '    float pk = line((k - u_sh.z) * px, 0.7) * step(abs(y), 15.0) * step(0.02, u_sh.z); gl_FragColor = mix(gl_FragColor, vec4(1.0, 1.0, 1.0, 0.85 * u_al), pk);\n}\n';
 const dial = (body) => HEAD + DIAL + 'void main() {\n    vec2 p = P(); float d = length(p), rr = R(), r = d / rr, k = K(p), t = u_time, ph = u_time * 0.8 + u_k.w;\n    float on = step(0.0, k) * step(k, 1.0);\n' + body + '    float pk = line((k - u_sh.z) * 4.712 * d, 0.7) * step(0.66, r) * step(r, 0.98) * on * step(0.02, u_sh.z); gl_FragColor = mix(gl_FragColor, vec4(1.0, 1.0, 1.0, 0.85 * u_al), pk);\n}\n';
 
+const { DIGITS } = require('./seg');
 const SKINS = {
     led: { name: 'LED', form: 'band', fs: band(`
     float n = 27.0, i = floor(k * n), kc = (i + 0.5) / n, x = (fract(k * n) - 0.5) * px / n + y * 0.28, l = lit(kc);
@@ -77,6 +78,23 @@ const SKINS = {
     float dd = length(vec2((k - u_v.z) * px, y + 10.0 * u_w.y * u_w.x)), bead = 1.0 - smoothstep(5.0, 6.4, dd), halo = exp(-dd / 11.0) * 0.6;
     put(mix(tone(k), vec3(1.0), max(bead, 0.7 * pulse(k))), max(bead, max(s * mix(0.5, 1.0, l) + g + tk + pulse(k) * exp(-abs(y) / 5.0), halo)) * fade * u_w.x);
 `) },
+    /* a fita da Maré, com a escala por baixo: 0 a 7 mil rotações, ou kW com o zero a 30 % */
+    mare: { name: 'Maré', form: 'band', fs: HEAD + 'uniform float u_n;\n' + DIGITS + `
+float num(vec2 p, float n) { float a = floor(n / 100.0), b = floor(mod(n, 100.0) / 10.0), c = mod(n, 10.0), w = n > 99.5 ? 3.0 : n > 9.5 ? 2.0 : 1.0; vec2 q = p / 0.72 + vec2(w * 6.0 - 1.5, 8.5); float k = w > 2.5 ? dig(q, a) : 0.0; if (w > 2.5) q.x -= 12.0; if (w > 1.5) { k = max(k, dig(q, b)); q.x -= 12.0; } return max(k, dig(q, c)); }
+void main() {
+    float px = u_size.x / u_k.z * 0.94, k = (v_uv.x - 0.03) / 0.94, y = (v_uv.y - 0.5) * u_size.y / u_k.z + 15.0, E = u_w.w, ph = u_time * 0.8 + u_k.w, near = bell(k - u_v.z, 0.085), pu = pulse(k);
+    float mid = u_w.x * (4.4 * sin(k * 9.2 + 0.6 - ph * 0.35) - 2.5 * sin(k * 19.0 - ph * 0.6)), th = max(1.0, u_w.x * (6.5 + 2.4 * sin(k * 7.0 + 1.0 - ph * 0.5) + (7.0 + 8.0 * u_w.y) * near + 7.0 * pu)), s = (y - mid) / th, a = k * 11.0 - ph * 0.45, u = s;
+    u = clamp(u - (0.28 * sin(a + 2.4 * u) + 0.78 * u - s) / (0.672 * cos(a + 2.4 * u) + 0.78), -1.0, 1.0); u = clamp(u - (0.28 * sin(a + 2.4 * u) + 0.78 * u - s) / (0.672 * cos(a + 2.4 * u) + 0.78), -1.0, 1.0); u = clamp(u - (0.28 * sin(a + 2.4 * u) + 0.78 * u - s) / (0.672 * cos(a + 2.4 * u) + 0.78), -1.0, 1.0);
+    float slope = 0.672 * cos(a + 2.4 * u) + 0.78, ins = (1.0 - smoothstep(-0.8, 0.8, (s - 0.78 - 0.28 * sin(a + 2.4)) * th)) * (1.0 - smoothstep(-0.8, 0.8, (0.28 * sin(a - 2.4) - 0.78 - s) * th)), body = ins * mix(0.8, 0.45 + 0.6 * pow(0.5 + 0.5 * cos(u * 34.0), 2.0), smoothstep(9.0, 18.0, th)) * clamp(0.62 / slope, 0.35, 2.2), ou = max(0.0, abs(s) - 0.95) * th, l = lit(k), red = redAt(k);
+    float al = (body + (0.36 * exp(-ou / 4.5) + 0.12 * exp(-ou / 13.0)) * mix(0.35, 1.0, l)) * mix(0.34 + 0.25 * near + 0.2 * red, 0.95, l) + 0.5 * pu * ins; vec3 c = mix(tone(k), vec3(1.0), l * ins * clamp(0.62 / slope - 0.9, 0.0, 0.5)); al *= ends(k);
+    float hand = line((k - u_v.z) * px, 1.0) * step(abs(y - mid), th + 7.0); c = mix(c, vec3(1.0), hand); al = max(al, hand);
+    // a escala
+    float Z = u_k.x, e = step(0.5, E), v = e > 0.5 ? (k - Z) / (1.0 - Z) * 4.0 : k * 7.0, j = clamp(floor(v + 0.5), 0.0, e > 0.5 ? 4.0 : 7.0), at = e > 0.5 ? Z + j / 4.0 * (1.0 - Z) : j / 7.0, m = e > 0.5 ? 2.0 : 2.0, jt = floor(v * m + 0.5) / m, ta = e > 0.5 ? Z + jt / 4.0 * (1.0 - Z) : jt / 7.0, big_ = 1.0 - step(0.01, abs(fract(jt + 0.5) - 0.5)), sy = y - 21.0;
+    float tk = line((k - ta) * px, 0.25 + 0.35 * big_) * step(0.0, sy) * step(sy, 4.0 + 3.0 * big_) * step(-0.002, k) * step(k, 1.002) * step(-0.01, v), nb = num(vec2((k - at) * px, sy - 17.0), e > 0.5 ? j * u_n * 0.5 : j) * step(abs((k - at) * px), 17.0);
+    vec3 sc = mix(vec3(0.86, 0.92, 0.97), RED, redAt(at) * step(at - 0.001, at)); float sa = max(tk * 0.75, nb); c = mix(c, sc, step(al, sa)); al = max(al, sa);
+    float pk = line((k - u_sh.z) * px, 0.7) * step(abs(y - mid), 13.0) * step(0.02, u_sh.z); c = mix(c, vec3(1.0), pk); put(c, max(al, 0.85 * pk));
+}
+` },
     ponteiro: { name: 'Ponteiro', form: 'dial', fs: dial(`
     float n = 60.0, kk = clamp(k, 0.0, 1.0), i = floor(kk * n + 0.5), big = step(mod(i, 5.0), 0.5), off = (kk - i / n) * 4.712389 * d;
     float tick = line(off, mix(0.5, 1.3, big)) * step(mix(0.88, 0.82, big), r) * step(r, 0.95) * on;

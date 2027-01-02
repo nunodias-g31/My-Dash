@@ -47,6 +47,7 @@ const LOOK = {
     blade: { a: [0.70, 1.0, 0.94], b: [0.12, 0.86, 0.76], c: [0.04, 0.46, 0.46], deep: [0.0, 0.24, 0.23], shape: [0.06, 0.34, 0.30], way: 'low', ground: 'rule' },
     turbina: { a: [0.86, 0.94, 1.0], b: [0.22, 0.56, 0.86], c: [0.14, 0.90, 0.78], deep: [0.03, 0.12, 0.21], shape: [0.10, 0.22, 0.30], way: 'ring', ground: 'rays' },
     rota: { a: [0.96, 0.98, 1.0], b: [0.26, 0.55, 1.0], c: [0.20, 0.90, 0.56], deep: [0.02, 0.15, 0.24], shape: [0.06, 0.25, 0.32], way: 'back', ground: 'grid' },
+    mare: { a: [0.72, 0.92, 1.0], b: [0.16, 0.56, 1.0], c: [0.20, 0.92, 0.52], deep: [0.012, 0.085, 0.24], shape: [0.05, 0.22, 0.42], way: 'wave', ground: 'dusk', far: [0.04, 0.20, 0.36] },
 };
 /* M Sport e M Road: as três cores, sempre em luz que varre o ecrã inteiro ou nas linhas finas, nunca em riscas ao lado do símbolo */
 const TRI = `const vec3 SKY = vec3(0.24, 0.66, 0.96), BLU = vec3(0.06, 0.22, 0.78), ROT = vec3(0.95, 0.10, 0.16);

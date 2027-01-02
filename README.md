@@ -6,7 +6,7 @@ My Dash is an independently maintained personal-use dashboard and head-up displa
 
 It is **not an unmodified copy, repackaging or rebranding of any single existing application**. My Dash has its own application identity (`my_dash`), original dashboard and HUD designs, hybrid-specific features, settings and integration logic. It also deliberately reuses and adapts open-source components and selected themes from other projects under their respective licences. It is not a clean-room implementation, and no ownership of upstream code, artwork or designs is claimed.
 
-The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.11.0, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
+The development and validation scope is exclusively the **BMW G31 530e plug-in hybrid with iDrive 7 (MGU)**. As of version 0.12.0, the documented tests are simulator tests targeting that configuration; physical validation in a vehicle has not yet been confirmed. No compatibility or safety guarantee is made for other BMW models, head units or software versions.
 
 ## Respect for upstream projects
 
@@ -23,7 +23,7 @@ The project is independent and is not affiliated with, endorsed by or sponsored 
 
 | Path | Description | Upstream source | Licence |
 |---|---|---|---|
-| [`apps/my_dash`](apps/my_dash) | My Dash: 21 dashboard skins, 19 HUD layouts, hybrid instrumentation and driver-assistance integration | Original My Dash contributions and adaptations from BCS CLUSTER, Redline and Cluster Themes | [GPL-3.0-or-later](apps/my_dash/LICENSE); third-party terms in [NOTICE](apps/my_dash/NOTICE) |
+| [`apps/my_dash`](apps/my_dash) | My Dash: 22 dashboard skins, 20 HUD layouts, hybrid instrumentation and driver-assistance integration | Original My Dash contributions and adaptations from BCS CLUSTER, Redline and Cluster Themes | [GPL-3.0-or-later](apps/my_dash/LICENSE); third-party terms in [NOTICE](apps/my_dash/NOTICE) |
 | `apps/*` (other apps), `kit`, `deploy`, `third_party` | Imported applications and build kit | [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) | [MIT](LICENSE-idrive7-apps), with component-specific licences where applicable |
 | `idrive-apps` | Maps on cluster, cluster-render and waze-on-cluster | [robertnisipeanu/idrive-apps](https://github.com/robertnisipeanu/idrive-apps) | See [LICENSE](idrive-apps/LICENSE) and [LICENSES](idrive-apps/LICENSES) |
 

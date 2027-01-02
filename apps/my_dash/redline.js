@@ -9,7 +9,7 @@ const Car = require('./kit/car'), Engine = require('./kit/engine'), G = require(
 const Draw = require('./hud-draw'), Hud = require('./hud'), GearboxTemp = require('./gearbox'), KnockWatch = require('./knock'), IatWatch = require('./iat'), FuelWatch = require('./fuel');
 const { DmeGear } = require('./dmegear'), Electrical = require('./electrical'), Tyres = require('./tyres'), LaunchScore = require('./launch');
 const Limiter = require('./limiter'), ShiftMap = require('./shiftmap'), Call = require('./call'), HudSignals = require('./hud-signals'), MirrorLamps = require('./mirrorlamps');
-const Colours = require('./hud_colours'), QuietLog = require('./quietlog'), Lab = require('./lab');
+const Lang = require('./lang'), Colours = require('./hud_colours'), QuietLog = require('./quietlog'), Lab = require('./lab');
 const PROGRAMS = { S_MINUS_PROGRAMM: 'S', M_MINUS_PROGRAMM: 'M', 1: 'S', 2: 'M' }, G0 = 9.80665, KOMBI = 'de.bmw.infotainment.KombiIF';
 
 /** Junta vários conjuntos de sinais: um campo pedido por dois chama os dois. */
@@ -26,6 +26,7 @@ function merge(sets) {
 const PARTS = { hcText: ['text'], hcBar: ['low', 'bar'], hcMid: ['mid', 'warm'], hcRed: ['high', 'flash', 'limit', 'hot'], hcLine: ['line'], hcArrow: ['arrow'], hcPeak: ['peak'], hcCold: ['cold'] };
 function paletteOf(settings, src) {
     const style = src.style(), base = settings.get('hudPalette'), own = base === 'skin' ? Colours.parts(src.panel ? src.panel() : null, src.mode ? src.mode() : 'hy') : {}; Object.keys(PARTS).forEach((k) => { const c = Draw.COLOURS[settings.get(k)]; if (c) PARTS[k].forEach((p) => { own[p] = c; }); });
+    if (Lang.now() === 'en') own.lang = 'en';      // (outro nome de paleta: o que está guardado em imagens volta a desenhar-se na língua nova)
     return Draw.custom(style === 'vfd' ? 'vfd' : base && base !== 'skin' ? base : 'colour', own);
 }
 

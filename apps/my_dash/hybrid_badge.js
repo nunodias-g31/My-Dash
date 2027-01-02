@@ -3,6 +3,7 @@
  * O que um híbrido precisa de ver, nos temas do Cluster Themes, que não o têm: a carga, a autonomia elétrica e a potência elétrica, nos dois lugares
  * livres da faixa de baixo (entre as horas e a luz do cinto, e antes da letra da BMW).   draw({ soc, far, pct, gain, show, power, mph }, cor, brilho)
  */
+const Lang = require('./lang');
 const { Layers, row } = require('./scene');
 const FS = `precision highp float;
 varying vec2 v_uv;
@@ -28,7 +29,7 @@ class HybridBadge extends Layers {
         if (!on) { if (this.refs[k]) { this.cr.drop(this.refs[k]); Object.keys(this.refs).filter((n) => n.indexOf(k + 't') === 0).forEach((n) => { this.cr.drop(this.refs[n]); delete this.refs[n]; }); delete this.refs[k]; Object.keys(this.sent).filter((n) => n.indexOf(k) === 0).forEach((n) => { delete this.sent[n]; }); } return; }
         if (!this.refs[k]) this.effect(k, { x, y: 655, w: 260, h: 62 }, 60, FS);
         this.u(k, 'u_v', v); this.u(k, 'u_ac', accent); this.u(k, 'u_al', [al]);
-        const L = []; let at = x + 28; parts.forEach((p) => { p.forEach((q) => { const w = q[1] ? [q[0]] : String(q[0]).split('').map((c) => 'S' + c), r = row(this.F, w, at, 686, 0, 0, q[1] ? 1.1 : 1.28); r.forEach((i) => { i[4] = q[1] ? 1 : 0; }); L.push(r); at += r.reduce((n, i) => n + this.F.g[i[0]][6] * i[3], 0) + 5; }); at += 13; });
+        const L = []; let at = x + 28; parts.forEach((p) => { p.forEach((q) => { const w = q[1] ? [Lang.word(q[0])] : String(q[0]).split('').map((c) => 'S' + c), r = row(this.F, w, at, 686, 0, 0, q[1] ? 1.1 : 1.28); r.forEach((i) => { i[4] = q[1] ? 1 : 0; }); L.push(r); at += r.reduce((n, i) => n + this.F.g[i[0]][6] * i[3], 0) + 5; }); at += 13; });
         this.put(k + 't', [x, 655, 260, 62], L, al, accent);
     }
     draw(h, accent, al) {

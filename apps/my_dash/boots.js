@@ -23,6 +23,8 @@ const BOOT = {
     digital: `vec2 i = floor(p / 15.0), f = fract(p / 15.0) - 0.5; float h = hash(vec2(i.x, 3.0)), y = b * 1.9 - h * 0.6 - i.y / 48.0 * 0.7, dot_ = 1.0 - smoothstep(0.26, 0.36, length(f)); c *= smoothstep(0.10, 0.30, y); return c + u_ac * dot_ * step(0.0, y) * exp(-y * 9.0) + u_ac * 0.05 * dot_ * (1.0 - smoothstep(0.5, 0.8, b));`,
     // o sol nasce no mar e a cidade acende-se
     costa: `float y = 430.0, up = smoothstep(0.0, 0.55, b), d = length(p - vec2(1010.0, 540.0 - 148.0 * up)); c *= smoothstep(0.0, 1.0, clamp(b * 2.6 - d / 900.0, 0.0, 1.0)); float o = 1.0 - smoothstep(0.50, 0.95, b); return c + o * (vec3(1.0, 0.62, 0.36) * step(p.y, y) * (aa(d - 58.0) + 0.6 * exp(-max(d - 58.0, 0.0) / (40.0 + 160.0 * up))) + vec3(1.0, 0.36, 0.58) * 0.9 * exp(-abs(p.y - y) / (1.5 + 30.0 * up)) * smoothstep(0.0, 0.12, b) * exp(-abs(p.x - 1010.0) / (80.0 + 1500.0 * up)));`,
+    // uma onda passa da esquerda para a direita e deixa tudo à vista
+    mare: `float x = e * 2300.0 - 160.0, w = 26.0 * sin(p.y * 0.018 + b * 9.0) + 12.0 * sin(p.y * 0.041 - b * 14.0), d = p.x + w - x; c *= 1.0 - smoothstep(-120.0, 0.0, d); return c + (u_ac * 0.9 + 0.1) * (exp(-abs(d) / 7.0) + 0.35 * exp(-abs(d + 26.0) / 5.0) + 0.18 * exp(-max(0.0, -d) / 150.0) * step(d, 0.0)) * (1.0 - smoothstep(0.9, 1.0, b));`,
     grelha: `return c;`,
 };
 module.exports = { BOOT };
