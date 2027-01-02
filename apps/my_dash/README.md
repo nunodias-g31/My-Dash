@@ -4,7 +4,7 @@
 
 My Dash is a separate, independently maintained application (`my_dash`), combining original designs and hybrid-specific functionality with attributed, licensed open-source components. It is not an unmodified copy or a rebranding of any single existing application, nor is it a clean-room implementation.
 
-Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.12.5, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
+Its development and testing scope is exclusively the author's BMW G31 530e hybrid configuration. **As of v0.13.0, testing documented in this repository has taken place in the simulator only; physical vehicle validation has not been confirmed.** Other vehicle configurations are not supported or validated by this project.
 
 My Dash is experimental, not an official or certified BMW product. It is not affiliated with or endorsed by BMW AG, BCS Automotive Solutions, the Redline authors, bimmer-lab or the upstream renderer maintainers.
 
@@ -12,7 +12,7 @@ See the [development gallery on the repository's front page](../../README.md#dev
 
 ## Installation and validation
 
-The public Store catalogue includes My Dash alongside My Nav and My Tube. For v0.12.5, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
+The public Store catalogue includes My Dash alongside My Nav and My Tube. For v0.13.0, follow the [installation instructions on the repository front page](../../README.md#install-for-evaluation). The MGU Store builds the package on the target head unit with its own BMW SDK; no SDK-bundled packages are published. The application overlays remain off by default for the first stationary evaluation. Physical installation and vehicle signal validation are still pending.
 
 **v0.12.4 validation:** the BMW-priority regression suite and full local My Dash unit/menu simulator suite passed, and the offline preview build completed. The app builds using the authorised SDK on the target MGU; installation, actual visibility of original BMW warnings and road behaviour remain unconfirmed.
 
@@ -88,6 +88,17 @@ The central-screen menu follows the Redline-style organisation, with My Dash col
 - **HUD colours:** follow the selected dashboard skin or driving mode by default; change the palette or individual colours.
 - **BC stalk button (`bc.js`):** five consecutive presses cycle the dashboard; holding for five seconds cycles the HUD. Both behaviours and the selectable skins can be configured. This does not suppress the original BMW BC function; presses can change onboard-computer pages and a long press may reset averages or distances. These signals have not yet been observed on the target vehicle.
 - **Central-screen themes:** My Dash, Racing, Electric, Copper, Neon, Titanium or matching the dashboard.
+
+## First look in a car (v0.13.0)
+
+On 2 January 2027 the owner ran My Dash in his G31 530e (parked). What the photographs showed, and what changed:
+
+- **Covered content.** *Fill the screen* enlarged the skins under the hood, the driver camera and the gear letter. The twelve My Dash skins are laid out again for the free areas measured in those photographs (`panels.js` `ZONES`, `HOOD`), sizes saved by earlier versions go back to normal once, and the button now restores the right size. `tools/test_zones.js` checks every skin, mode and value width.
+- **Black box with the gear.** BMW draws it when its own gear letter is covered; our window was about 60 px too far left. Moved; not yet seen again in the car.
+- **HUD skins all looked the same, signs without their ring.** The likely cause is that the cluster does not draw our heavier shaders. The ten HUD gauges (`gauges.js`) and the assistant icons (`icon_px.js`) are now pictures.
+- **Stuck after a BCS theme.** Not reproduced in the simulator. Changing to or from a BCS or Cluster Themes skin now closes everything before opening the next one, and the *Cluster* tab says if cluster-render's loss guard has put My Dash aside until the next ignition cycle.
+- **Battery `--`.** This car did not announce its charge; the cluster now uses the value the HUD reads from the battery, when that readout is on.
+- A busy head unit drops My Dash from 60 to 30 steps a second until it recovers.
 
 ## Smoothness (v0.12.5)
 

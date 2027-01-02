@@ -7,6 +7,7 @@ const { PANELS, MODE, pad2 } = require('./panels');
 const { SKINS, TEXT } = require('./hud_skins');
 const { SIGN, WARN, TEXT16, LABEL, FESTA } = require('./shaders');
 const { OURS, DIAL_C, COLOURS } = require('./hud-draw');
+const Gauges = require('./gauges');
 const { ZERO, MAXR, PALETTES, REGEN } = require('./model');
 const { FEST } = require('./extras');
 const { Canvas } = require('./kit/canvas');
@@ -95,7 +96,7 @@ class PanelScene extends Layers {
         const art = this.effect('art', { x: 0, y: 0, w: 1920, h: 720 }, 0, this.def.fs, true);
         this.win = this.def.map || null; this.u('art', 'u_map', this.win || [-900, -900, 10, 10]); this.u('art', 'u_ms', [-1]);
         this.effect('sign', { x: this.def.sign[0] - 46, y: this.def.sign[1] - 46, w: 92, h: 92 }, 4, SIGN);
-        const at = this.def.warn || [800, 652];
+        const at = this.def.warn || [1208, 596];
         this.effect('warn', { x: at[0], y: at[1], w: 60, h: 48 }, 4, WARN);
         this.words('warnNo', { x: at[0] + 60, y: at[1], w: 60, h: 48 }, 5, TEXT, 8);
         this.words('signNo', { x: this.def.sign[0] - 46, y: this.def.sign[1] - 46, w: 92, h: 92 }, 5, TEXT, 8);
@@ -221,17 +222,17 @@ class PanelScene extends Layers {
 }
 
 /**
- * O mostrador do HUD: uma camada por baixo da imagem do Redline (hud.js chama show e drop, na ligação dele); o ciclo
- * principal chama tick 30 vezes por segundo, para o movimento ser contínuo.
+ * O mostrador do HUD: uma imagem por baixo da do Redline (hud.js chama show e drop, na ligação dele); o ciclo principal chama tick a cada passo. Só se pinta o
+ * que mudou no valor de um pixel, no máximo 45 vezes por segundo, e só se envia o rectângulo que mudou (gauges.js).
  */
-const GAUGE_AT = { band: [-70, -36, 540, 96], dial: [DIAL_C[0] - 66, DIAL_C[1] - 66, 132, 132] };
+const GAUGE_AT = { band: [-70, -36].concat(Gauges.BAND), dial: [DIAL_C[0] - 66, DIAL_C[1] - 66].concat(Gauges.DIAL) };
 class HudGauge extends Layers {
     constructor() { super(null, 'hud'); this.live = false; this.style = ''; this.f = null; this.playing = false; }
     show(cr, f, r, playing) {
         const style = f ? f.opts.style : '', kind = OURS[style], at = GAUGE_AT[kind];
         if (style !== this.style || cr !== this.cr) {
             this.drop(); this.cr = cr; this.style = style;
-            if (at) { const ref = this.effect('gauge', { x: 0, y: 0, w: at[2], h: at[3] }, -1, SKINS[style].fs, true); cr.uniform(ref, 'u_size', [at[2], at[3]]); }
+            if (at) { this.refs.gauge = cr.image({ target: 'hud', klass: 'content', z: -1, x: 0, y: 0, w: at[2], h: at[3], iw: at[2], ih: at[3], fps: 60, sampling: 'bilinear' }); this.cv = new Canvas(at[2], at[3]); this.was = new Canvas(at[2], at[3]); this.key = ''; this.first = true; }
         }
         this.f = f; this.playing = playing; this.live = true;
         if (!at) return;
@@ -242,14 +243,17 @@ class HudGauge extends Layers {
     }
     tick(v, o) {
         const f = this.f; if (!this.refs.gauge || !f) return;
-        const rpm = (isFinite(f.d.rpm) ? f.d.rpm : 0) / MAXR, p = this.playing, cue = f.cue, flash = f.opts.lights && (cue.shift || cue.limiter) ? (f.blink ? 1 : -1) : 0;
+        const rpm = Math.min(1, (isFinite(f.d.rpm) ? f.d.rpm : 0) / MAXR), p = this.playing, cue = f.cue, flash = f.opts.lights && (cue.shift || cue.limiter) ? (f.blink ? 1 : -1) : 0, E = !p && v.electric > 0.5;
         const hex = (c) => (COLOURS[c] ? [1, 3, 5].map((i) => parseInt(COLOURS[c].slice(i, i + 2), 16) / 255) : null), own = hex(o.bar), pal = own ? { c: [own.map((n) => n * 0.45), own, own.map((n) => n * 0.4 + 0.6)] } : o.skin ? { c: o.skin } : o.color && PALETTES[o.color] ? PALETTES[o.color] : p ? PALETTES.sp : v.pal;
-        this.u('gauge', 'u_n', [Math.round((o.max || 80) / 2)]); this.u('gauge', 'u_rd', hex(o.red) || [0.92, 0.22, 0.25]);
-        this.u('gauge', 'u_v', p ? [0, Math.min(1, rpm), Math.min(1, rpm), 0] : [v.a, v.b, v.m, v.regen]); this.u('gauge', 'u_w', p ? [1, rpm, -1, 0] : [v.width, v.power, v.pulse, v.electric]);
-        this.u('gauge', 'u_k', [ZERO, f.redline / MAXR, this.kind === 'dial' ? 1 : 0.62, v.phase]); this.u('gauge', 'u_al', [o.bright]);
-        this.u('gauge', 'u_sh', [!p && v.electric > 0.5 ? 0 : flash, f.shift / MAXR, !p && v.electric > 0.5 ? 0 : (f.peak || 0) > f.d.rpm + 150 ? Math.min(1, f.peak / MAXR) : 0, 0]);
-        pal.c.forEach((c, i) => this.u('gauge', 'u_c' + i, c));
+        const fine = (n) => Math.round(n * 540) / 540, r2 = (n) => Math.round(n * 50) / 50, peak = !E && (f.peak || 0) > f.d.rpm + 150 ? Math.min(1, f.peak / MAXR) : 0;
+        const s = { a: p ? 0 : fine(v.a), b: fine(p ? rpm : v.b), m: fine(p ? rpm : v.m), regen: p ? 0 : r2(v.regen), open: p ? 1 : r2(v.width), power: Math.round((p ? rpm : v.power) * 20) / 20, electric: p ? 0 : v.electric > 0.5 ? 1 : 0, zero: ZERO, red: f.redline / MAXR, flash: E ? 0 : flash, shift: f.shift / MAXR, peak: Math.round(peak * 200) / 200, top: o.max || 80, c: pal.c.map((c) => c.map(r2)), rd: hex(o.red) || [0.92, 0.22, 0.25] };
+        const al = r2(o.bright); if (al !== this.al) { this.al = al; this.cr.set(this.refs.gauge, { opacity: al }); }
+        const key = JSON.stringify(s), now = Date.now(); if (key === this.key || (!this.first && now - this.at < (this.style === 'mare' || this.style === 'escala' ? 32 : 20))) return; this.key = key; this.at = now;
+        const cv = this.cv, W = cv.w; Gauges.paint(cv, this.style, s);
+        if (this.first) { if (this.cr.pixels(this.refs.gauge, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length)) !== false) this.first = false; }
+        else { const b = Gauges.boxOf(cv.d, this.was.d, W, cv.h); if (!b) return; const out = Buffer.allocUnsafe(b.w * b.h * 4), d = Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length); for (let y = 0; y < b.h; y++) d.copy(out, y * b.w * 4, ((b.y + y) * W + b.x) * 4, ((b.y + y) * W + b.x + b.w) * 4); this.cr.pixels(this.refs.gauge, [b], out); }
+        this.cv = this.was; this.was = cv;
     }
-    drop() { this.live = false; if (this.cr && this.refs.gauge) this.cr.drop(this.refs.gauge); this.refs = {}; this.sent = {}; this.style = ''; this.f = null; }
+    drop() { this.live = false; if (this.cr && this.refs.gauge) this.cr.drop(this.refs.gauge); this.refs = {}; this.sent = {}; this.style = ''; this.f = null; this.al = null; this.cv = this.was = null; }
 }
 module.exports = { Layers, PanelScene, HudGauge, row, flat };

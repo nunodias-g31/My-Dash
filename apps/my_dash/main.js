@@ -49,6 +49,8 @@ function options(get, now) {
 
 function engine(ctx) {
     Lang.follow(ctx.settings);
+    /* uma vez: o "Encher o ecrã" das versões até à 0.12.5 levava as skins para debaixo da pala, da câmara e da letra da caixa. O tamanho volta ao certo; o mapa fica como estava */
+    if ((ctx.settings.get('fitV') || {}).v !== 2) { const a = ctx.settings.get('fitP') || {}, n = {}; Object.keys(a).forEach((k) => { const q = Object.assign({}, a[k]); ['zx', 'zy', 'x', 'y'].forEach((c) => { delete q[c]; }); if (Object.keys(q).length) n[k] = q; }); ctx.settings.set('fitP', n); ctx.settings.set('fitV', { v: 2 }); ctx.log.info('o tamanho das skins voltou ao de origem'); }
     const { log, settings } = ctx, get = (k) => settings.get(k), model = new Model(), needle = new Needle(), data = new Data(log), gauge = new HudGauge();
     const guard = new Guard(() => (BENCH ? 1e6 : os.uptime()));      // (no simulador não há arranque)
     const media = new Extras.Media(log), drag = new Extras.Drag(ctx.dataDir, log), curve = new Extras.Curve(), trip = new Extras.Trip();
@@ -56,7 +58,7 @@ function engine(ctx) {
     /* os assistentes da BMW, lidos uma vez para tudo (assist.js), e a guarda que lhes dá passagem */
     const assist = new Assist({ log, signals: ctx.signals, kept: () => get('ccSteps'), keep: (v) => settings.set('ccSteps', v) }), bmw = new Bmw(log, () => get('bmwOk'));
     const WHY = { alarm: 'aviso ao condutor', unsure: 'estado por conhecer', alert: 'aviso BMW fora do centro', blind: 'não se sabe o que está no quadrante', mid: 'algo que não conhecemos, ou o aviso do cinto' };
-    let why = '', place = null;      // (porque é que a BMW tem o lugar; o que o cluster-render diz do nosso painel)
+    let why = '', place = null, away = '', swapAt = 0, openAt = 0;      // (porque é que a BMW tem o lugar; o que o cluster-render diz do nosso painel)
     let asView = null, previewTo = 0, signs = null, hudSigns = null, win = null, open = '', cuts = {}, askAt = 0, rereadAt = 0, asking = {};
     /* de 4 em 4 s: que serviços respondem, e o que dizem agora os que se podem reler. Só leitura, e só com o carro ligado */
     function reread(now) {
@@ -103,6 +105,7 @@ function engine(ctx) {
         cr.on('status', (t) => bmw.feed(t, Date.now()));
         cr.on('ready', () => { cuts = {}; log.info('ligada ao cluster-render (' + cr.backend + ')'); });
         cr.on('hosting', (target, ev) => { if (target === 'map' && frame) frame.live = ev.state === 'live'; if (target === 'map' && scene) { scene.live = ev.state === 'live'; log.info('mapa: ' + ev.state + (ev.reason ? ' (' + ev.reason + ')' : '')); } });
+        cr.on('quarantine', (r) => { if (!away) log.warn('o cluster-render afastou o My Dash até à próxima ignição: ' + r); away = r || 'sim'; }); cr.on('ready', () => { away = ''; });
         cr.on('target', (t, state, holder, reason_, guide, off) => { if (t === 'panel') { if (!place || place.state !== state || place.off !== off) log.info('o painel no cluster-render: ' + state + (reason_ ? ' (' + reason_ + ')' : '')); place = { state, off }; } });
         cr.on('disconnected', () => log.warn('o cluster-render desligou-se; a tentar de novo'));
         cr.on('refused', (op, ref, reason) => log.warn('recusado: ' + op + ' ' + ref + ': ' + reason));
@@ -237,6 +240,8 @@ function engine(ctx) {
         return mapIs;
     }
 
+    /* a carga que o HUD já pergunta à bateria serve também ao painel, se o carro não a anunciar (o G31 530e da fotografia não a anunciou) */
+    const known = (q) => { if (q.soc === null && isNum(lastE.hvSoc)) q.soc = lastE.hvSoc; return q; };
     let hudWas = false, lastE = {}, gaugeO = null, trackO = null;
     /*
      * 60 passos por segundo, contados de um compasso certo (um atraso não empurra os seguintes): num, o ciclo inteiro; no outro, só o que se mexe
@@ -287,6 +292,10 @@ function engine(ctx) {
             }
             if (want.panel !== shown) {
                 if (guard.hold()) { if (!shown) { say('à espera: ' + guard.why()); return; } } else {
+                    /* de ou para um tema BCS ou Cluster Themes: fecha-se primeiro tudo, ligações e memória de imagens, e só depois se abre o seguinte. Os dois ao mesmo tempo
+                     * enchiam a memória do cluster-render (16 MB para todas as apps) e davam ao quadrante dezenas de desenhos novos de uma vez */
+                    if (shown && shown !== want.panel && (LIST[shown] || LIST[want.panel])) { remove(); if (closeT) { clearTimeout(closeT); closeT = null; } if (cr) { cr.removeAllListeners(); cr.close(); cr = null; } swapAt = now + 400; say('a trocar para ' + want.panel); }
+                    if (now < swapAt) return; swapAt = 0; openAt = now;
                     connect(); remove(); if (!LIST[want.panel]) scene = new PanelScene(cr, want.panel); shown = want.panel;
                     model.restart(instant); { const full = filmDue && !instant && get('introLen') !== 'open'; filmDue = false; if (!instant) play(shown, full); } say('painel: ' + shown + ', HUD: ' + (want.hud || 'BMW'));
                 }
@@ -295,7 +304,7 @@ function engine(ctx) {
             if (moving()) lift();
             if (LIST[shown]) {
                 // a bateria, a autonomia elétrica e a potência, lidas uma vez e iguais para todos os temas
-                const inf = demoOn ? DEMO_INFO(now) : data.view(now, 46), hv = { soc: inf.soc, far: inf.erange, gain: el.kw < -1, pct: Math.round(el.kw), max: el.max, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
+                const inf = demoOn ? DEMO_INFO(now) : known(data.view(now, 46)), hv = { soc: inf.soc, far: inf.erange, gain: el.kw < -1, pct: Math.round(el.kw), max: el.max, show: get('hvShow') || 'both', power: get('hvPowerShow') !== false, mph: get('speedUnit') === 'mph' };
                 if (shown[0] === 'c') { if (!badge && cr.ready) badge = new HybridBadge(cr); if (badge) badge.draw(hv, v.pal.accent, (Number(get('pBright')) || 100) / 100); }
                 trackO = [cr.ready && ext.ready() && !(veil && (veil.film || veil.b < 0.9))]; track(el, ext.top(shown, el.max), trackO[0]);
                 const why = ext.tick({ hv, ev: el, assist: get('asPanel') !== false, cc: assist.control(now), id: shown, demo: demoOn || testT > 0 ? demoNow : null, mode: model.in.mode, electric: v.electric > 0.5, moving: moving(), now, wait: filming() && veil.t < Film.END - 0.5 * SPEED() });
@@ -309,23 +318,26 @@ function engine(ctx) {
                 tyres: e.tyres, g, gRaw: gr, gMax: trip.g, gBest: trip.best * R, trail: trip.trail, avg: trip.avg(), peakBoost: trip.peakBoost, point: sp && sp.rpm, last: rl.lastShift(), lights: rl.lights(), drag: drag.view(), curve, music: demoOn ? { title: 'Título da música', artist: 'Artista', share: demoT / DEMO_S } : media.view(),
             };
             scene.map(!!get('mapOn') && mapShowing(now));
-            scene.draw(v, demoOn ? DEMO_INFO(now) : data.view(now, Number(get('tank')) || 46), Object.assign(options(get, now), { redline: rl.redline() }), dt, x, el);
+            scene.draw(v, demoOn ? DEMO_INFO(now) : known(data.view(now, Number(get('tank')) || 46)), Object.assign(options(get, now), { redline: rl.redline() }), dt, x, el);
             trackO = [v.show > 0.5]; track(el, el.max, v.show > 0.5, v.show);
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }
-    let beat = Date.now(), odd = false, timer = null;
+    /* se a unidade central não aguenta os 60 passos (menos de um terço do tempo livre), passa a 30 até folgar: antes isso do que prender o menu */
+    let beat = Date.now(), odd = false, timer = null, load = 0, slow = false;
     const corked = (c, fn) => { const k = c && c.sock, one = k && k.cork && k.uncork; if (one) k.cork(); try { fn(); } finally { if (one) k.uncork(); } };
     const pump = () => {
-        odd = !odd; corked(cr, () => corked(gauge.cr !== cr ? gauge.cr : null, () => { if (odd) full(); else { try { moving_(); } catch (e) { log.error('falha ao mover: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); } } }));
-        const now = Date.now(); beat = beat + 2 * BEAT_MS < now || beat > now + BEAT_MS ? now + BEAT_MS : beat + BEAT_MS; timer = setTimeout(pump, Math.max(1, Math.round(beat - now)));
+        const t0 = process.hrtime(); odd = slow || !odd; corked(cr, () => corked(gauge.cr !== cr ? gauge.cr : null, () => { if (odd) full(); else { try { moving_(); } catch (e) { log.error('falha ao mover: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); } } }));
+        const took = process.hrtime(t0), step_ = slow ? 2 * BEAT_MS : BEAT_MS; load += ((took[0] * 1000 + took[1] / 1e6) / step_ - load) * 0.03; if (!slow && load > 0.65) { slow = true; load = 0.4; log.info('unidade central ocupada: 30 passos por segundo'); } else if (slow && load < 0.2) { slow = false; log.info('60 passos por segundo'); }
+        const now = Date.now(); beat = beat + 2 * step_ < now || beat > now + step_ ? now + step_ : beat + step_; timer = setTimeout(pump, Math.max(1, Math.round(beat - now)));
     };
     timer = setTimeout(pump, BEAT_MS);
     process.on('exit', () => { clearTimeout(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
     /* uma linha para o menu: porque é que o painel não se vê, ou qual está */
     function status() {
-        if (!shown || !cr) return said; if (!cr.ready) return there(SOCKET) ? 'À espera do cluster-render' : said;
+        if (away) return 'O cluster-render afastou o My Dash até desligar e voltar a ligar o carro'; if (!shown || !cr) return said; if (!cr.ready) return there(SOCKET) ? 'À espera do cluster-render' : said;
         if (why && why !== 'mid') return 'O painel é da BMW: ' + WHY[why]; if (place && place.off) return 'O cluster-render desligou o painel depois de erros: reinicie o sistema';
         if (place && place.state !== 'shown' && !BENCH) return { parked: 'A BMW tem o lugar do painel agora', waiting: 'À espera de lugar no quadrante', unavailable: 'O quadrante não aceita o painel agora' }[place.state] || 'O painel está a abrir';
+        if (LIST[shown] && !ext.ready() && !filming()) return Date.now() - openAt < 20000 ? 'A skin está a abrir' : 'Esta skin não abriu: escolha outra';
         return why === 'mid' ? 'A BMW tem uma janela ao centro: o resto da skin fica' : bmw.wide(Date.now()) ? 'Skin ativa: vista BMW por identificar' : said;
     }
     return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status, moving, bmw: () => ({ list: bmw.list(), check: assist.ids.length }), ct: () => ext.c.app };

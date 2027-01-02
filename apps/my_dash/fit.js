@@ -45,7 +45,7 @@ function set(f, mapOwn) { const n = { zx: num(f && f.zx, 1), zy: num(f && f.zy, 
 function free(fn) { loose++; try { return fn(); } finally { loose--; } }
 
 /* ---------- o que se guarda por skin (definição fitP) ---------- */
-/* os limites do desenho de cada skin, medidos nas imagens do simulador, para "Encher o ecrã" */
+/* os limites do desenho de cada skin, medidos nas imagens do simulador */
 const BOX = { apex: [60, 138, 1780, 692], b_id7: [62, 104, 1866, 700], b_mroad: [114, 82, 1906, 710], b_msport: [82, 72, 1870, 710], b_neon: [0, 22, 1920, 708], b_pocket: [0, 0, 1920, 720], blade: [90, 158, 1700, 692], c_m: [76, 48, 1854, 708], c_mview: [2, 14, 1918, 708], c_retro: [126, 142, 1780, 714], c_sport: [78, 90, 1784, 708], c_vector: [36, 20, 1868, 708],
     carbono: [96, 150, 1824, 700], costa: [0, 0, 1920, 720], gt: [140, 130, 1802, 692], hibrido: [110, 136, 1780, 692], pista: [110, 190, 1790, 718], rota: [110, 60, 1800, 694], stealth: [100, 150, 1800, 692], telemetria: [110, 154, 1720, 692], turbina: [110, 118, 1720, 692], mare: [60, 80, 1860, 700] };
 /* a janela do mapa dos temas que não desenhamos nós; os que não têm nenhuma recebem-na ao centro */
@@ -59,11 +59,8 @@ function read(all, skin, base) {
     if (q.map && b) { const k = clampTo(num(q.mw, 100), LIMIT.m) / 100, j = clampTo(num(q.mh, 100), LIMIT.m) / 100, w = Math.max(160, Math.min(1920, b[2] * k)), h = Math.max(96, Math.min(720, b[3] * j)), x = Math.max(0, Math.min(1920 - w, b[0] + b[2] / 2 - w / 2 + num(q.mx, 0))), y = Math.max(0, Math.min(720 - h, b[1] + b[3] / 2 - h / 2 + num(q.my, 0))); map = { r: [x, y, w, h].map(Math.round), soft: clampTo(num(q.ms, 40), LIMIT.soft) }; }
     return { on: !same(f, ID), f, map };
 }
-/** O ajuste que leva o desenho às margens: igual nos dois sentidos, e até 10 % mais no que sobrar. */
-function fill(skin) {
-    const b = BOX[skin] || [0, 0, 1920, 720], kx = Math.max(1, 1900 / (b[2] - b[0])), ky = Math.max(1, 712 / (b[3] - b[1])), k = Math.min(kx, ky), even = (v) => Math.floor(clampTo(v * 100, LIMIT.z) / 2) * 2, zx = even(Math.min(kx, k * 1.1)), zy = even(Math.min(ky, k * 1.1));
-    return { zx, zy, x: Math.round(-((b[0] + b[2]) / 2 - CX) * zx / 100 / 2) * 2, y: Math.round(-((b[1] + b[3]) / 2 - CY) * zy / 100 / 2) * 2 };
-}
+/** O tamanho certo de qualquer skin é o de origem: desenhadas para as zonas livres do quadrante (panels.js ZONES, HOOD). Até à 0.12.5 isto ampliava-as até às margens, para debaixo da pala. */
+const fill = () => ({ zx: 100, zy: 100, x: 0, y: 0 });
 
 /* ---------- o mapa à medida, por cima de um tema de outro motor ---------- */
 const FRAME = `precision highp float;
@@ -88,7 +85,7 @@ function hostAt(cr, r) { const k = Math.max(r[2] / 1088, r[3] / 480), sw = Math.
 /* ---------- o fundo preto por trás de um painel ajustado ---------- */
 const BACK = 'precision mediump float;\nvoid main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); }\n';
 /* os lugares da BMW que continuam à vista por recortes: a letra da caixa, e nos temas do BCS as luzes do cinto e do airbag */
-const HOLES = { gear: [1334, 648, 76, 54], gearB: [1372, 653, 138, 67], lamps: [505, 656, 263, 64], sign: [494, 577, 84, 84] };
+const HOLES = { gear: [1326, 630, 190, 90], gearB: [1372, 653, 138, 67], lamps: [505, 656, 263, 64], sign: [494, 577, 84, 84] };
 class Back { constructor(socket) { this.cr = new ClusterRender('my_dash_fundo', socket); free(() => { this.ref = this.cr.effect({ target: 'panel', klass: 'ambient', z: -50, x: 0, y: 0, w: 1920, h: 720, fs: BACK }); }); this.cr.on('refused', () => {}); this.cr.connect(); } close() { this.cr.removeAllListeners(); this.cr.close(); } }
 /** Os ícones dos assistentes acompanham a skin, desde que não caiam num lugar da BMW (safe) nem sejam dos grandes, que têm lugar certo. */
 const follow = (list, f, safe, fixed) => list.map((i) => { if (fixed[i.id]) return i; const p = point(i.x, i.y, f), z = Math.round(i.z * Math.min(f.zx, f.zy)); return safe(false, p[0], p[1], z) ? Object.assign({}, i, { x: Math.round(p[0]), y: Math.round(p[1]), z }) : i; });

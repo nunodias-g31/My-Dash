@@ -8,7 +8,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.ins
 import pack_data
 N = 64
 NODE = r"""
-const M=require('module'),P0=require('path'),R0=M._resolveFilename;M._resolveFilename=function(q,...a){const i=q.indexOf('./kit/');return R0.call(this,i===0?P0.join(process.argv[1],'..','..','kit','runtime',q.slice(6)):q,...a)};const A=require(process.argv[1]+'/assist_draw'),o={fs:A.FS,rows:{}};
+const M=require('module'),P0=require('path'),R0=M._resolveFilename;M._resolveFilename=function(q,...a){const i=q.indexOf('./kit/');return R0.call(this,i===0?P0.join(process.argv[1],'..','..','kit','runtime',q.slice(6)):q,...a)};const A=require(process.argv[1]+'/assist_draw'),o={fs:require(process.argv[1]+'/tools/icon_fs'),rows:{}};
 const V=[['limit',{}],['pass',{}],['drive_acc',{kind:'acc'}],['drive_cc',{kind:'cc'}],['drive_lim',{kind:'lim'}],['dist',{bars:3,car:true}],['steer',{}],['lane',{}],['crash',{}],['hands',{}],['check',{}],['blindL',{}],['blindR',{}]];
 Object.keys(A.STYLE).forEach((k)=>{const s=A.STYLE[k];o.rows[k]=V.map(([n,x])=>{const id=n.split('_')[0],g=A.glyph(id,s,x),a=[],b=[];for(let i=0;i<18;i++){const q=g[i]||[0,0,0,0,0,0,0,0];a.push(q[0],q[1],q[2],q[3]);b.push(q[4],q[5],q[6],q[7]);}
 const sign=id==='limit'||id==='pass',f=sign?0:s.f;return{n,a,b,st:[f,sign?Math.max(1.8,s.w):s.w,sign&&s.t!==3&&s.t!==2?0:s.t,sign?0:s.s],m:[64,sign?1.12:A.INSIDE[f]*(f?1.08:1.05),1,1],c:[1,0,0],d:[0,1,0],bg:[0,0,1,f?0.7:0]};});});

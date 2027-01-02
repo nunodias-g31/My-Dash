@@ -341,6 +341,8 @@ class ClusterRender extends EventEmitter {
             this.emit('ready');
         } else if (ev.ev === 'layer') {
             this.emit('layer', ev.ref, ev.state, ev.reason);
+        } else if (ev.ev === 'quarantine') {
+            this.emit('quarantine', String(ev.reason || ''));   /* (My Dash) the loss guard keeps this app off the display until the next ignition cycle */
         } else if (ev.ev === 'target') {
             this.emit('target', ev.target, ev.state, ev.holder, ev.reason, ev.guide_disabled === 1, ev.disabled === 1);
         } else if (ev.ev === 'budget') {
