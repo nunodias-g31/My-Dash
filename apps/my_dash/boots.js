@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2027 Nuno Dias
+// SPDX-License-Identifier: MIT OR GPL-3.0-or-later
 'use strict';
 /**
  * Como cada skin se abre depois do filme de arranque (film.js): recebe o desenho pronto (c), o ponto (p) e o tempo b = 0..1, e devolve-o a

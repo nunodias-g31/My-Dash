@@ -29,6 +29,8 @@ The project is independent and is not affiliated with, endorsed by or sponsored 
 
 Additional upstream sources: [BCS Automotive Solutions / bcs-apps](https://github.com/bcs-asia/bcs-apps) (the selected GPL-3.0-or-later BCS CLUSTER components) and [bimmer-lab / apps](https://github.com/bimmer-lab/apps) (MIT). Imported repository revisions are recorded in [UPSTREAM.md](UPSTREAM.md); the original kit documentation is in [docs/idrive7-apps](docs/idrive7-apps).
 
+The [repository licensing notice](LICENSE) describes the mixed-licence structure. The complete My Dash application remains GPL-3.0-or-later ([GPL text](LICENSE-GPL)). The original contributions in four explicitly identified source files (`panels.js`, `hud_skins.js`, `boots.js` and `kw.js`) are additionally available under [MIT](LICENSE-MIT) at the recipient's option. This does not relicense any upstream work or change the licence of the combined application. The original [upstream MIT licence](LICENSE-idrive7-apps) and all other component licences remain intact. See the [copyright and attribution notice](NOTICE) for scope and provenance.
+
 This project's personal-use motivation describes its development scope; it does not impose additional restrictions on the rights granted by the applicable open-source licences. Third-party licence texts and copyright notices must be retained. No permission is implied for proprietary software, third-party trademarks, artwork or other assets outside those licences.
 
 ## Experimental status and safety

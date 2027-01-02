@@ -1,0 +1,52 @@
+My Dash repository licensing notice
+===================================
+
+This repository contains multiple works distributed under different licences.
+There is no single MIT licence covering the entire repository.
+
+1. Complete My Dash application (apps/my_dash)
+
+   The combined application is distributed under GPL-3.0-or-later.
+   The full GNU GPL version 3 text is in LICENSE-GPL and in
+   apps/my_dash/LICENSE. Existing component-specific licences, copyright
+   statements and attribution remain applicable; see apps/my_dash/NOTICE.
+
+2. Additional MIT option for identified original My Dash contributions
+
+   Copyright (c) 2027 Nuno Dias
+
+   The copyright holder's original contributions in the following source
+   files are additionally offered under the MIT License as set out in
+   LICENSE-MIT, or under GPL-3.0-or-later, at the recipient's option:
+
+   - apps/my_dash/panels.js
+   - apps/my_dash/hud_skins.js
+   - apps/my_dash/boots.js
+   - apps/my_dash/kw.js
+
+   The SPDX identifier MIT OR GPL-3.0-or-later identifies this choice.
+   This additional permission is limited to the rights held by the
+   copyright holder in these identified contributions. It does not
+   relicense any upstream or third-party code, artwork, fonts or other
+   assets. When distributed together as the combined My Dash application,
+   the work remains subject to GPL-3.0-or-later and the applicable notices.
+
+   Other original contributions retain their existing licence unless
+   explicitly identified for a separate licence option.
+
+3. Upstream and third-party material
+
+   Imported idrive7-apps material: see LICENSE-idrive7-apps (MIT)
+   and the component-specific licences.
+   Imported idrive-apps material: see idrive-apps/LICENSE and
+   idrive-apps/LICENSES.
+   BCS CLUSTER, Cluster Themes, Redline, renderer clients and fonts:
+   see apps/my_dash/NOTICE and their respective source notices.
+
+   Preserve original copyright statements and licence texts. The
+   presence of LICENSE-MIT does not grant rights to proprietary software,
+   third-party trademarks or assets outside the applicable licences.
+
+See NOTICE, README.md, apps/my_dash/README.md and UPSTREAM.md for provenance,
+attribution and the scope of the adaptations. Nothing in this notice adds
+restrictions to or withdraws rights granted by the applicable licences.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2027 Nuno Dias
+// SPDX-License-Identifier: MIT OR GPL-3.0-or-later
 'use strict';
 /**
  * As nove skins do HUD, cada uma um shader próprio (GLSL ES 1.00) com as mesmas entradas, para servir no painel e no HUD.

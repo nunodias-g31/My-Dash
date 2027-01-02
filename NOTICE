@@ -1,0 +1,37 @@
+# My Dash — copyright and upstream attribution
+
+The repository is a mixed-licence collection. The complete My Dash application
+remains GPL-3.0-or-later; see LICENSE, LICENSE-GPL and apps/my_dash/LICENSE.
+
+## Original contributions
+
+Copyright (c) 2027 Nuno Dias — additional MIT option for the original
+contributions explicitly identified in LICENSE:
+
+- apps/my_dash/panels.js
+- apps/my_dash/hud_skins.js
+- apps/my_dash/boots.js
+- apps/my_dash/kw.js
+
+The MIT text is in LICENSE-MIT. The application as a combined work remains
+GPL-3.0-or-later. All third-party rights, notices and licences remain in place.
+
+## Upstream projects
+
+- Redline and the MGU App Kit — cauliflowermossgrape/idrive7-apps, MIT;
+  see LICENSE-idrive7-apps and apps/my_dash/NOTICE.
+- BCS CLUSTER — BCS Automotive Solutions, GPL-3.0-or-later;
+  see apps/my_dash/NOTICE and apps/my_dash/tools/import_bcs.js.
+- Cluster Themes — bimmer-lab/apps, MIT;
+  see apps/my_dash/NOTICE and apps/my_dash/tools/import_ct.js.
+- Shared rendering infrastructure — robertnisipeanu/idrive-apps;
+  see idrive-apps/LICENSE, idrive-apps/LICENSES and apps/my_dash/NOTICE,
+  including the MPL-2.0 renderer-client notice.
+- Fonts and other separately licensed components — see their original
+  notices and apps/my_dash/NOTICE.
+
+The detailed third-party copyright and licence notices in apps/my_dash/NOTICE
+remain authoritative for the components described there. The upstream revisions
+are recorded in UPSTREAM.md. All trademarks remain the property of their
+respective owners; the project is independent and not endorsed by BMW or any
+upstream contributor.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2027 Nuno Dias
+// SPDX-License-Identifier: MIT OR GPL-3.0-or-later
 'use strict';
 /**
  * Os onze painéis desenhados por nós e a grelha de calibração; os outros vêm do BCS CLUSTER e do Cluster Themes (motores.js). Ecrã todo (1920 x 720), fundo preto, luz só onde há informação. Cada um tem a sua disposição.

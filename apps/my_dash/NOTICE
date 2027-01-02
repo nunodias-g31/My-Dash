@@ -1,3 +1,12 @@
+Additional licensing notice (2027-01-02):
+The complete My Dash application remains GPL-3.0-or-later.
+Copyright (c) 2027 Nuno Dias. The original contributions in panels.js,
+hud_skins.js, boots.js and kw.js are additionally available under MIT or
+GPL-3.0-or-later, at the recipient's option. See ../../LICENSE and
+../../LICENSE-MIT for the scope and full MIT text. This permission does not
+change any upstream licence, copyright notice, third-party rights or the
+licence of the combined application. The notices below are preserved.
+
 My Dash: GPL-3.0-or-later (ficheiro LICENSE), porque inclui partes do BCS CLUSTER. Não é um produto da BMW, da BCS, da Rockstar Games nem de nenhuma das pessoas abaixo.
 
 1. Redline e o kit, de cauliflowermossgrape (github.com/cauliflowermossgrape/idrive7-apps), licença MIT (LICENSE-idrive7-apps na raiz):

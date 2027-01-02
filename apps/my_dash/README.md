@@ -19,7 +19,7 @@ The original rendering services and their interfaces are reused; My Dash does no
 
 The [import scripts](tools) and [NOTICE](NOTICE) document the adapted components and modifications. The original source revisions for the imported repositories are recorded in [UPSTREAM.md](../../UPSTREAM.md).
 
-My Dash is licensed under [GPL-3.0-or-later](LICENSE), with the applicable third-party notices and licences preserved. The author's personal-use purpose does not restrict rights granted under those licences. No upstream trademark rights or rights to proprietary software or unrelated artwork are granted by this project. The upstream BCS licence and application identity remain separate from My Dash; no affiliation or permission to use proprietary versions or assets is implied.
+My Dash is licensed under [GPL-3.0-or-later](LICENSE), with the applicable third-party notices and licences preserved. An additional [MIT licence option](../../LICENSE-MIT) is offered for the copyright holder's original contributions in `panels.js`, `hud_skins.js`, `boots.js` and `kw.js`, as identified in the [repository licensing notice](../../LICENSE). This does not relicense any upstream material or change the GPL-3.0-or-later licence of the complete application. The author's personal-use purpose does not restrict rights granted under those licences. No upstream trademark rights or rights to proprietary software or unrelated artwork are granted by this project. The upstream BCS licence and application identity remain separate from My Dash; no affiliation or permission to use proprietary versions or assets is implied.
 
 ## Dashboard and HUD
 
