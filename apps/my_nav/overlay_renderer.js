@@ -47,7 +47,7 @@ const { COVER_SIDE, computeTitleMarquee, resolveRightWidgetPage } = require('./m
 const { computeIceBatteryCharge, isComfortPlusDriveMode, clusterPauseMode } = require('./signals');
 const { LayoutStore, resolveWidgetRect } = require('./layout_config');
 const Place = require('./place');
-const { Around, Shape, raise } = require('./around');      // (My Nav)
+const { Around, Shape, raise, cut } = require('./around');      // (My Nav)
 
 const PAUSED = '/dev/shm/my-nav-paused';
 const DEFAULT_CONF_DIR = '/var/opt/cluster-render';
@@ -1937,6 +1937,7 @@ class OverlayRenderer {
         const byMode = clusterPauseMode(t, s);
         let reason = byMode || (this.cr ? this.around.panel(this._s, now) : '');
         if (!byMode && reason !== this._aroundSaid) { this._aroundSaid = reason; this.log.info(reason ? 'painel cedido: ' + reason : 'painel nosso outra vez'); }
+        const hole = this.cr && !reason ? this.around.hole(now) : null; if (!!hole !== !!this._holeSaid) { this._holeSaid = !!hole; this.log.info(hole ? 'janela da BMW ao centro' : 'janela ao centro fechada'); } cut(this.ready ? this.cr : null, hole);
         const wasPaused = !!this._pauseReason;
         const canWait = t && !t.carLocked && !t.huPowerOff && s.enabled !== false &&
             (s.clusterPauseInSport || s.clusterPauseSportPlus || s.clusterPauseComfortPlus || s.clusterPauseEcoPro);
@@ -3778,7 +3779,7 @@ class OverlayRenderer {
         const cr = new this.ClusterRenderCtor('my_nav', this.socketPath);
         this.cr = cr;
         this.placer.attach(cr); raise(cr);
-        cr.on('status', (text) => this.around.feed(text, Date.now()));
+        cr.on('status', (text) => this.around.feed(text, Date.now())); cr.on('ready', () => { cr._holeKey = ''; });
         cr.on('ready', () => {
             this._attachCrSockDrain();
             this.ready = true;

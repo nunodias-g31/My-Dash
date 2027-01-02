@@ -137,17 +137,21 @@ class Assist {
 /**
  * A prioridade da BMW. O cluster-render diz que conteúdos a BMW tem em cada lugar do quadrante ("slot 0x111 status 2: 0x1000360 class 0 map 1"):
  *   view    a imagem da condução assistida está lá (faixas, carro à frente, distância, pedidos ao condutor): abre-se a janela ao centro
- *   fresh   está no quadrante algo que não conhecemos: pode ser um aviso que nenhum sinal anuncia. Tudo o que é nosso sai da frente enquanto lá estiver, dure o que durar,
- *           e também se já lá estava quando começámos. Só deixa de contar o que o condutor disser, com o carro parado, que é uma vista normal (ok), e nunca o aviso do cinto (ALERT)
+ *   fresh   está no quadrante algo que não conhecemos: pode ser um aviso que nenhum sinal anuncia. Enquanto lá estiver, dure o que durar, e também se já lá estava quando começámos:
+ *             mid    num lugar do centro (abaixo de 0x200: mapa, caixa das direções, condução assistida; o aviso do cinto é aí): abre-se a janela ao centro e o resto da skin fica
+ *             wide   noutro lugar, que não sabemos onde é: o painel sai todo
+ *           Só deixa de contar o que o condutor disser, com o carro parado, que é uma vista normal (ok), e nunca o aviso do cinto (ALERT).
+ *           O HUD não sai por isto: tem lugares próprios (0x300 e acima), onde o cluster-render já cede à BMW. Até à 0.12.2 saía tudo, painel e HUD, e uma vista normal
+ *           que não conhecêssemos, ou o painel do cinto, que a BMW pode ter lá sempre, deixava o carro sem skin nenhuma
  *   blind   o cluster-render deixou de dizer o que está no quadrante: sem o saber, mostra a BMW
  * (Os avisos que o próprio quadrante desenha não passam por aqui: a BMW tranca esses lugares e tira-nos de lá sozinha.)
  */
 const VIEW = { slot: 0x111, id: 0x1000360 }, OURS = [0x10004f0, 0x1000400, 0x10004f1, 0x10004f8], GONE_MS = 1500, BLIND_MS = 5000;
-/* vistas normais conhecidas: mapa, indicação do CarPlay, widget do botão BC (0x200, 0x220), listas que passam do HUD (0x202) */
-const CALM = OURS.concat([0x1000300, 0x1000101, 0x1000310, 0x1000500, 0x1000501, 0x1000351, VIEW.id]), ALERT = [0x1000314];
+/* vistas normais conhecidas: mapa e direções (0x1000300, 301, 310 a 313: is_guidance do cluster-render), indicação do CarPlay, widget do botão BC (0x200, 0x220), listas que passam do HUD (0x202) */
+const CALM = OURS.concat([0x1000300, 0x1000101, 0x1000310, 0x1000500, 0x1000501, 0x1000351, 0x1000301, 0x1000311, 0x1000312, 0x1000313, VIEW.id]), ALERT = [0x1000314];
 class Guard {
     /* ok(): { id: 1 } as vistas que o condutor aceitou */
-    constructor(log, ok) { this.log = log || { info() {} }; this.ok = ok || (() => ({})); this.up = []; this.viewAt = -Infinity; this.view_ = null; this.freshAt = -Infinity; this.rowsAt = null; this.askedAt = null; this.said = {}; }
+    constructor(log, ok) { this.log = log || { info() {} }; this.ok = ok || (() => ({})); this.up = []; this.viewAt = -Infinity; this.view_ = null; this.midAt = this.wideAt = -Infinity; this.rowsAt = null; this.askedAt = null; this.said = {}; }
     static parse(text) {
         const out = []; String(text || '').split('\n').forEach((l) => { const m = /slot (0x[0-9a-f]+) status \d+:(.*)$/i.exec(l.trim()); if (!m) return; (m[2].match(/0x[0-9a-f]+ class \d+ map \d+/gi) || []).forEach((q) => { const w = q.split(' '); out.push({ slot: parseInt(m[1], 16), id: parseInt(w[0], 16), on: w[4] === '1' || w[4] === '2' }); }); });
         return out;
@@ -156,7 +160,7 @@ class Guard {
         const rows = Guard.parse(text); if (!rows.length) return; this.rowsAt = now;
         const on = rows.filter((r) => r.on && r.slot < 0x300), view = on.some((r) => r.slot === VIEW.slot && r.id === VIEW.id); if (view) this.viewAt = now; this.view_ = view;
         this.up = on.filter((r) => CALM.indexOf(r.id) < 0); this.up.forEach((r) => { const k = r.id + '@' + r.slot; if (!this.said[k]) { this.said[k] = 1; this.log.info('no quadrante, por conhecer: 0x' + r.id.toString(16) + ' no lugar 0x' + r.slot.toString(16)); } });
-        if (this.list().length) this.freshAt = now;
+        this.list().forEach((r) => { if (r.slot < 0x200) this.midAt = now; else this.wideAt = now; });
     }
     /* o que está no quadrante e não conhecemos: [{ id, slot, alert }] */
     list() { const ok = this.ok() || {}; return this.up.filter((r) => ALERT.indexOf(r.id) >= 0 || !ok[r.id]).map((r) => ({ id: r.id, slot: r.slot, alert: ALERT.indexOf(r.id) >= 0 })); }
@@ -165,10 +169,15 @@ class Guard {
     blind(now) { return this.rowsAt !== null && this.askedAt !== null && now - this.askedAt < 2000 && now - this.rowsAt > BLIND_MS; }
     view(now) { return !!this.view_ || now - this.viewAt < GONE_MS; }
     /* (mais um instante depois de sair: um aviso não pisca) */
-    fresh(now) { return this.list().length > 0 || now - this.freshAt < GONE_MS; }
+    mid(now) { return this.list().some((r) => r.slot < 0x200) || now - this.midAt < GONE_MS; }
+    wide(now) { return this.list().some((r) => r.slot >= 0x200) || now - this.wideAt < GONE_MS; }
 }
-/** Porque é que o ecrã todo é da BMW: 'alarm', 'unsure', 'fresh', 'blind', ou '' */
-const reason = (v, guard, now) => (v.alarm ? 'alarm' : v.unsure ? 'unsure' : guard.fresh(now) ? 'fresh' : guard.blind(now) ? 'blind' : '');
-/** O que se abre: 'all' tudo o que é nosso sai, 'view' a janela ao centro, 'cc' a das mensagens, '' nada. Os avisos ganham sempre; só a janela da assistência se pode desligar. */
-const openFor = (v, guard, now, win) => (reason(v, guard, now) ? 'all' : win !== 'alert' && guard.view(now) ? 'view' : v.check.fresh ? 'cc' : '');
+/** Porque é que a BMW precisa do lugar: 'alarm', 'unsure', 'wide', 'blind', 'mid', ou '' */
+const reason = (v, guard, now) => (v.alarm ? 'alarm' : v.unsure ? 'unsure' : guard.wide(now) ? 'wide' : guard.blind(now) ? 'blind' : guard.mid(now) ? 'mid' : '');
+const OPEN = { alarm: 'all', unsure: 'all', wide: 'panel', blind: 'panel', mid: 'mid' };
+/**
+ * O que se abre: 'all' o painel e o HUD saem, 'panel' só o painel, 'mid' a janela ao centro para algo por conhecer, 'view' a mesma para a condução assistida, 'cc' a das mensagens, '' nada.
+ * Os avisos ganham sempre; só a janela da assistência se pode desligar.
+ */
+const openFor = (v, guard, now, win) => (reason(v, guard, now) ? OPEN[reason(v, guard, now)] : win !== 'alert' && guard.view(now) ? 'view' : v.check.fresh ? 'cc' : '');
 module.exports = { Assist, Guard, openFor, reason, level, VIEW, LINKS: KEYS.slice(0, 2).map((k) => CR.EXACT.find((q) => k === q[0] + '.' + q[1])).concat([CR.EXACT[2], [TSR, 'presentClassLimitSpeed'], [TSR, 'recognitionNoPassing']]) };

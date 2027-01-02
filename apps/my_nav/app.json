@@ -2,7 +2,7 @@
   "id": "my_nav",
   "title": "My Nav",
   "description": "My Nav: the phone's map (CarPlay, Android Auto) on the instrument cluster and the head-up display, with the next turn, lanes, arrival time, speed, music, trip and tyres; every text and icon can be moved and resized. One app for what Maps on cluster and ID7 Cockpit+ do. A modified version of ID7 Cockpit+ by Hyperionism; not the official Cockpit+. Experimental; simulator tested only.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "custom",

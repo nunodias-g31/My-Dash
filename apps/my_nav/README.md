@@ -8,7 +8,7 @@
 
 > My Nav is a **modified version of ID7 Cockpit+ 0.10.14** by Hyperionism, changed by Nuno Dias from 2 January 2027. It is not the official Cockpit+ and is not endorsed by its author. See [UPSTREAM.md](UPSTREAM.md) and [NOTICE](NOTICE).
 
-Versão 0.1.0, **experimental: só foi vista no simulador, nunca num carro.** Começa desligada.
+Versão 0.1.1, **experimental: só foi vista no simulador, nunca num carro.** Começa desligada.
 
 ## O que faz
 
@@ -34,7 +34,7 @@ Desligue o BCS NAV e o Cockpit+ original se os tiver: usam os mesmos lugares do 
 
 ## Com as outras apps
 
-- **BMW:** os avisos vêm sempre primeiro. Com o aviso do cinto, ou uma janela que não conhecemos, tudo o que é nosso sai do painel e do HUD. Se for uma vista normal, aceite-a em Sistema, com o carro parado. A vista de assistência também nos tira do painel (pode desligar-se).
+- **BMW:** os avisos vêm sempre primeiro. Com o aviso do cinto, ou algo que não conhecemos ao centro, abre-se ali uma janela para a BMW e o resto fica. Algo que não conhecemos noutro lugar tira-nos do painel. O HUD só cede ao que a BMW mostrar no próprio HUD. Se for uma vista normal, aceite-a em Sistema, com o carro parado. A vista de assistência também nos tira do painel (pode desligar-se).
 - **My Dash:** com uma skin ligada fica a skin, e o mapa aparece na janela dela. Em Mapa pode pôr o My Nav por cima. No HUD é igual.
 - **My Tube:** o vídeo, com o carro parado, fica por cima do My Nav.
 

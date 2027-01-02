@@ -4,21 +4,23 @@ const assert = require('assert'), fs = require('fs'), path = require('path'), os
 const A = path.join(__dirname, '..'), Module = require('module'), find = Module._resolveFilename;
 /* no carro o kit está em kit/, aqui em kit/runtime/ */
 Module._resolveFilename = function (r) { const a = Array.from(arguments); if (/^\.\/kit\//.test(r)) a[0] = path.join(A, 'kit', 'runtime', r.slice(6)); return find.apply(this, a); };
-const Place = require('../place'), { Around, Shape, raise, SHAPE, LIFT } = require('../around'), { WORDS, ABOUT } = require('../words');
+const Place = require('../place'), { Around, Shape, raise, SHAPE, LIFT, MID, cut } = require('../around'), { WORDS, ABOUT } = require('../words');
 const tests = [], test = (n, f) => tests.push([n, f]), S = (txt) => 'slot ' + txt, T0 = 1000000;
 const ok = S('0x203 status 2: 0x10004f8 class 0 map 1'), dash = 'layer 12 effect of my_dash on panel, overlay z 0: shown', dashH = 'layer 3 image of my_dash on hud, overlay z 0: shown';
 
 test('a BMW primeiro: cinto, janela desconhecida, assistência, e o silêncio', () => {
     const a = new Around(null, () => ({})); a.askedAt = T0; a.feed(ok, T0); assert.strictEqual(a.panel({}, T0), '');
-    a.feed(ok + '\n' + S('0x111 status 2: 0x1000314 class 0 map 1'), T0); assert(/^bmw/.test(a.panel({}, T0))); assert.strictEqual(a.hud({}, T0), 'bmw'); a.feed(ok, T0 + 400); assert(a.panel({}, T0 + 1000), 'um aviso não pisca'); assert.strictEqual(a.panel({}, T0 + 2000), '');
-    const b = new Around(null, () => ({ [0x1000999]: 1, [0x1000314]: 1 })); b.askedAt = T0; b.feed(S('0x111 status 2: 0x1000999 class 0 map 1'), T0); assert.strictEqual(b.panel({}, T0), '', 'vista que o condutor disse ser normal'); b.feed(S('0x111 status 2: 0x1000314 class 0 map 1'), T0); assert(b.panel({}, T0), 'o aviso do cinto nunca se aceita');
+    a.feed(ok + '\n' + S('0x103 status 2: 0x1000314 class 0 map 1'), T0); assert.deepStrictEqual(a.hole(T0), MID, 'o cinto abre o centro'); assert.strictEqual(a.panel({}, T0), ''); assert.strictEqual(a.hud({}, T0), ''); a.feed(ok, T0 + 400); assert(a.hole(T0 + 1000), 'um aviso não pisca'); assert.strictEqual(a.hole(T0 + 2000), null);
+    a.feed(ok + '\n' + S('0x202 status 2: 0x1000998 class 0 map 1'), T0 + 3000); a.askedAt = T0 + 3000; assert(/^bmw/.test(a.panel({}, T0 + 3000)), 'fora do centro sai o painel'); assert.strictEqual(a.hud({}, T0 + 3000), '', 'o HUD fica'); ['0x1000312', '0x1000301'].forEach((id) => { const n = new Around(null); n.askedAt = T0; n.feed(S('0x105 status 2: ' + id + ' class 0 map 1'), T0); assert.strictEqual(n.hole(T0), null); });
+    const out = [], cr = { ready: true, _send: (m) => out.push(m) }; cut(cr, null); cut(cr, MID); cut(cr, MID); cut(cr, null); assert.deepStrictEqual(out.map((m) => [m.op, m.w]), [['cutout', MID[2]], ['cutout', undefined]]);
+    const b = new Around(null, () => ({ [0x1000999]: 1, [0x1000314]: 1 })); b.askedAt = T0; b.feed(S('0x111 status 2: 0x1000999 class 0 map 1'), T0); assert.strictEqual(b.hole(T0), null, 'vista que o condutor disse ser normal'); b.feed(S('0x111 status 2: 0x1000314 class 0 map 1'), T0); assert(b.hole(T0), 'o aviso do cinto nunca se aceita');
     const c = new Around(null); c.askedAt = T0; c.feed(S('0x111 status 2: 0x1000360 class 0 map 1'), T0); assert(/assistida/.test(c.panel({}, T0))); assert.strictEqual(c.panel({ assistYield: false }, T0), '');
     const d = new Around(null); d.askedAt = T0; d.feed(ok, T0); d.askedAt = T0 + 6000; assert(/sem estado/.test(d.panel({}, T0 + 6000)));
 });
 test('com o My Dash: fica a skin, a não ser que o condutor diga o contrário; e um aviso ganha sempre', () => {
     const a = new Around(null); a.askedAt = T0; a.feed(ok + '\n' + dash, T0); assert.strictEqual(a.panel({}, T0), 'my_dash'); assert.strictEqual(a.hud({}, T0), ''); assert.strictEqual(a.panel({ withDash: 'nav' }, T0), ''); assert.strictEqual(a.panel({}, T0 + 5000) === 'my_dash', false);
     a.feed(ok + '\n' + dashH, T0 + 9000); a.askedAt = T0 + 9000; assert.strictEqual(a.hud({}, T0 + 9000), 'my_dash'); assert.strictEqual(a.hud({ withDashHud: 'nav' }, T0 + 9000), '');
-    a.feed(dash + '\n' + S('0x111 status 2: 0x1000314 class 0 map 1'), T0 + 9100); assert(/^bmw/.test(a.panel({ withDash: 'nav' }, T0 + 9100)));
+    a.feed(dash + '\n' + S('0x103 status 2: 0x1000314 class 0 map 1'), T0 + 9100); assert(a.hole(T0 + 9100));
 });
 test('por cima das skins e por baixo do My Tube; o HUD não muda', () => { const out = [], cr = { _send(m) { out.push(m); } }; raise(cr); raise(cr); cr._send({ op: 'layer', target: 'panel', z: 12, klass: 'content' }); cr._send({ op: 'layer', target: 'hud', z: 12 }); assert.deepStrictEqual([out[0].z, out[0].klass, out[1].z], [12 + LIFT, 'overlay', 12]); assert(LIFT > 95 && LIFT + 30 < 998); });
 test('o recorte: apaga, não pinta, e fica uma só camada', () => {

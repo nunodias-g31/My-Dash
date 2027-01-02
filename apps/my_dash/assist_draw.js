@@ -39,7 +39,8 @@ const PLACE = {
 const KEEP = { panel: [[735, 0, 1180, 131], [503, 575, 701, 720], [1326, 640, 1414, 710], [1828, 194, 1916, 282]], hud: [[120, 270, 350, 380]] };
 const safe = (hud, x, y, z) => { const h = z / 2; return !KEEP[hud ? 'hud' : 'panel'].some((r) => x + h > r[0] && x - h < r[2] && y + h > r[1] && y - h < r[3]) && x - h >= 0 && y - h >= 0 && x + h <= (hud ? 800 : 1920) && y + h <= (hud ? 480 : 720); };
 /* a janela por onde se vê a imagem da BMW (dentro dos 704 x 480 que ela desenha ao centro), e onde passa a estar a velocidade das skins que a têm lá */
-const WIN = [616, 134, 688, 458], SPEED = { apex: [1322, 214], pista: [1372, 214], carbono: [1322, 262], turbina: [1330, 196], c_m: [1452, 96], c_sport: [1326, 214], c_retro: [1322, 330], b_msport: [318, 300], b_id7: [1470, 262], b_pocket: [1316, 290], costa: [1314, 246, 300, 206] };
+/* MID: a janela para algo da BMW que não conhecemos ao centro: mais alta, para apanhar a caixa por cima do mapa */
+const WIN = [616, 134, 688, 458], MID = [616, 92, 688, 500], SPEED = { apex: [1322, 214], pista: [1372, 214], carbono: [1322, 262], turbina: [1330, 196], c_m: [1452, 96], c_sport: [1326, 214], c_retro: [1322, 330], b_msport: [318, 300], b_id7: [1470, 262], b_pocket: [1316, 290], costa: [1314, 246, 300, 206] };
 const SLOT = { limit: 0, pass: 0, drive: 1, dist: 2, steer: 3, lane: 4, check: 5 }, HUD_AT = { limit: [620, 148], drive: [661, 148], dist: [620, 200], steer: [661, 200], lane: [620, 246], check: [661, 246], pass: [420, 304] };
 /* as cinco com a barra de lado a lado: nada por cima dela */
 const HUD_BAND = { limit: [372, 306], pass: [416, 306], check: [372, 262], drive: [620, 196], dist: [661, 196], steer: [620, 250], lane: [661, 250] }, BANDS = ['led', 'laminas', 'barra', 'escala', 'linha', 'mare'];
@@ -173,8 +174,8 @@ uniform vec4 u_m;
 void main() { vec2 p = v_uv * u_size, h = u_size * 0.5 - 7.0, q = abs(p - u_size * 0.5) - h + u_m.x; float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - u_m.x, l = 1.0 - smoothstep(0.0, 1.2, abs(d) - 0.8), g = 0.35 * exp(-abs(d) / 4.0), b = (1.0 - smoothstep(-0.5, 0.5, d)) * u_m.z; gl_FragColor = vec4(mix(vec3(0.01, 0.012, 0.016), u_c, max(l, g)), max(b, max(l, g)) * u_m.w); }
 `;
 class Window extends Layers {
-    constructor(cr, skin) {
-        super(cr, 'panel'); this.klass = 'overlay'; this.z = 78; this.tz = 79; this.at = SPEED[skin]; this.wh = this.at && this.at[2] ? this.at.slice(2) : [236, 132]; const r = WIN; this.effect('f', { x: r[0] - 8, y: r[1] - 8, w: r[2] + 16, h: r[3] + 16 }, this.z, FRAME); this.u('f', 'u_size', [r[2] + 16, r[3] + 16]);
+    constructor(cr, skin, rect) {
+        super(cr, 'panel'); this.rect = rect || WIN; this.klass = 'overlay'; this.z = 78; this.tz = 79; this.at = SPEED[skin]; this.wh = this.at && this.at[2] ? this.at.slice(2) : [236, 132]; const r = this.rect; this.effect('f', { x: r[0] - 8, y: r[1] - 8, w: r[2] + 16, h: r[3] + 16 }, this.z, FRAME); this.u('f', 'u_size', [r[2] + 16, r[3] + 16]);
         if (this.at) { this.sheet(require('./font_hud')); this.effect('p', { x: this.at[0], y: this.at[1], w: this.wh[0], h: this.wh[1] }, this.z, FRAME); this.u('p', 'u_size', this.wh); }
     }
     draw(accent, al, speed, unit) {
@@ -185,4 +186,4 @@ class Window extends Layers {
 }
 /* tudo ligado, para escolher lugares e cores com o carro parado */
 const sample = { limit: 90, over: false, pass: true, drive: { kind: 'acc', state: 'on', set: 90 }, dist: { bars: 3, car: true, state: 'on' }, steer: 'on', lane: 'on', crash: null, hands: 'warn', check: { n: 1 }, blind: { left: 'warn', right: 'warn' } };
-module.exports = { outside, sample, Window, WIN, SPEED, KEEP, safe, Signs, itemsOf, glyph, STYLE, PLACE, COLOURS, DEF, IDS, NAME, BIG, BIG_HUD, HUD_AT, SLOT, BMW_SIGN, FS, INSIDE };
+module.exports = { outside, sample, Window, WIN, MID, SPEED, KEEP, safe, Signs, itemsOf, glyph, STYLE, PLACE, COLOURS, DEF, IDS, NAME, BIG, BIG_HUD, HUD_AT, SLOT, BMW_SIGN, FS, INSIDE };

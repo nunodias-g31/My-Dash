@@ -3,7 +3,8 @@
 'use strict';
 /**
  * O que está à volta do My Nav no quadrante, lido do estado do cluster-render (o mesmo texto para todas as apps):
- *   a BMW    um aviso ou uma janela que não conhecemos: tudo o que é nosso sai do painel; a imagem da condução assistida também (definição assistYield)
+ *   a BMW    algo que não conhecemos num lugar do centro (o aviso do cinto é aí): abre-se uma janela ao centro; noutro lugar: tudo o que é nosso sai do painel;
+ *            a imagem da condução assistida também (definição assistYield). O HUD tem lugares próprios e cede sozinho
  *   My Dash  se tem uma skin no painel ou o seu HUD: por omissão fica ele, e o mapa aparece na janela da skin (definições withDash, withDashHud)
  * e as duas coisas que só dependem do cluster-render original:
  *   raise(cr)     as nossas camadas do painel ficam por cima das skins (o My Tube fica por cima de nós)
@@ -11,11 +12,12 @@
  */
 /* ---------- a BMW: os lugares e as vistas conhecidas são os do My Dash (apps/my_dash/assist.js) ---------- */
 const VIEW = { slot: 0x111, id: 0x1000360 }, OURS = [0x10004f0, 0x1000400, 0x10004f1, 0x10004f8], GONE_MS = 1500, BLIND_MS = 5000, ASK_MS = 400;
-const CALM = OURS.concat([0x1000300, 0x1000101, 0x1000310, 0x1000500, 0x1000501, 0x1000351, VIEW.id]), ALERT = [0x1000314];
+const CALM = OURS.concat([0x1000300, 0x1000101, 0x1000310, 0x1000500, 0x1000501, 0x1000351, 0x1000301, 0x1000311, 0x1000312, 0x1000313, VIEW.id]), ALERT = [0x1000314];
+const MID = [616, 92, 688, 500];      // a janela ao centro, a mesma do My Dash
 const DASH = /^layer \d+ \w+ of (my_dash) on (panel|hud),.*: shown/;
 class Around {
     /* ok(): { id: 1 }, as vistas que o condutor, com o carro parado, disse serem normais */
-    constructor(log, ok) { this.log = log || { info() {} }; this.ok = ok || (() => ({})); this.up = []; this.said = {}; this.viewAt = this.freshAt = -Infinity; this.rowsAt = null; this.askedAt = null; this.seen = { panel: -Infinity, hud: -Infinity }; }
+    constructor(log, ok) { this.log = log || { info() {} }; this.ok = ok || (() => ({})); this.up = []; this.said = {}; this.viewAt = this.midAt = this.wideAt = -Infinity; this.rowsAt = null; this.askedAt = null; this.seen = { panel: -Infinity, hud: -Infinity }; }
     /* chamado em cada ciclo: pergunta de 0,4 em 0,4 s */
     ask(cr, now) { if (!cr || !cr.ready || !cr.status || (this.askedAt !== null && now >= this.askedAt && now - this.askedAt < ASK_MS)) return; if (this.rowsAt !== null && (this.askedAt === null || now - this.askedAt > 2000)) this.rowsAt = now; this.askedAt = now; cr.status(); }
     static slots(text) {
@@ -27,16 +29,18 @@ class Around {
         const rows = Around.slots(text); if (!rows.length) return; this.rowsAt = now;
         const on = rows.filter((r) => r.on && r.slot < 0x300); if (on.some((r) => r.slot === VIEW.slot && r.id === VIEW.id)) this.viewAt = now;
         this.up = on.filter((r) => CALM.indexOf(r.id) < 0); this.up.forEach((r) => { const k = r.id + '@' + r.slot; if (!this.said[k]) { this.said[k] = 1; this.log.info('no quadrante, por conhecer: 0x' + r.id.toString(16) + ' no lugar 0x' + r.slot.toString(16)); } });
-        if (this.list().length) this.freshAt = now;
+        this.list().forEach((r) => { if (r.slot < 0x200) this.midAt = now; else this.wideAt = now; });
     }
     /* as vistas por conhecer que estão agora no quadrante */
     list() { const ok = this.ok() || {}; return this.up.filter((r) => ALERT.indexOf(r.id) >= 0 || !ok[r.id]).map((r) => ({ id: r.id, slot: r.slot, alert: ALERT.indexOf(r.id) >= 0 })); }
     dash(target, now) { return now - this.seen[target] < GONE_MS; }
-    /* o ecrã é da BMW: 'aviso' ou 'sem estado' */
-    alert(now) { return this.list().length || now - this.freshAt < GONE_MS ? 'aviso' : this.rowsAt !== null && this.askedAt !== null && now - this.askedAt < 2000 && now - this.rowsAt > BLIND_MS ? 'sem estado' : ''; }
+    /* algo ao centro: a janela que se abre, ou null */
+    hole(now) { return this.list().some((r) => r.slot < 0x200) || now - this.midAt < GONE_MS ? MID : null; }
+    /* o painel é da BMW: 'aviso' ou 'sem estado' */
+    alert(now) { return this.list().some((r) => r.slot >= 0x200) || now - this.wideAt < GONE_MS ? 'aviso' : this.rowsAt !== null && this.askedAt !== null && now - this.askedAt < 2000 && now - this.rowsAt > BLIND_MS ? 'sem estado' : ''; }
     /* porque é que o painel não é nosso agora ('' : é) */
     panel(s, now) { const a = this.alert(now); return a ? 'bmw: ' + a : s.assistYield !== false && now - this.viewAt < GONE_MS ? 'bmw: condução assistida' : s.withDash !== 'nav' && this.dash('panel', now) ? 'my_dash' : ''; }
-    hud(s, now) { return this.alert(now) ? 'bmw' : s.withDashHud !== 'nav' && this.dash('hud', now) ? 'my_dash' : ''; }
+    hud(s, now) { return s.withDashHud !== 'nav' && this.dash('hud', now) ? 'my_dash' : ''; }
 }
 
 /* ---------- por cima das skins ---------- */
@@ -73,4 +77,6 @@ class Shape {
         const k = [o.fade, o.inset, o.all ? 1 : 0], j = k.join(); if (this.ref && j !== this.key) { this.key = j; cr.uniform(this.ref, 'u_k', k); }
     }
 }
-module.exports = { Around, Shape, raise, SHAPE, LIFT, ALERT };
+/** A janela ao centro por todas as camadas, a do My Dash também; q null fecha-a. Só se envia quando muda. */
+function cut(cr, q) { const k = q ? q.join() : ''; if (!cr || !cr.ready || typeof cr._send !== 'function' || (cr._holeKey || '') === k) return; cr._holeKey = k; cr._send(q ? { op: 'cutout', target: 'panel', id: 9, x: q[0], y: q[1], w: q[2], h: q[3] } : { op: 'cutout', target: 'panel', id: 9 }); }
+module.exports = { cut, MID, Around, Shape, raise, SHAPE, LIFT, ALERT };

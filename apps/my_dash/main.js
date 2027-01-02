@@ -55,6 +55,8 @@ function engine(ctx) {
     const seen = {}, first = (what, raw) => { const k = what + JSON.stringify(raw); if (!seen[k] && Object.keys(seen).length < 40) { seen[k] = 1; log.info(what + ': ' + JSON.stringify(raw)); } };
     /* os assistentes da BMW, lidos uma vez para tudo (assist.js), e a guarda que lhes dá passagem */
     const assist = new Assist({ log, signals: ctx.signals, kept: () => get('ccSteps'), keep: (v) => settings.set('ccSteps', v) }), bmw = new Bmw(log, () => get('bmwOk'));
+    const WHY = { alarm: 'aviso ao condutor', unsure: 'estado por conhecer', wide: 'algo no quadrante que não conhecemos', blind: 'não se sabe o que está no quadrante', mid: 'algo que não conhecemos, ou o aviso do cinto' };
+    let why = '', place = null;      // (porque é que a BMW tem o lugar; o que o cluster-render diz do nosso painel)
     let asView = null, previewTo = 0, signs = null, hudSigns = null, win = null, open = '', cuts = {}, askAt = 0, rereadAt = 0, asking = {};
     /* de 4 em 4 s: que serviços respondem, e o que dizem agora os que se podem reler. Só leitura, e só com o carro ligado */
     function reread(now) {
@@ -101,6 +103,7 @@ function engine(ctx) {
         cr.on('status', (t) => bmw.feed(t, Date.now()));
         cr.on('ready', () => { cuts = {}; log.info('ligada ao cluster-render (' + cr.backend + ')'); });
         cr.on('hosting', (target, ev) => { if (target === 'map' && frame) frame.live = ev.state === 'live'; if (target === 'map' && scene) { scene.live = ev.state === 'live'; log.info('mapa: ' + ev.state + (ev.reason ? ' (' + ev.reason + ')' : '')); } });
+        cr.on('target', (t, state, holder, reason_, guide, off) => { if (t === 'panel') { if (!place || place.state !== state || place.off !== off) log.info('o painel no cluster-render: ' + state + (reason_ ? ' (' + reason_ + ')' : '')); place = { state, off }; } });
         cr.on('disconnected', () => log.warn('o cluster-render desligou-se; a tentar de novo'));
         cr.on('refused', (op, ref, reason) => log.warn('recusado: ' + op + ' ' + ref + ': ' + reason));
         cr.on('layer', (ref, state, reason) => { if (state === 'error') { failed = String(reason); log.warn('camada ' + ref + ': ' + reason); } });
@@ -177,12 +180,13 @@ function engine(ctx) {
         const ask = cr && cr.ready ? cr : gauge.live && gauge.cr && gauge.cr.ready ? gauge.cr : null; if (ask && now - askAt >= 400) { askAt = now; if (ask !== cr && !ask.asked) { ask.asked = true; ask.on('status', (t) => bmw.feed(t, Date.now())); } ask.status(); bmw.asked(now); }
         reread(now);
         // (a prioridade vem sempre do carro, nunca da demonstração)
-        const was = open; open = openFor(real, bmw, now, get('asWin')); if (open !== was && open === 'all') { log.info('o ecrã é da BMW: ' + { alarm: 'aviso ao condutor', unsure: 'estado por conhecer', fresh: 'algo no quadrante que não conhecemos', blind: 'não se sabe o que está no quadrante' }[reason(real, bmw, now)]); lift(); }
-        if (cr && shown) { cut(cr, 'panel', 1, open === 'cc' || open === 'view' && real.check.fresh ? [740, 570, 580, 78] : null); cut(cr, 'panel', 4, open === 'view' ? As.WIN : null); cut(cr, 'panel', 5, open === 'all' ? [0, 0, 1920, 720] : null); }
+        const was = open; open = openFor(real, bmw, now, get('asWin')); why = reason(real, bmw, now); if (open !== was && why) log.info((open === 'mid' ? 'janela da BMW ao centro: ' : open === 'all' ? 'painel e HUD da BMW: ' : 'o painel é da BMW: ') + WHY[why]); if (open !== was && (open === 'all' || open === 'panel')) lift();
+        if (cr && shown) { cut(cr, 'panel', 1, open === 'cc' || (open === 'view' || open === 'mid') && real.check.fresh ? [740, 570, 580, 78] : null); cut(cr, 'panel', 4, open === 'view' ? As.WIN : open === 'mid' ? As.MID : null); cut(cr, 'panel', 5, open === 'all' || open === 'panel' ? [0, 0, 1920, 720] : null); }
         if (gauge.live && gauge.cr) cut(gauge.cr, 'hud', 6, open === 'all' ? [0, 0, 800, 480] : null);
         const mph = get('speedUnit') === 'mph', blink = Math.floor(now / 250) % 2 === 0, ready = shown && cr && cr.ready && !filming() && (!LIST[shown] || ext.ready());
-        if (ready && open === 'view') { if (!win) win = new As.Window(cr, shown); win.draw(v.pal.accent, al, Math.round((d.speed || 0) * (mph ? 0.621371 : 1)), mph ? 'mph' : 'km/h'); } else if (win) { win.drop(); win = null; }
-        if (ready && get('asPanel') !== false) { if (!signs) signs = new As.Signs(cr, 'panel', shown, { noSheet: shown === 'b_neon' }); signs.draw((fitNow.on ? (l) => Fit.follow(l, fitNow.f, As.safe, As.BIG) : (l) => l)(As.itemsOf(asView, shown, (get('asP') || {})[shown], false, { mph, noSign: As.BMW_SIGN.test(shown) && !!get('sign') || !get('sign') })).filter((i) => open !== 'view' || As.outside(i)), al, blink); } else if (signs) { signs.drop(); signs = null; }
+        const hole = open === 'view' ? As.WIN : open === 'mid' ? As.MID : null; if (win && win.rect !== hole) { win.drop(); win = null; }
+        if (ready && hole) { if (!win) win = new As.Window(cr, shown, hole); win.draw(v.pal.accent, al, Math.round((d.speed || 0) * (mph ? 0.621371 : 1)), mph ? 'mph' : 'km/h'); } else if (win) { win.drop(); win = null; }
+        if (ready && get('asPanel') !== false) { if (!signs) signs = new As.Signs(cr, 'panel', shown, { noSheet: shown === 'b_neon' }); signs.draw((fitNow.on ? (l) => Fit.follow(l, fitNow.f, As.safe, As.BIG) : (l) => l)(As.itemsOf(asView, shown, (get('asP') || {})[shown], false, { mph, noSign: As.BMW_SIGN.test(shown) && !!get('sign') || !get('sign') })).filter((i) => !hole || As.outside(i)), al, blink); } else if (signs) { signs.drop(); signs = null; }
         const hk = want.hud && want.hud !== 'none' ? want.hud : 'minimal';
         if (gauge.live && gauge.cr && gauge.cr.ready && want.hud && get('asHud') !== false) {
             if (hudSigns && (hudSigns.cr !== gauge.cr || hudSigns.skin !== hk)) { if (hudSigns.cr === gauge.cr) hudSigns.drop(); hudSigns = null; } if (!hudSigns) hudSigns = new As.Signs(gauge.cr, 'hud', hk, { z: 20 });
@@ -301,7 +305,14 @@ function engine(ctx) {
         } catch (e) { log.error('falha ao desenhar: ' + (e && e.stack || e)); failed = String(e && e.message || e); clear(); }
     }, TICK_MS);
     process.on('exit', () => { clearInterval(timer); if (veil) clearInterval(veil.timer); try { if (cr) cr.close(); rl.hud.stop(); } catch (e) { /* a sair */ } });
-    return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status: () => said, moving, bmw: () => ({ list: bmw.list(), check: assist.ids.length }), ct: () => ext.c.app };
+    /* uma linha para o menu: porque é que o painel não se vê, ou qual está */
+    function status() {
+        if (!shown || !cr) return said; if (!cr.ready) return there(SOCKET) ? 'À espera do cluster-render' : said;
+        if (why && why !== 'mid') return 'O painel é da BMW: ' + WHY[why]; if (place && place.off) return 'O cluster-render desligou o painel depois de erros: reinicie o sistema';
+        if (place && place.state !== 'shown' && !BENCH) return { parked: 'A BMW tem o lugar do painel agora', waiting: 'À espera de lugar no quadrante', unavailable: 'O quadrante não aceita o painel agora' }[place.state] || 'O painel está a abrir';
+        return why === 'mid' ? 'A BMW tem uma janela ao centro: o resto da skin fica' : said;
+    }
+    return { bc: () => bc.last, drive: () => rl.menu, mode: () => model.in.mode, preview: () => { previewTo = Date.now() + 20000; }, status, moving, bmw: () => ({ list: bmw.list(), check: assist.ids.length }), ct: () => ext.c.app };
 }
 
 if (require.main === module || !process.env.MYDASH_UNIT) {
